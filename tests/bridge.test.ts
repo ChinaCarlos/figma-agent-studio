@@ -1,0 +1,78 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { Bridge } from "../packages/runtime/src/bridge.js";
+const target = {
+  instanceId: "a",
+  fileKey: "file-a",
+  fileName: "A",
+  pageId: "page-a",
+  pageName: "Page A",
+  selection: [],
+};
+test("responses from another plugin cannot complete a pending write", async () => {
+  const bridge = new Bridge();
+  let sent: any;
+  bridge.add(target, (m) => {
+    sent = m;
+  });
+  const promise = bridge.request(target, "create_frame", [], {});
+  bridge.reply("other", { requestId: sent.requestId, ok: true, data: "wrong" });
+  assert.equal(bridge.pending.size, 1);
+  bridge.reply("a", { requestId: sent.requestId, ok: true, data: "correct" });
+  assert.equal(await promise, "correct");
+  assert.equal(bridge.pending.size, 0);
+});
+test("page switches and ambiguous file routing fail explicitly", async () => {
+  const bridge = new Bridge();
+  bridge.add({ ...target, pageId: "other" }, () => {});
+  await assert.rejects(
+    bridge.request(target, "create_frame", [], {}),
+    /changed/,
+  );
+  bridge.add({ ...target, instanceId: "b", fileKey: "file-b" }, () => {});
+  assert.throws(() => bridge.select(), /Multiple/);
+});
+test("cancel rejects in-flight writes and sends cancellation to plugin", async () => {
+  const bridge = new Bridge();
+  const messages: any[] = [];
+  bridge.add(target, (m) => messages.push(m));
+  const promise = bridge.request(target, "apply_design", [], {}, "run-1");
+  bridge.cancel("run-1");
+  await assert.rejects(promise, /interrupted/);
+  assert.equal(bridge.pending.size, 0);
+  assert.equal(messages.at(-1).type, "bridge.cancel");
+});
+test("disconnect does not report a pending operation as successful", async () => {
+  const bridge = new Bridge();
+  bridge.add(target, () => {});
+  const promise = bridge.request(target, "create_text", [], {});
+  bridge.remove("a");
+  await assert.rejects(promise, /connection closed/);
+});
+test("a stale socket cannot disconnect or answer for a reconnected plugin", async () => {
+  const bridge = new Bridge();
+  const oldSend = () => {};
+  let sent: any;
+  const newSend = (message: unknown) => {
+    sent = message;
+  };
+  bridge.add(target, oldSend);
+  const oldRequest = bridge.request(target, "create_text", [], {});
+  bridge.add(target, newSend);
+  await assert.rejects(oldRequest, /connection closed/);
+  const currentRequest = bridge.request(target, "read_design", [], {});
+  assert.equal(bridge.remove(target.instanceId, oldSend), false);
+  assert.equal(bridge.list().length, 1);
+  bridge.reply(
+    target.instanceId,
+    { requestId: sent.requestId, ok: true, data: "stale" },
+    oldSend,
+  );
+  assert.equal(bridge.pending.size, 1);
+  bridge.reply(
+    target.instanceId,
+    { requestId: sent.requestId, ok: true, data: "current" },
+    newSend,
+  );
+  assert.equal(await currentRequest, "current");
+});

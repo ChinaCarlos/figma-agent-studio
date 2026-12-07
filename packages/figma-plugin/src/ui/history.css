@@ -1,0 +1,336 @@
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 20px 2px 9px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.history-heading > div {
+  display: flex;
+  gap: 3px;
+}
+.history-icon {
+  width: 28px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--muted);
+  flex-shrink: 0;
+  padding: 0;
+}
+.history-icon:hover:not(:disabled),
+.history-icon.active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.history-icon:disabled {
+  opacity: 0.45;
+}
+.history-group {
+  margin-bottom: 10px;
+}
+.history-group-heading {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  gap: 0;
+}
+.history-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  min-height: 36px;
+  padding: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  border-radius: 6px;
+}
+.history-group-toggle:hover {
+  background: var(--accent-soft);
+}
+.history-group-toggle > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+.history-group-toggle > small {
+  font-size: 11px;
+  margin-left: auto;
+  color: var(--muted);
+}
+.history-group-heading > .history-icon {
+  width: 26px;
+}
+.history-group-empty {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 4px 8px;
+  margin: 0;
+}
+.history-ungrouped {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px;
+  margin-top: 8px;
+}
+.history-row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 9px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+}
+.history-row:hover,
+.history-row.checked {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.history-row-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.history-row input,
+.history-select-all input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  margin: 0;
+}
+.history-row.is-running {
+  cursor: not-allowed;
+}
+.history-running {
+  font-size: 10px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.history-item > svg {
+  flex-shrink: 0;
+}
+.history-item > span {
+  flex: 1;
+  min-width: 0;
+}
+.history-batch {
+  border: 1px solid var(--accent-border);
+  background: var(--surface);
+  border-radius: 9px;
+  padding: 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+.history-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  min-height: 26px;
+}
+.history-select-all small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.history-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.history-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--surface);
+}
+.history-actions button:disabled {
+  opacity: 0.5;
+}
+.history-actions button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.danger-text {
+  color: var(--danger);
+}
+.history-batch p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 7px 0 0;
+}
+.history-notice,
+.history-error {
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  margin: 0 0 8px;
+  flex-shrink: 0;
+}
+.history-notice {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 7px;
+}
+.history-error {
+  color: var(--danger);
+}
+.history-trash-link {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 34px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.history-trash-link:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.history-trash-link > span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.history-modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  padding: 16px;
+}
+.history-modal {
+  width: 400px;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 14px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 80px #21163226;
+}
+.history-modal form > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 15px 0 20px;
+}
+.history-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.history-field input,
+.history-field select {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+.history-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 24px;
+}
+.secondary-button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.secondary-button:hover {
+  background: var(--surface-subtle);
+}
+.primary-button.danger-button {
+  background: var(--danger);
+}
+.primary-button.danger-button:hover:not(:disabled) {
+  filter: brightness(0.9);
+  background: var(--danger);
+}
+.history-delete-list {
+  padding: 12px 12px 12px 29px;
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.9;
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.history-modal form > .history-error {
+  color: var(--danger);
+  margin: 10px 0 0;
+}
+@media (max-height: 600px) {
+  .sidebar {
+    overflow-y: auto;
+    padding: 14px 16px;
+  }
+  .sidebar > .sidebar-label,
+  .sidebar > .nav-item.active,
+  .sidebar-bottom .local-badge {
+    display: none;
+  }
+  .sidebar .brand {
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .sidebar .new-chat {
+    flex-shrink: 0;
+  }
+  .sidebar .history {
+    min-height: 120px;
+    flex-shrink: 0;
+  }
+  .history-heading {
+    margin-top: 12px;
+  }
+  .sidebar-bottom {
+    margin-top: 8px;
+  }
+  .local-badge {
+    padding-top: 10px;
+  }
+  .version {
+    display: none;
+  }
+}

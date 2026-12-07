@@ -1,0 +1,190 @@
+import { z } from "zod";
+
+export const PROTOCOL_VERSION = 1;
+const key = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
+const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export interface DesignNode {
+  key: string;
+  type: "frame" | "text" | "rectangle" | "ellipse";
+  name?: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  text?: string;
+  fontSize?: number;
+  bold?: boolean;
+  fill?: string;
+  color?: string;
+  radius?: number;
+  children?: DesignNode[];
+}
+export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
+  z
+    .object({
+      key,
+      type: z.enum(["frame", "text", "rectangle", "ellipse"]),
+      name: z.string().max(160).optional(),
+      x: z.number().min(-10000).max(10000),
+      y: z.number().min(-10000).max(10000),
+      width: z.number().positive().max(4000),
+      height: z.number().positive().max(8000),
+      text: z.string().max(3000).optional(),
+      fontSize: z.number().min(8).max(160).optional(),
+      bold: z.boolean().optional(),
+      fill: color.optional(),
+      color: color.optional(),
+      radius: z.number().min(0).max(200).optional(),
+      children: z.array(designNodeSchema).max(100).optional(),
+    })
+    .strict(),
+);
+export const screenSchema = z
+  .object({
+    key,
+    title: z.string().min(1).max(120),
+    kind: z.enum(["page", "overlay"]).default("page"),
+    width: z.number().min(240).max(1920).default(390),
+    height: z.number().min(100).max(6000).default(844),
+    fill: color.default("#FFFFFF"),
+    x: z.number().optional(),
+    y: z.number().optional(),
+    children: z.array(designNodeSchema).max(120),
+  })
+  .strict();
+export const flowSchema = z
+  .object({
+    key,
+    from: z.object({ screen: key, node: key.optional() }),
+    to: z.object({ screen: key, node: key.optional() }),
+    label: z.string().min(1).max(160),
+    condition: z.string().max(120).optional(),
+  })
+  .strict();
+export const designSchema = z
+  .object({
+    title: z.string().min(1).max(120),
+    screens: z.array(screenSchema).min(1).max(20),
+    flows: z.array(flowSchema).max(80).default([]),
+  })
+  .strict();
+export type Design = z.infer<typeof designSchema>;
+export function validateDesign(input: unknown): Design {
+  const design = designSchema.parse(input);
+  if (
+    encodeURIComponent(JSON.stringify(design)).replace(/%[0-9A-F]{2}|./g, "x")
+      .length > 70000
+  )
+    throw new Error(
+      "Design exceeds 70,000 UTF-8 bytes; apply smaller screen batches.",
+    );
+  const screens = new Map<string, Set<string>>();
+  let count = 0;
+  for (const screen of design.screens) {
+    if (screens.has(screen.key))
+      throw new Error(`Duplicate screen key: ${screen.key}`);
+    const keys = new Set<string>();
+    screens.set(screen.key, keys);
+    function visit(nodes: DesignNode[], depth: number) {
+      if (depth > 10) throw new Error("Design nesting exceeds 10 levels.");
+      for (const node of nodes) {
+        if (++count > 1200) throw new Error("Design exceeds 1,200 nodes.");
+        if (keys.has(node.key))
+          throw new Error(`Duplicate node key: ${screen.key}/${node.key}`);
+        keys.add(node.key);
+        if (node.children?.length && node.type !== "frame")
+          throw new Error("Only frame nodes may have children.");
+        visit(node.children ?? [], depth + 1);
+      }
+    }
+    visit(screen.children, 0);
+  }
+  const flowKeys = new Set<string>();
+  for (const flow of design.flows) {
+    if (flowKeys.has(flow.key))
+      throw new Error(`Duplicate flow key: ${flow.key}`);
+    flowKeys.add(flow.key);
+    for (const endpoint of [flow.from, flow.to]) {
+      const nodes = screens.get(endpoint.screen);
+      if (!nodes || (endpoint.node && !nodes.has(endpoint.node)))
+        throw new Error(
+          `Missing flow endpoint: ${endpoint.screen}/${endpoint.node ?? ""}`,
+        );
+    }
+  }
+  return design;
+}
+export function mergeDesign(previous: Design | null, patch: Design): Design {
+  if (!previous) return validateDesign(patch);
+  const merge = <T extends { key: string }>(a: T[], b: T[]) => [
+    ...new Map([...a, ...b].map((x) => [x.key, x])).values(),
+  ];
+  return validateDesign({
+    title: patch.title,
+    screens: merge(previous.screens, patch.screens),
+    flows: merge(previous.flows, patch.flows),
+  });
+}
+export type Target = {
+  instanceId: string;
+  fileKey: string;
+  fileName: string;
+  pageId: string;
+  pageName: string;
+  selection: { id: string; name: string; type: string }[];
+};
+export type AgentEvent = {
+  id: number;
+  time: string;
+  runId: string;
+  kind: string;
+  data: any;
+};
+export type Run = {
+  id: string;
+  prompt: string;
+  mode: "design" | "plan";
+  status: "running" | "completed" | "failed" | "interrupted";
+  events: AgentEvent[];
+  startedAt: string;
+  error?: string;
+};
+export type Session = {
+  id: string;
+  title: string;
+  threadId?: string;
+  designId: string;
+  target?: Target;
+  runs: Run[];
+  createdAt: string;
+  groupId?: string;
+  deletedAt?: string;
+};
+export type SessionGroup = { id: string; name: string; createdAt: string };
+export type DeletedSession = Pick<
+  Session,
+  "id" | "title" | "groupId" | "deletedAt"
+>;
+export type StudioState = {
+  sessions: Session[];
+  groups: SessionGroup[];
+  deletedSessions: DeletedSession[];
+  targets: Target[];
+  version: string;
+  model?: string;
+  activeRunId?: string;
+  skills: string[];
+};
+export const READ_TOOLS = new Set([
+  "get_document",
+  "get_selection",
+  "get_node",
+  "get_metadata",
+  "get_design_context",
+  "get_styles",
+  "get_variable_defs",
+  "get_screenshot",
+  "get_motion_styles",
+  "get_node_motion",
+  "read_design",
+]);

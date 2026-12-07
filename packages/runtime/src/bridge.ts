@@ -1,0 +1,127 @@
+import { randomUUID } from "node:crypto";
+import type { Target } from "../../shared/src/index.js";
+
+type Peer = { target: Target; send: (message: unknown) => void };
+type Pending = {
+  peerId: string;
+  runId?: string;
+  resolve: (value: any) => void;
+  reject: (error: Error) => void;
+  timer: ReturnType<typeof setTimeout>;
+};
+export class Bridge {
+  peers = new Map<string, Peer>();
+  pending = new Map<string, Pending>();
+  add(target: Target, send: Peer["send"]) {
+    const previous = this.peers.get(target.instanceId);
+    if (previous && previous.send !== send) this.remove(target.instanceId);
+    this.peers.set(target.instanceId, { target, send });
+  }
+  remove(peerId: string, expectedSend?: Peer["send"]) {
+    if (expectedSend && this.peers.get(peerId)?.send !== expectedSend)
+      return false;
+    this.peers.delete(peerId);
+    for (const [id, p] of this.pending)
+      if (p.peerId === peerId) {
+        clearTimeout(p.timer);
+        p.reject(
+          new Error(
+            "Figma connection closed; read the canvas before retrying this operation.",
+          ),
+        );
+        this.pending.delete(id);
+      }
+    return true;
+  }
+  list() {
+    return [...this.peers.values()].map((p) => p.target);
+  }
+  select(fileKey?: string, instanceId?: string) {
+    const matches = this.list().filter(
+      (p) =>
+        (!fileKey || p.fileKey === fileKey) &&
+        (!instanceId || p.instanceId === instanceId),
+    );
+    if (matches.length !== 1)
+      throw new Error(
+        matches.length
+          ? "Multiple Figma files are connected; specify fileKey."
+          : "Open and connect Figma Agent Studio in the target file.",
+      );
+    return matches[0];
+  }
+  async request(
+    target: Target,
+    tool: string,
+    nodeIds: string[] | undefined,
+    params: any,
+    runId?: string,
+  ) {
+    const peer = this.peers.get(target.instanceId);
+    if (
+      !peer ||
+      peer.target.pageId !== target.pageId ||
+      peer.target.fileKey !== target.fileKey
+    )
+      throw new Error(
+        "Target file or page changed. Reconnect to the original page before continuing.",
+      );
+    const requestId = randomUUID();
+    return new Promise<any>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(requestId);
+        reject(
+          new Error(
+            "Figma operation timed out. Inspect the canvas before retrying.",
+          ),
+        );
+      }, 120000);
+      this.pending.set(requestId, {
+        peerId: target.instanceId,
+        runId,
+        resolve,
+        reject,
+        timer,
+      });
+      try {
+        peer.send({
+          type: "bridge.request",
+          requestId,
+          tool,
+          nodeIds,
+          params,
+          runId,
+          pageId: target.pageId,
+        });
+      } catch (error) {
+        clearTimeout(timer);
+        this.pending.delete(requestId);
+        reject(error);
+      }
+    });
+  }
+  reply(peerId: string, message: any, expectedSend?: Peer["send"]) {
+    if (expectedSend && this.peers.get(peerId)?.send !== expectedSend) return;
+    const p = this.pending.get(message.requestId);
+    if (!p || p.peerId !== peerId) return;
+    clearTimeout(p.timer);
+    this.pending.delete(message.requestId);
+    message.ok
+      ? p.resolve(message.data)
+      : p.reject(new Error(message.error || "Figma operation failed"));
+  }
+  cancel(runId: string) {
+    for (const peer of this.peers.values())
+      peer.send({ type: "bridge.cancel", runId });
+    for (const [id, p] of this.pending)
+      if (p.runId === runId) {
+        clearTimeout(p.timer);
+        p.reject(
+          new Error(
+            "Task interrupted; already applied changes remain on canvas.",
+          ),
+        );
+        this.pending.delete(id);
+      }
+  }
+}

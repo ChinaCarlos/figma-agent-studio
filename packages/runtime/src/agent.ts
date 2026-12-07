@@ -1,0 +1,209 @@
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { createInterface } from "node:readline";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { parse } from "smol-toml";
+
+export class CodexAgent {
+  private proc?: ChildProcessWithoutNullStreams;
+  private id = 0;
+  private requests = new Map<
+    number,
+    {
+      resolve: (x: any) => void;
+      reject: (e: Error) => void;
+      timer: ReturnType<typeof setTimeout>;
+    }
+  >();
+  onEvent: (method: string, params: any) => void = () => {};
+  onRequest: (id: number | string, method: string, params: any) => void =
+    () => {};
+  onExit: (error: Error) => void = () => {};
+  stderr = "";
+  constructor(
+    private options: { root: string; cwd: string; port: number; token: string },
+  ) {}
+  async start() {
+    const args = [
+      "app-server",
+      "--listen",
+      "stdio://",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+    ];
+    // Inherit the user's provider/auth, but load only our task-specific MCP in this child.
+    try {
+      const home = process.env.CODEX_HOME || join(homedir(), ".codex");
+      const config = parse(
+        readFileSync(join(home, "config.toml"), "utf8"),
+      ) as any;
+      for (const name of Object.keys(config.mcp_servers ?? {}))
+        args.push("-c", `mcp_servers.${name}.enabled=false`);
+    } catch {
+      /* Codex handles missing or malformed user config itself. */
+    }
+    args.push(
+      "-c",
+      `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TOKEN","FIGMA_STUDIO_PORT"]}`,
+    );
+    args.push("-c", 'model_reasoning_effort="medium"');
+    this.proc = spawn(process.env.CODEX_BIN || "codex", args, {
+      cwd: this.options.cwd,
+      env: {
+        ...process.env,
+        FIGMA_STUDIO_TOKEN: this.options.token,
+        FIGMA_STUDIO_PORT: String(this.options.port),
+      },
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+    this.proc.stderr.on("data", (chunk) => {
+      this.stderr = (this.stderr + chunk.toString()).slice(-3000);
+    });
+    createInterface({ input: this.proc.stdout }).on("line", (line) => {
+      let msg: any;
+      try {
+        msg = JSON.parse(line);
+      } catch {
+        return;
+      }
+      if (msg.id !== undefined && msg.method) {
+        this.onRequest(msg.id, msg.method, msg.params);
+        return;
+      }
+      if (msg.id !== undefined) {
+        const pending = this.requests.get(msg.id);
+        if (!pending) return;
+        clearTimeout(pending.timer);
+        this.requests.delete(msg.id);
+        msg.error
+          ? pending.reject(new Error(msg.error.message))
+          : pending.resolve(msg.result);
+      } else if (msg.method) this.onEvent(msg.method, msg.params ?? {});
+    });
+    const fail = (error: Error) => {
+      for (const p of this.requests.values()) {
+        clearTimeout(p.timer);
+        p.reject(error);
+      }
+      this.requests.clear();
+      this.onExit(error);
+    };
+    this.proc.on("error", fail);
+    this.proc.on("exit", (code) =>
+      fail(new Error(`Codex process exited (${code ?? "signal"})`)),
+    );
+    await this.call("initialize", {
+      clientInfo: {
+        name: "figma_agent_studio",
+        title: "Figma Agent Studio",
+        version: "0.1.0",
+      },
+      capabilities: { experimentalApi: true },
+    });
+    this.notify("initialized", {});
+  }
+  call(method: string, params: any): Promise<any> {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.requests.delete(id);
+        reject(new Error(`Codex ${method} timed out`));
+      }, 90000);
+      this.requests.set(id, { resolve, reject, timer });
+      try {
+        this.write({ id, method, params });
+      } catch (e) {
+        clearTimeout(timer);
+        this.requests.delete(id);
+        reject(e);
+      }
+    });
+  }
+  notify(method: string, params: any) {
+    this.write({ method, params });
+  }
+  respond(id: number | string, result: any) {
+    this.write({ id, result });
+  }
+  reject(id: number | string, message: string) {
+    this.write({ id, error: { code: -32601, message } });
+  }
+  private write(message: any) {
+    if (!this.proc?.stdin.writable) throw new Error("Codex is not connected");
+    this.proc.stdin.write(JSON.stringify(message) + "\n");
+  }
+  stop() {
+    this.onExit = () => {};
+    this.proc?.stdin.end();
+    const proc = this.proc;
+    const timer = setTimeout(() => proc?.kill("SIGTERM"), 500);
+    timer.unref();
+  }
+}
+
+// Keep public summaries and observable work; never forward raw reasoning blocks.
+export function normalizeEvent(
+  method: string,
+  p: any,
+): { kind: string; data: any } | null {
+  if (method === "item/agentMessage/delta")
+    return { kind: "message.delta", data: { itemId: p.itemId, text: p.delta } };
+  if (method === "item/reasoning/summaryTextDelta")
+    return {
+      kind: "reasoning.delta",
+      data: { itemId: p.itemId, text: p.delta },
+    };
+  if (method === "turn/plan/updated")
+    return { kind: "plan", data: { plan: p.plan, explanation: p.explanation } };
+  if (method === "item/commandExecution/outputDelta")
+    return {
+      kind: "command.output",
+      data: { itemId: p.itemId, text: p.delta },
+    };
+  if (method === "turn/diff/updated")
+    return { kind: "diff", data: { diff: p.diff } };
+  if (method === "error")
+    return {
+      kind: "error",
+      data: {
+        message: p.error?.message || p.message || "Codex error",
+        retrying: p.willRetry,
+      },
+    };
+  if (method === "item/started" || method === "item/completed") {
+    const item = p.item ?? {};
+    if (item.type === "agentMessage")
+      return {
+        kind: method.endsWith("completed")
+          ? "message.completed"
+          : "message.started",
+        data: { itemId: item.id, text: item.text ?? "", phase: item.phase },
+      };
+    if (item.type === "reasoning")
+      return method.endsWith("completed")
+        ? {
+            kind: "reasoning.completed",
+            data: { itemId: item.id, text: (item.summary ?? []).join("\n") },
+          }
+        : null;
+    if (["mcpToolCall", "commandExecution", "fileChange"].includes(item.type))
+      return {
+        kind: "activity",
+        data: {
+          itemId: item.id,
+          type: item.type,
+          tool: item.tool,
+          command: item.command,
+          status: method.endsWith("completed")
+            ? item.status || "completed"
+            : "inProgress",
+          changes: item.changes,
+          error: item.error,
+        },
+      };
+  }
+  return null;
+}
