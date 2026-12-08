@@ -1,3 +1,5 @@
+import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
+
 export function isMcpToolApproval(method: string, params: any): boolean {
   return (
     method === "mcpServer/elicitation/request" &&
@@ -45,7 +47,12 @@ export function managedDesignToolConfig(
   token: string,
 ) {
   if (mode !== "design" || !token) return "";
-  // These endpoints are constrained by the runtime to the active task's target
-  // and designId. Arbitrary node mutations and filesystem export stay reviewed.
-  return ',tools={apply_design={approval_mode="approve"},refresh_annotations={approval_mode="approve"}}';
+  // Only the task-local child server receives this config. The bridge enforces
+  // the active designId and the plugin checks live node ownership before edits.
+  const tools = [
+    "apply_design",
+    "refresh_annotations",
+    ...MANAGED_NODE_EDIT_TOOLS,
+  ];
+  return `,tools={${tools.map((name) => `${name}={approval_mode="approve"}`).join(",")}}`;
 }

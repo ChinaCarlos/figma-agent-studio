@@ -10,6 +10,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { encode, decode } from "msgpackr";
 import { parse } from "smol-toml";
+import { MANAGED_NODE_EDIT_TOOLS } from "../packages/shared/src/design-edits.js";
 import {
   approvalResponse,
   isMcpToolApproval,
@@ -94,6 +95,7 @@ test(
     for (const name of [
       "apply_design",
       "refresh_annotations",
+      ...MANAGED_NODE_EDIT_TOOLS,
       "set_node_locked",
       "delete_nodes",
       "save_screenshots",
@@ -170,17 +172,26 @@ test("Codex MCP confirmations use elicitation actions and never persist global p
   );
 });
 
-test("only a scoped design task preauthorizes managed artifacts; arbitrary mutations remain reviewed", () => {
+test("only a scoped design task preauthorizes managed artifacts and styling; deletion/export remain reviewed", () => {
   assert.equal(managedDesignToolConfig("plan", "task-token"), "");
   assert.equal(managedDesignToolConfig("design", ""), "");
   assert.equal(managedDesignToolConfig(undefined, "task-token"), "");
   const config = parse(
     `server={enabled=true${managedDesignToolConfig("design", "task-token")}}`,
   ) as any;
-  assert.deepEqual(Object.keys(config.server.tools).sort(), [
-    "apply_design",
-    "refresh_annotations",
-  ]);
+  assert.deepEqual(
+    Object.keys(config.server.tools).sort(),
+    ["apply_design", "refresh_annotations", ...MANAGED_NODE_EDIT_TOOLS].sort(),
+  );
+  for (const name of MANAGED_NODE_EDIT_TOOLS)
+    assert.equal(config.server.tools[name].approval_mode, "approve");
+  for (const name of [
+    "delete_nodes",
+    "create_frame",
+    "save_screenshots",
+    "set_node_locked",
+  ])
+    assert.equal(config.server.tools[name], undefined);
   assert.equal(config.server.tools.apply_design.approval_mode, "approve");
   assert.equal(config.server.default_tools_approval_mode, undefined);
 });

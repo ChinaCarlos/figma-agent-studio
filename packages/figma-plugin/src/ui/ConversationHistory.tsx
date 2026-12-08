@@ -160,7 +160,7 @@ export function ConversationHistory({
     else if (dialog.kind === "delete")
       await execute(
         { action: "deleteSessions", ids: dialog.ids, confirmed: true },
-        t("已永久删除 {0} 个对话及关联会话文件", dialog.ids.length),
+        "",
       );
     else if (
       await execute(

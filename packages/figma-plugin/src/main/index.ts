@@ -1,4 +1,5 @@
 import { isLocale } from "../../../shared/src/locales";
+import { assertManagedEdit } from "./managed-edits";
 import { isThemeId } from "../../../shared/src/themes";
 import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
 import {
@@ -33,6 +34,7 @@ function postToUI(message: Record<string, unknown>) {
 }
 function context() {
   return {
+    scopedEditsVersion: 1,
     instanceId,
     fileKey: getFileKey(),
     fileName: figma.root.name,
@@ -151,6 +153,8 @@ figma.ui.onmessage = async (message: any) => {
             throw new Error("Node is outside the bound page.");
         }
         let data: any;
+        if (message.editScope)
+          await assertManagedEdit(tool, nodeIds, message.editScope);
         if (tool === "apply_design")
           data = await applyDesign(params.designId, params.design, runId);
         else if (tool === "read_design") data = readDesign(params.designId);

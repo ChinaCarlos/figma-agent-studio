@@ -85,6 +85,8 @@ test("core repository manifest controls companions and routing reference is actu
     }),
     "skills/figma-flow-annotations/references/routing.md":
       "Keep paths outside screen interiors.",
+    "skills/prototype-strategy/references/rendering-contract.md":
+      "Use the active color schema and preserve alpha separately.",
   });
   const readPaths: string[] = [];
   const result = await prepareDesignWorkflow(
@@ -100,6 +102,8 @@ test("core repository manifest controls companions and routing reference is actu
   ]);
   assert.ok(readPaths.some((p) => p.endsWith("routing.md")));
   assert.match(result.context, /Keep paths outside screen interiors/);
+  assert.match(result.context, /preserve alpha separately/);
+  assert.ok(readPaths.some((p) => p.endsWith("rendering-contract.md")));
   assert.match(result.warnings.join(" "), /missing-skill/);
   assert.equal(result.names.includes("missing-skill"), false);
 });

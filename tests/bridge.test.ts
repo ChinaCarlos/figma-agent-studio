@@ -22,6 +22,55 @@ test("responses from another plugin cannot complete a pending write", async () =
   assert.equal(await promise, "correct");
   assert.equal(bridge.pending.size, 0);
 });
+
+test("scoped automatic edits fail closed for old plugins, missing IDs, and unsupported operations", async () => {
+  const bridge = new Bridge();
+  let sent: any;
+  bridge.add(target, (m) => {
+    sent = m;
+  });
+  const scope = { designId: "design-a" };
+  await assert.rejects(
+    bridge.request(
+      target,
+      "set_node_properties",
+      ["node-a"],
+      { opacity: 0.7 },
+      "run-a",
+      scope,
+    ),
+    /Reopen/,
+  );
+  assert.equal(sent, undefined);
+  bridge.add({ ...target, scopedEditsVersion: 1 }, (m) => {
+    sent = m;
+  });
+  for (const [tool, ids] of [
+    ["set_node_properties", []],
+    ["delete_nodes", ["node-a"]],
+  ] as const)
+    await assert.rejects(
+      bridge.request(target, tool, [...ids], {}, "run-a", scope),
+      /explicit nodeIds/,
+    );
+  assert.equal(sent, undefined);
+  const pending = bridge.request(
+    target,
+    "set_node_properties",
+    ["node-a"],
+    { opacity: 0.7, editScope: { designId: "spoofed" } },
+    "run-a",
+    scope,
+  );
+  const dispatched: any = sent;
+  assert.deepEqual(dispatched.editScope, scope);
+  bridge.reply(target.instanceId, {
+    requestId: dispatched.requestId,
+    ok: true,
+    data: { updated: ["node-a"] },
+  });
+  assert.deepEqual(await pending, { updated: ["node-a"] });
+});
 test("page switches and ambiguous file routing fail explicitly", async () => {
   const bridge = new Bridge();
   bridge.add({ ...target, pageId: "other" }, () => {});

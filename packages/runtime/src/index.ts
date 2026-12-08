@@ -24,6 +24,7 @@ import { HistoryStore } from "./history.js";
 import { detectCodex } from "./codex-status.js";
 import { CodexAgent, normalizeEvent } from "./agent.js";
 import { instructions, turnInstructions } from "./instructions.js";
+import { resumeDesignThread } from "./thread-context.js";
 import {
   outputStyleSchema,
   outputStyleLabels,
@@ -34,6 +35,7 @@ import { SkillLibrary, type SkillSession } from "./skills.js";
 import { PRODUCT_VERSION } from "../../shared/src/product.js";
 import { skillCommandSchema } from "../../shared/src/skills.js";
 import { isMcpToolApproval, approvalResponse } from "./approvals.js";
+import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
 import {
   READ_TOOLS,
   PROTOCOL_VERSION,
@@ -190,6 +192,7 @@ async function body(req: IncomingMessage) {
     : JSON.parse(bytes.toString() || "{}");
 }
 const targetSchema = z.object({
+  scopedEditsVersion: z.literal(1).optional(),
   instanceId: z.string().min(1).max(100),
   fileKey: z.string().max(200),
   fileName: z.string().max(300),
@@ -352,26 +355,20 @@ async function startRun(input: z.infer<typeof runSchema>) {
         event(current.session, run, "status", {
           message: `部分 Skills 未能加载：${workflow.warnings.join("；")}`,
         });
-      const developerInstructions = instructions();
-      const params = {
+      const developerInstructions = `${instructions()}\n\n${workflow.context}`;
+      const threadContext = await resumeDesignThread(
+        agent,
+        current.session,
         cwd,
-        sandbox: "workspace-write",
-        approvalPolicy: "on-request",
         developerInstructions,
-      };
-      const response = await agent.call(
-        current.session.threadId ? "thread/resume" : "thread/start",
-        current.session.threadId
-          ? { ...params, threadId: current.session.threadId }
-          : params,
       );
       if (active !== current) return;
-      current.session.threadId = response.thread.id;
+      Object.assign(current.session, threadContext);
       save();
       event(current.session, run, "status", {
         message: "设计助手已就绪，正在处理需求。",
       });
-      const text = `${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}\n\n${workflow.context}`;
+      const text = `${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}`;
       const responseTurn = await agent.call("turn/start", {
         threadId: current.session.threadId,
         input: turnInput(text, local, current.session.id, run),
@@ -549,6 +546,9 @@ const server = createServer(async (req, res) => {
         rpc.nodeIds,
         params,
         scope?.run.id,
+        scope && MANAGED_NODE_EDIT_TOOLS.has(rpc.tool)
+          ? { designId: scope.session.designId }
+          : undefined,
       );
       if (scope && !READ_TOOLS.has(rpc.tool))
         event(scope.session, scope.run, "canvas", {

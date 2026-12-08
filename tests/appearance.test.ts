@@ -35,6 +35,10 @@ test("all palettes preserve readable actions and selected labels", () => {
   assert.equal(THEMES.length, 14);
   for (const theme of THEMES) {
     assert.ok(
+      contrast(theme.ink, themeVariables(theme)["--on-action"]) >= 4.5,
+      `${theme.id} composer action`,
+    );
+    assert.ok(
       contrast(theme.action, themeVariables(theme)["--on-action"]) >= 4.5,
       `${theme.id} action`,
     );

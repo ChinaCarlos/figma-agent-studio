@@ -164,7 +164,7 @@ export const setNodePropertiesSchema = z.object({
   name: z.string().optional(),
   x: z.number().optional(),
   y: z.number().optional(),
-  opacity: z.number().optional(),
+  opacity: z.number().min(0).max(1).optional(),
   width: z.number().optional(),
   height: z.number().optional(),
   rotation: z.number().optional(),

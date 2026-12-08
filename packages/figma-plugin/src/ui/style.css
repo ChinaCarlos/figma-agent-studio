@@ -622,11 +622,6 @@ h1 > span {
   background: var(--disabled-bg);
   color: var(--disabled-text);
 }
-.send-button.stop {
-  background: var(--danger-bg);
-  color: var(--danger);
-  border: 1px solid #e5b5aa;
-}
 .composer-caption {
   font-size: 12px;
   line-height: 1.6;
@@ -1814,7 +1809,7 @@ h1 > span {
 .composer .send-button {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 50%;
 }
 .composer .send-button svg {
   width: 16px;
@@ -1883,9 +1878,15 @@ h1 > span {
   background: var(--disabled-bg);
   color: var(--disabled-text);
 }
-.send-button.stop {
-  background: var(--danger-bg);
-  color: var(--danger);
+.composer .send-button.stop svg {
+  width: 11px;
+  height: 11px;
+}
+.composer .send-button:not(:disabled) {
+  background: var(--accent-ink);
+}
+.composer .send-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-ink) 90%, #000);
 }
 .settings-modal {
   width: 600px;

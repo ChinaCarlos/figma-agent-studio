@@ -903,7 +903,12 @@ function App() {
                   aria-label={t("停止任务")}
                   onClick={() => void api("/api/stop", {}).catch(report)}
                 >
-                  <Square size={15} fill="currentColor" />
+                  <Square
+                    size={11}
+                    fill="currentColor"
+                    strokeWidth={0}
+                    aria-hidden="true"
+                  />
                 </button>
               ) : (
                 <button

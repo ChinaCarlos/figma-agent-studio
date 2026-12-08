@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Target } from "../../shared/src/index.js";
+import {
+  MANAGED_NODE_EDIT_TOOLS,
+  type DesignEditScope,
+} from "../../shared/src/design-edits.js";
 
 type Peer = { target: Target; send: (message: unknown) => void };
 type Pending = {
@@ -56,6 +60,7 @@ export class Bridge {
     nodeIds: string[] | undefined,
     params: any,
     runId?: string,
+    editScope?: DesignEditScope,
   ) {
     const peer = this.peers.get(target.instanceId);
     if (
@@ -66,6 +71,21 @@ export class Bridge {
       throw new Error(
         "Target file or page changed. Reconnect to the original page before continuing.",
       );
+    if (editScope) {
+      if (
+        !runId ||
+        !editScope.designId ||
+        !MANAGED_NODE_EDIT_TOOLS.has(tool) ||
+        !nodeIds?.length
+      )
+        throw new Error(
+          "Managed edits require a task, designId and explicit nodeIds from read_design.",
+        );
+      if (peer.target.scopedEditsVersion !== 1)
+        throw new Error(
+          "Reopen the updated Figma Agent Studio plugin to enable scoped automatic edits.",
+        );
+    }
     const requestId = randomUUID();
     return new Promise<any>((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -91,6 +111,7 @@ export class Bridge {
           nodeIds,
           params,
           runId,
+          editScope,
           pageId: target.pageId,
         });
       } catch (error) {

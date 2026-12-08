@@ -78,16 +78,23 @@ export async function prepareDesignWorkflow(
       }
     }
   }
-  if (strategy && style === "visual") {
+  for (const reference of [
+    "rendering-contract.md",
+    ...(style === "visual" ? ["visual-quality.md"] : []),
+  ]) {
+    if (!strategy) break;
     const quality = posix.join(
       posix.dirname(strategy.path),
-      "references/visual-quality.md",
+      "references",
+      reference,
     );
     if (strategy.files.includes(quality)) {
       try {
         accept(await library.read(snapshot, strategy.id, quality));
       } catch (error) {
-        warnings.push(`Visual quality reference unavailable: ${String(error)}`);
+        warnings.push(
+          `Prototype reference unavailable (${reference}): ${String(error)}`,
+        );
       }
     }
   }

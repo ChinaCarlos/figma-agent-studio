@@ -129,6 +129,8 @@ test("batch delete confirms, stays selectable on failure, and exits management a
   assert.equal(document.querySelector('[role="dialog"]'), null);
   assert.equal(document.querySelector(".history-batch-footer"), null);
   assert.equal(document.querySelector('input[type="checkbox"]'), null);
+  assert.equal(document.querySelector(".history-notice"), null);
+  assert.doesNotMatch(document.body.textContent!, /已永久删除/);
   assert.ok(document.querySelector('[aria-label="批量管理对话"]'));
   assert.match(
     document.querySelector(".history-empty")!.textContent!,

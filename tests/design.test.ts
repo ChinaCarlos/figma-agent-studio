@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { validateDesign, mergeDesign } from "../packages/shared/src/index.js";
+import { setNodePropertiesSchema } from "../packages/mcp/src/legacy/schema.js";
 const home = {
   key: "home",
   title: "首页",
@@ -16,6 +17,58 @@ const home = {
     },
   ],
 };
+
+test("scrim colors require RGB and preserve alpha through a separately validated opacity edit", () => {
+  const scrim = {
+    key: "scrim",
+    type: "rectangle",
+    x: 0,
+    y: 0,
+    width: 390,
+    height: 844,
+    fill: "#38221EB3",
+  };
+  const payload = {
+    title: "Overlay",
+    screens: [{ ...home, children: [scrim] }],
+  };
+  assert.throws(() => validateDesign(payload), /six-digit #RRGGBB/);
+  scrim.fill = "#38221E";
+  assert.equal(validateDesign(payload).screens[0].children[0].fill, "#38221E");
+  const edit = setNodePropertiesSchema.parse({
+    nodeIds: ["1:2"],
+    opacity: 179 / 255,
+  });
+  assert.equal(edit.opacity, 179 / 255);
+  assert.throws(() =>
+    setNodePropertiesSchema.parse({ nodeIds: ["1:2"], opacity: 179 }),
+  );
+});
+
+test("UTF-8 byte budget also applies to the complete merged design", () => {
+  const makeScreen = (key: string) => ({
+    ...home,
+    key,
+    children: Array.from({ length: 6 }, (_, i) => ({
+      ...home.children[0],
+      key: `text-${i}`,
+      text: "春".repeat(2400),
+    })),
+  });
+  const first = validateDesign({
+    title: "活动",
+    screens: [makeScreen("home")],
+  });
+  const second = validateDesign({
+    title: "活动",
+    screens: [makeScreen("rules")],
+  });
+  assert.ok(
+    JSON.stringify({ ...first, screens: [...first.screens, ...second.screens] })
+      .length < 70000,
+  );
+  assert.throws(() => mergeDesign(first, second), /70,000 UTF-8 bytes/);
+});
 test("reject missing flow destinations before any canvas write", () => {
   assert.throws(
     () =>

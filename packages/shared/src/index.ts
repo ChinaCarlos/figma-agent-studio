@@ -2,7 +2,15 @@ import { z } from "zod";
 
 export const PROTOCOL_VERSION = 1;
 const key = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
-const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const color = z
+  .string()
+  .regex(
+    /^#[0-9a-fA-F]{6}$/,
+    "Use six-digit #RRGGBB; alpha is a separate node opacity, not a hex suffix.",
+  )
+  .describe(
+    "Six-digit RGB hex (#RRGGBB). No alpha suffix, shorthand, rgba(), or color names. For translucent nodes use set_node_properties.opacity (0–1) after creation.",
+  );
 export interface DesignNode {
   key: string;
   type: "frame" | "text" | "rectangle" | "ellipse" | "vector";
@@ -140,6 +148,7 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
   });
 }
 export type Target = {
+  scopedEditsVersion?: 1;
   instanceId: string;
   fileKey: string;
   fileName: string;
@@ -176,6 +185,7 @@ export type Session = {
   id: string;
   title: string;
   threadId?: string;
+  instructionHash?: string;
   designId: string;
   target?: Target;
   runs: Run[];
