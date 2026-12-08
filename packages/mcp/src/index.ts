@@ -4,6 +4,8 @@ import { z } from "zod";
 import { registerTools } from "./legacy/tools.js";
 import { createClient } from "./client.js";
 import { designSchema } from "../../shared/src/index.js";
+import { figmaToolAnnotations } from "./tool-annotations.js";
+import { patternSearchSchema } from "../../shared/src/design-patterns.js";
 
 const client = createClient();
 const server = new McpServer({ name: "figma-agent-studio", version: "0.1.0" });
@@ -14,8 +16,9 @@ const result = (data: any) => ({
 server.registerTool(
   "apply_design",
   {
+    annotations: figmaToolAnnotations("apply_design"),
     description:
-      "Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Arrows are locked separately. Returns actual node IDs.",
+      "Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Routes avoid screen interiors; presentation=reference creates paired labels for returns or dense flows. Returns actual node IDs, reference counts and routing warnings. Annotation groups are locked separately. Vector nodes support editable icon paths.",
     inputSchema: {
       design: designSchema,
       fileKey: z.string().optional(),
@@ -36,6 +39,7 @@ for (const tool of ["read_design", "refresh_annotations"])
   server.registerTool(
     tool,
     {
+      annotations: figmaToolAnnotations(tool),
       description:
         tool === "read_design"
           ? "Read this session design specification and live generated node positions."
@@ -51,6 +55,7 @@ for (const tool of ["read_design", "refresh_annotations"])
 server.registerTool(
   "set_node_locked",
   {
+    annotations: figmaToolAnnotations("set_node_locked"),
     description:
       "Lock or unlock the specified annotation nodes; never lock the prototype parent.",
     inputSchema: {
@@ -61,5 +66,54 @@ server.registerTool(
   },
   async ({ nodeIds, locked, fileKey }) =>
     result(await client.send("set_node_locked", nodeIds, { locked }, fileKey)),
+);
+server.registerTool(
+  "search_design_skills",
+  {
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    description:
+      "Search user-configured GitHub design skills by keywords, or browse using an empty query and pagination. Builds missing indexes on first use; existing indexes are version-pinned per task. Returns IDs, descriptions, repository revisions and cache status. Prefer English keywords for English descriptions.",
+    inputSchema: {
+      query: z.string().max(500).default(""),
+      offset: z.number().int().min(0).default(0),
+      limit: z.number().int().min(1).max(50).default(20),
+    },
+  },
+  async (input) => result(await client.rpc("/skills/search", input)),
+);
+server.registerTool(
+  "read_design_skill",
+  {
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    description:
+      "Read a skill selected by search_design_skills. Downloads and caches its complete directory and license at the pinned revision. Returns instructions, file list and local path. Optionally read a supporting file via its repository-relative path in the same revision. Does not execute scripts or install dependencies.",
+    inputSchema: { id: z.string(), path: z.string().optional() },
+  },
+  async (input) => result(await client.rpc("/skills/read", input)),
+);
+server.registerTool(
+  "search_ui_ux_pro_max",
+  {
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+    description:
+      "Search the selected UI UX Pro Max skill's real, revision-pinned CSV design data without executing remote scripts. Use a focused 2-5 term English query. design-system retrieves product, style, palette, typography and reasoning candidates; other domains target one concern. Returns provenance and warnings; verify fit before applying. Supply the exact skill ID from the current workflow or search_design_skills.",
+    inputSchema: patternSearchSchema.shape,
+  },
+  async (input) => result(await client.rpc("/skills/patterns", input)),
 );
 await server.connect(new StdioServerTransport());

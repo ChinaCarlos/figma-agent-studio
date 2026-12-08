@@ -4,13 +4,13 @@ import { encode, decode } from "msgpackr";
 export class BridgeClient {
   constructor(
     public port: number,
-    private token: string,
+    private token = "",
   ) {}
   async rpc(path: string, body: any) {
     const response = await fetch(`http://127.0.0.1:${this.port}${path}`, {
       method: "POST",
       headers: {
-        authorization: `Bearer ${this.token}`,
+        ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),
         "content-type": "application/msgpack",
       },
       body: Buffer.from(encode(body)),
@@ -38,9 +38,7 @@ export function createClient() {
   const config = JSON.parse(
     readFileSync(resolve(root, "bridge.config.json"), "utf8"),
   );
-  const token =
-    process.env.FIGMA_STUDIO_TOKEN ||
-    readFileSync(resolve(root, ".local/pairing-token"), "utf8").trim();
+  const token = process.env.FIGMA_STUDIO_TASK_TOKEN || "";
   return new BridgeClient(
     Number(process.env.FIGMA_STUDIO_PORT || config.runtimePort),
     token,

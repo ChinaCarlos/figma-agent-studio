@@ -2,16 +2,16 @@
 
 ## 模块
 
-| 目录                                 | 职责                                             |
-| ------------------------------------ | ------------------------------------------------ |
-| `packages/figma-plugin/src/ui`       | React 聊天界面，连接本地服务，转发插件消息       |
-| `packages/figma-plugin/src/main`     | Figma 主线程入口，串行执行与页面校验             |
-| `packages/figma-plugin/src/renderer` | 稳定键更新、页面生成、静态流程箭头               |
-| `packages/figma-plugin/src/legacy`   | 有来源标注的原项目基础操作                       |
-| `packages/runtime/src`               | HTTP/WS、本地配对、Codex 进程、任务日志与取消    |
-| `packages/mcp/src`                   | 可独立启动的 stdio MCP，复用旧工具并新增设计工具 |
-| `packages/shared/src`                | 设计 Schema、协议类型、校验与合并规则            |
-| `skills`                             | 从 designer-skills 固定版本引入的英文规则        |
+| 目录                                 | 职责                                               |
+| ------------------------------------ | -------------------------------------------------- |
+| `packages/figma-plugin/src/ui`       | React 聊天界面，连接本地服务，转发插件消息         |
+| `packages/figma-plugin/src/main`     | Figma 主线程入口，串行执行与页面校验               |
+| `packages/figma-plugin/src/renderer` | 稳定键更新、页面生成、静态流程箭头                 |
+| `packages/figma-plugin/src/legacy`   | 有来源标注的原项目基础操作                         |
+| `packages/runtime/src`               | HTTP/WS、自动连接、CLI 检测、任务日志与取消        |
+| `packages/mcp/src`                   | 可独立启动的 stdio MCP，复用旧工具并新增设计工具   |
+| `packages/shared/src`                | 设计 Schema、协议类型、校验与合并规则              |
+| `.local/skills`（忽略提交）          | 来源、在线索引、Git 目录元数据和按需下载的版本缓存 |
 
 ## 数据流
 
@@ -39,7 +39,11 @@ flowchart LR
 
 生产服务端口 21998，UI 开发端口 21999，均来自 `bridge.config.json`。Codex 和 MCP 通过 stdio，不额外开放端口。生产构建将 UI 脚本和样式内联，不依赖 CDN。
 
-服务只绑定 IPv4 loopback。UI 首次填写随机配对码，通过 WebSocket 首帧认证；HTTP 使用 Bearer。Agent 的 MCP 使用短期任务凭据，任务结束即失效，且固定目标文件、页面和设计 ID。公开 health 接口不返回凭据或任务记录。
+服务只绑定 IPv4 loopback，保留来源检查。网页、Figma UI 与外部 MCP 自动连接，不再使用用户配对码。WebSocket 首帧用于协议握手，Figma 文件上下文可以晚于握手注册。内部 Agent 的 MCP 使用自动注入的短期任务凭据，任务结束即失效，并固定目标文件、页面和设计 ID；这不属于用户操作流程。带有失效任务凭据的请求不会回退成外部 MCP 权限。
+
+Runtime 检测同一执行环境下的 `codex --version`，区分未安装、可启动和启动检查失败。状态随连接与定期检测更新，设置页可手动重新检测。前端分别呈现服务、CLI 和画布状态，不能仅根据 WebSocket 建立就声称模型已连接。
+
+Figma sandbox 跨嵌套 iframe 传递消息，以每个 UI 实例的随机 channelId 对应响应，避免依赖不稳定的 `event.source`。文件上下文和主题恢复独立处理；公共插件无法读取私有 fileKey 时使用文档内稳定标识。
 
 第一版单个主机同时执行一个设计 Agent 任务。Agent 写入期间拒绝外部 MCP 写入，以免同一画布交错更新。插件主线程也串行执行工具请求。
 
@@ -54,3 +58,45 @@ flowchart LR
 ## 思考和结果
 
 对外展示任务计划、公开摘要、实际工具调用、回复和返回结果。CLI 文件 diff 只代表本地文件变化；画布卡片来自 Figma 执行回执。没有真实节点回执时不会生成“画板已完成”卡片。
+
+## 永久删除与附件生命周期
+
+`HistoryStore.deletePermanently` 先校验整批目标、运行状态与显式确认，再落盘删除意图。随后逐条通过 Codex app-server 的 `thread/delete` 清理官方会话数据，标记该步骤成功，清理 `.local/tasks/<sessionId>` 后移除项目历史。删除失败不会伪装成功；保留待完成记录用于重试。Codex 已不存在的明确错误视为已完成；其他错误（含旧版不支持接口）继续上报。原有软删除只用于旧数据迁移，不自动永久清除。
+
+附件使用限额 Base64 随发起任务请求传输，服务端保存到会话 / run 独立目录。历史只存元数据，通过有记录匹配的附件端点读取；不会向客户端开放任意路径。图片转为 `localImage`，普通文件路径作为用户材料引用交给 Codex。永久删除清理整个任务目录，Figma 画布产物仍保留。
+
+## 在线技能索引与缓存
+
+`skill-github.ts` 通过不检出文件的 Git 浅层过滤抓取获取提交与目录，正文通过固定 SHA 的 GitHub raw 地址读取，避免依赖公共 REST API 额度。不执行 Git hooks、子模块或仓库脚本。支持公开 github.com 仓库；分支和子目录独立校验，拒绝非 HTTPS、凭据 URL、路径穿越及符号链接。
+
+`skills.ts` 管理来源及索引。启动只读取本地配置；首次搜索为尚未建立索引的已启用来源联网建索引，已有索引不自动刷新。索引按市场清单展开选定子目录、合并重复位置、解析 YAML 元信息，并保留跳过无效文件的说明。相同名称通过仓库、提交和文件路径生成的 ID 区分。完整索引成功后才原子替换旧版本。
+
+`search_design_skills` 支持关键词和分页；`read_design_skill` 只接受本任务索引中的 ID，并按固定 SHA 缓存完整技能目录。目录先写入临时位置，完整后原子激活；重复请求合并。根许可证随目录保存；额外参考文件只能来自该仓库同一 SHA 的已知目录。单文件最多 5 MB、单技能最多 25 MB / 1000 文件、每个来源最多 5000 技能。
+
+每轮任务创建索引快照，来源更新、停用、移除只影响后续任务。未索引来源在首次发现时锁定成功获得的版本。旧版本缓存不自动清理。独立外部 MCP 每次调用使用当时的来源版本；Studio 内部任务凭据才提供跨工具调用的任务级快照。
+
+设置通过 `/api/skills` 管理来源、触发索引和下载，`/api/skills/catalog` 浏览目录。后台操作的真实进度通过 `skills.state` 广播。任务凭据不能操作设置接口，只允许 `/skills/search` 和 `/skills/read` 等任务端点；规划模式可读取技能但仍不能操作画布。成功读取生成 `skill.loaded` 事件，记录名称、仓库、版本和缓存命中，不将整份技能正文存入会话日志。
+
+design-workflow.ts 在每轮启动时读取 prototype-strategy 及其 workflows.json，按 outputStyle 预读相应基础技能；旧版仓库缺少清单时使用兼容选择，缺失正文明确提示。对选中的流程技能预读 routing.md（若存在）。正文总量有上限，逐个真实读取后记录 skill.loaded。Agent 复用这些正文，再检索并补充任务特有技能。这是项目 MCP 提供的渐进式读取机制，并非给每个远程技能注册 Codex 原生全局 Skill，也不会注入全部正文或修改用户的全局 Skill 配置。
+
+## MCP 工具声明与调用授权
+
+所有 Figma 工具显式声明真实的读取 / 写入影响，读取工具使用 `readOnlyHint`，修改和删除工具保持写入声明。外部 MCP 客户端继续使用自身授权策略。
+
+用户选择“生成到 Figma”发起的内部任务，只在该子进程预授权 `apply_design` 和 `refresh_annotations`；Runtime 仍强制校验任务凭据、目标文件 / 页面和会话 designId。规划模式、无任务凭据的独立 MCP、任意节点删除与本地导出不获得这项预授权。不修改全局 Codex 配置，不把写入工具伪装为只读。
+
+Codex 0.155.1 通过 `mcpServer/elicitation/request` 发出 MCP 调用授权。Runtime 将本项目 MCP 的无输入授权表单转为真实待确认事件，界面显示请求和参数；“允许本次 / 拒绝”按协议返回 `action: accept / decline`，不沿用命令审批的 `decision` 字段，也不持久化授权。未支持的其他交互类型会明确记录原因，避免无提示地拒绝。
+
+## 保真度与标注绘制
+
+outputStyle（wireframe / visual）独立于 mode（plan / design），经 UI → /api/run → Run → 每次 turn/start 的 task context 传递。动态选择、技能正文与准确数量逐轮传入，开发者指令仅保留通用规则，避免续聊沿用上一轮清单。每轮重新读取当前版本快照，继续旧对话时也使用本轮选择；不把聊天主题当成设计稿配色。
+
+apply_design 支持 vector 节点的路径、描边和宽度，用于可编辑图标。flow.presentation 可选择 arrow / reference。flow-routing.ts 根据实时屏幕边界、其他批注与既有标签计算正交路径，避免跨越页面或重叠线路。安全路径与标签空间不足时使用两个成对引用卡片，保留完整流转信息，并在返回值中给出原因及数量。标签先通过 Figma 字体测量，再计算位置；不使用简单的几何中点漂浮标签。
+
+屏幕与标注同属一个 Section，只有标注组锁定；refresh_annotations 从实际移动后的位置重新计算。核心策略位于 designer-skills 仓库，绘制约束位于工具实现，两者职责不同。修改本地 Skills 源文件不会改写固定提交的缓存；需发布后更新索引才能用于正常远程任务。
+
+## 默认视觉资料与只读检索
+
+Skills 来源配置通过 defaultsVersion 做一次性迁移，为旧安装添加 UI UX Pro Max 官方公开来源，不覆盖已有仓库的启用状态；用户后续移除不会被重建。新增独立 MCP `search_ui_ux_pro_max` 对应 `/skills/patterns`，同样使用任务索引快照，返回候选行、来源版本、检索方式与缺失说明。宿主解析 CSV 并排序，不调用下载的脚本。design-system 查询关联同一产品类型的配色与 reasoning 行，避免任意拼凑。
+
+设计任务预读 UI UX Pro Max 与 quick-reference，模型按实际意图查询资料，并依据产品、品牌与中文字体约束确定视觉方案。需要原生平台检查时可按需读 pro-rules；不把原生移动端规范强制套给桌面网页。

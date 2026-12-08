@@ -1,0 +1,2109 @@
+{
+  "服务未连接": {
+    "en": "Service offline",
+    "zh-TW": "服務未連線",
+    "ja": "サービス未接続",
+    "ru": "Сервис не подключён",
+    "fr": "Service déconnecté"
+  },
+  "未安装 CLI": {
+    "en": "CLI not installed",
+    "zh-TW": "未安裝 CLI",
+    "ja": "CLI 未インストール",
+    "ru": "CLI не установлен",
+    "fr": "CLI non installé"
+  },
+  "CLI 异常": {
+    "en": "CLI error",
+    "zh-TW": "CLI 異常",
+    "ja": "CLI エラー",
+    "ru": "Ошибка CLI",
+    "fr": "Erreur CLI"
+  },
+  "检查 CLI 中": {
+    "en": "Checking CLI",
+    "zh-TW": "檢查 CLI 中",
+    "ja": "CLI を確認中",
+    "ru": "Проверка CLI",
+    "fr": "Vérification du CLI"
+  },
+  "助手就绪": {
+    "en": "Assistant ready",
+    "zh-TW": "助手就緒",
+    "ja": "準備完了",
+    "ru": "Помощник готов",
+    "fr": "Assistant prêt"
+  },
+  "未连接到本地服务，启动后会自动重连。": {
+    "en": "Local service is offline. It will reconnect when started.",
+    "zh-TW": "未連線到本機服務，啟動後會自動重連。",
+    "ja": "ローカルサービスが未接続です。起動後に自動接続します。",
+    "ru": "Локальный сервис отключён. После запуска подключение восстановится.",
+    "fr": "Service local hors ligne. Reconnexion automatique après le démarrage."
+  },
+  "未安装 Codex CLI，请先安装后重新检测。": {
+    "en": "Install Codex CLI, then check again.",
+    "zh-TW": "未安裝 Codex CLI，請先安裝後重新檢測。",
+    "ja": "Codex CLI をインストールして再確認してください。",
+    "ru": "Установите Codex CLI и повторите проверку.",
+    "fr": "Installez Codex CLI, puis relancez la vérification."
+  },
+  "正在检查 Codex CLI…": {
+    "en": "Checking Codex CLI…",
+    "zh-TW": "正在檢查 Codex CLI…",
+    "ja": "Codex CLI を確認中…",
+    "ru": "Проверка Codex CLI…",
+    "fr": "Vérification de Codex CLI…"
+  },
+  "正在读取 Figma 画布信息…": {
+    "en": "Reading the Figma canvas…",
+    "zh-TW": "正在讀取 Figma 畫布資訊…",
+    "ja": "Figma キャンバスを読み込み中…",
+    "ru": "Чтение холста Figma…",
+    "fr": "Lecture du canevas Figma…"
+  },
+  "在 Figma 中打开插件后，画布会自动连接。": {
+    "en": "Open the plugin in Figma to connect the canvas.",
+    "zh-TW": "在 Figma 中開啟外掛後，畫布會自動連線。",
+    "ja": "Figma でプラグインを開くと自動接続します。",
+    "ru": "Откройте плагин в Figma для подключения холста.",
+    "fr": "Ouvrez le plugin dans Figma pour connecter le canevas."
+  },
+  "请求失败": {
+    "en": "Request failed",
+    "zh-TW": "請求失敗",
+    "ja": "リクエスト失敗",
+    "ru": "Ошибка запроса",
+    "fr": "Échec de la requête"
+  },
+  "插件与本地服务版本不一致，请重新构建并重开插件。": {
+    "en": "Plugin and service versions differ. Rebuild and reopen the plugin.",
+    "zh-TW": "外掛與本機服務版本不一致，請重新構建並重開外掛。",
+    "ja": "バージョンが一致しません。再ビルドしてプラグインを開き直してください。",
+    "ru": "Версии плагина и сервиса различаются. Пересоберите и откройте плагин заново.",
+    "fr": "Versions incompatibles. Recompilez et rouvrez le plugin."
+  },
+  "未连接到本地服务，请先在项目目录运行 pnpm start。": {
+    "en": "Run pnpm start in the project folder to connect the local service.",
+    "zh-TW": "未連線到本機服務，請先在專案目錄執行 pnpm start。",
+    "ja": "プロジェクトフォルダーで pnpm start を実行してください。",
+    "ru": "Выполните pnpm start в папке проекта для подключения сервиса.",
+    "fr": "Exécutez pnpm start dans le dossier du projet pour connecter le service."
+  },
+  "设计一个活动": {
+    "en": "Design a campaign",
+    "zh-TW": "設計一個活動",
+    "ja": "キャンペーンを作る",
+    "ru": "Создать акцию",
+    "fr": "Créer une campagne"
+  },
+  "双十一语音房道具商店": {
+    "en": "11.11 voice-room shop",
+    "zh-TW": "雙十一語音房道具商店",
+    "ja": "11.11 ボイスルームショップ",
+    "ru": "Магазин голосовой комнаты 11.11",
+    "fr": "Boutique vocale du 11.11"
+  },
+  "帮我设计一个双十一语音房卖道具的 H5 小活动，包含商品列表、购买确认、成功和余额不足弹窗，以及活动规则。使用中文，加上静态流程箭头和操作说明。": {
+    "en": "Design a mobile 11.11 campaign selling voice-room items, with a product list, purchase confirmation, success and insufficient-balance dialogs, and event rules. Use English, static flow arrows and action labels.",
+    "zh-TW": "幫我設計一個雙十一語音房賣道具的 H5 小活動，包含商品列表、購買確認、成功和餘額不足彈窗，以及活動規則。使用中文，加上靜態流程箭頭和操作說明。",
+    "ja": "11.11 のボイスルームアイテム販売用モバイル企画を設計してください。商品一覧、購入確認、成功、残高不足、ルールを含め、日本語の静的フロー矢印と操作説明を付けてください。",
+    "ru": "Создайте мобильную акцию 11.11 для продажи предметов голосовой комнаты: каталог, подтверждение покупки, успех, недостаточный баланс и правила. Используйте русский язык и статические стрелки с подписями.",
+    "fr": "Concevez une campagne mobile du 11.11 pour des objets de salon vocal : catalogue, confirmation, succès, solde insuffisant et règles. Utilisez le français et des flèches statiques avec des libellés."
+  },
+  "梳理用户流程": {
+    "en": "Map a user flow",
+    "zh-TW": "梳理使用者流程",
+    "ja": "ユーザーフローを整理",
+    "ru": "Описать сценарий",
+    "fr": "Définir un parcours"
+  },
+  "让每一步流转都清晰": {
+    "en": "Make every step clear",
+    "zh-TW": "讓每一步流轉都清晰",
+    "ja": "各ステップをわかりやすく",
+    "ru": "Понятно на каждом шаге",
+    "fr": "Clarifier chaque étape"
+  },
+  "帮我设计一个手机验证码登录流程，包含新用户注册、验证码错误和成功状态，并用箭头说明每个按钮的去向。": {
+    "en": "Design a mobile verification-code login flow with registration, invalid-code and success states. Label each button's destination with arrows.",
+    "zh-TW": "幫我設計一個手機驗證碼登入流程，包含新使用者註冊、驗證碼錯誤和成功狀態，並用箭頭說明每個按鈕的去向。",
+    "ja": "新規登録、コードエラー、成功状態を含む携帯認証ログインフローを設計し、ボタンの遷移先を矢印で示してください。",
+    "ru": "Создайте вход по коду телефона: регистрация, неверный код и успешный вход. Покажите переходы стрелками.",
+    "fr": "Concevez la connexion par code mobile, avec inscription, code invalide et réussite. Indiquez les transitions par des flèches."
+  },
+  "继续打磨设计": {
+    "en": "Refine a design",
+    "zh-TW": "繼續打磨設計",
+    "ja": "デザインを磨く",
+    "ru": "Улучшить дизайн",
+    "fr": "Affiner le design"
+  },
+  "从当前选区开始优化": {
+    "en": "Start with the selection",
+    "zh-TW": "從當前選區開始最佳化",
+    "ja": "選択範囲から改善",
+    "ru": "Начать с выделения",
+    "fr": "Partir de la sélection"
+  },
+  "先读取当前 Figma 选区，分析布局和信息层级，再给我一个具体的优化方案。暂时不修改画布。": {
+    "en": "Read the Figma selection, review its layout and hierarchy, and propose specific improvements. Do not modify the canvas yet.",
+    "zh-TW": "先讀取當前 Figma 選區，分析佈局和資訊層級，再給我一個具體的最佳化方案。暫時不修改畫布。",
+    "ja": "Figma の選択範囲を読み取り、レイアウトと階層を分析して改善案を出してください。キャンバスは変更しないでください。",
+    "ru": "Проанализируйте выделение Figma, компоновку и иерархию. Предложите улучшения, пока не меняя холст.",
+    "fr": "Analysez la sélection Figma, sa mise en page et sa hiérarchie. Proposez des améliorations sans modifier le canevas."
+  },
+  "关闭对话列表遮罩": {
+    "en": "Dismiss chat drawer",
+    "zh-TW": "關閉對話列表遮罩",
+    "ja": "チャット一覧を閉じる",
+    "ru": "Закрыть список чатов",
+    "fr": "Fermer le volet des discussions"
+  },
+  "对话列表": {
+    "en": "Chats",
+    "zh-TW": "對話列表",
+    "ja": "チャット一覧",
+    "ru": "Чаты",
+    "fr": "Discussions"
+  },
+  "关闭对话列表": {
+    "en": "Close chats",
+    "zh-TW": "關閉對話列表",
+    "ja": "チャット一覧を閉じる",
+    "ru": "Закрыть чаты",
+    "fr": "Fermer les discussions"
+  },
+  "新建对话": {
+    "en": "New chat",
+    "zh-TW": "新建對話",
+    "ja": "新規チャット",
+    "ru": "Новый чат",
+    "fr": "Nouvelle discussion"
+  },
+  "工作空间": {
+    "en": "Workspace",
+    "zh-TW": "工作空間",
+    "ja": "ワークスペース",
+    "ru": "Рабочая область",
+    "fr": "Espace de travail"
+  },
+  "原型 / UI 设计": {
+    "en": "Prototype / UI",
+    "zh-TW": "原型 / UI 設計",
+    "ja": "プロトタイプ / UI",
+    "ru": "Прототип / UI",
+    "fr": "Prototype / UI"
+  },
+  "展开对话列表": {
+    "en": "Open chats",
+    "zh-TW": "展開對話列表",
+    "ja": "チャット一覧を開く",
+    "ru": "Открыть чаты",
+    "fr": "Ouvrir les discussions"
+  },
+  "查看连接状态": {
+    "en": "Connection status",
+    "zh-TW": "檢視連線狀態",
+    "ja": "接続状態",
+    "ru": "Статус подключения",
+    "fr": "État de connexion"
+  },
+  "已连接": {
+    "en": "Connected",
+    "zh-TW": "已連線",
+    "ja": "接続済み",
+    "ru": "Подключено",
+    "fr": "Connecté"
+  },
+  "未连接": {
+    "en": "Disconnected",
+    "zh-TW": "未連線",
+    "ja": "未接続",
+    "ru": "Отключено",
+    "fr": "Déconnecté"
+  },
+  "切换宽屏布局": {
+    "en": "Use wide layout",
+    "zh-TW": "切換寬屏佈局",
+    "ja": "ワイド表示に切替",
+    "ru": "Широкий вид",
+    "fr": "Vue large"
+  },
+  "切换紧凑布局": {
+    "en": "Use compact layout",
+    "zh-TW": "切換緊湊佈局",
+    "ja": "コンパクト表示に切替",
+    "ru": "Компактный вид",
+    "fr": "Vue compacte"
+  },
+  "宽屏 960 × 800": {
+    "en": "Wide 960 × 800",
+    "zh-TW": "寬屏 960 × 800",
+    "ja": "ワイド 960 × 800",
+    "ru": "Широкий 960 × 800",
+    "fr": "Large 960 × 800"
+  },
+  "紧凑 480 × 760": {
+    "en": "Compact 480 × 760",
+    "zh-TW": "緊湊 480 × 760",
+    "ja": "コンパクト 480 × 760",
+    "ru": "Компактный 480 × 760",
+    "fr": "Compact 480 × 760"
+  },
+  "连接与设置": {
+    "en": "Settings & connections",
+    "zh-TW": "連線與設定",
+    "ja": "設定と接続",
+    "ru": "Настройки и подключения",
+    "fr": "Paramètres et connexions"
+  },
+  " 个选中": {
+    "en": " selected",
+    "zh-TW": " 個選中",
+    "ja": " 件選択中",
+    "ru": " выбрано",
+    "fr": " sélectionné(s)"
+  },
+  "Figma 画布": {
+    "en": "Figma canvas",
+    "zh-TW": "Figma 畫布",
+    "ja": "Figma キャンバス",
+    "ru": "Холст Figma",
+    "fr": "Canevas Figma"
+  },
+  "浏览器预览": {
+    "en": "Browser preview",
+    "zh-TW": "瀏覽器預覽",
+    "ja": "ブラウザープレビュー",
+    "ru": "Предпросмотр",
+    "fr": "Aperçu navigateur"
+  },
+  "连接 Figma 后可生成图层": {
+    "en": "Connect Figma to create layers",
+    "zh-TW": "連線 Figma 後可生成圖層",
+    "ja": "Figma に接続してレイヤーを生成",
+    "ru": "Подключите Figma для создания слоёв",
+    "fr": "Connectez Figma pour créer des calques"
+  },
+  "设计对话内容": {
+    "en": "Design conversation",
+    "zh-TW": "設計對話內容",
+    "ja": "デザインの会話",
+    "ru": "Обсуждение дизайна",
+    "fr": "Discussion de conception"
+  },
+  "你的 AI 设计搭档": {
+    "en": "Your AI design partner",
+    "zh-TW": "你的 AI 設計搭檔",
+    "ja": "AI デザインパートナー",
+    "ru": "Ваш AI-партнёр по дизайну",
+    "fr": "Votre partenaire de design IA"
+  },
+  "把想法变成": {
+    "en": "Turn ideas into",
+    "zh-TW": "把想法變成",
+    "ja": "アイデアを",
+    "ru": "Превратите идеи в",
+    "fr": "Transformez vos idées en"
+  },
+  "可编辑的设计": {
+    "en": "editable designs",
+    "zh-TW": "可編輯的設計",
+    "ja": "編集できるデザインに",
+    "ru": "редактируемый дизайн",
+    "fr": "créations modifiables"
+  },
+  "从一句话开始，一起完成页面、弹窗和交互流程。": {
+    "en": "Start with an idea. Create screens, dialogs and user flows together.",
+    "zh-TW": "從一句話開始，一起完成頁面、彈窗和互動流程。",
+    "ja": "一言のアイデアから、画面・ダイアログ・フローを一緒に作成。",
+    "ru": "Начните с идеи. Создавайте экраны, диалоги и сценарии вместе.",
+    "fr": "Une idée suffit pour créer des écrans, des fenêtres et des parcours."
+  },
+  "页面、弹窗与流程标注，在同一个设计空间里。": {
+    "en": "Screens, dialogs and flow notes in one design space.",
+    "zh-TW": "頁面、彈窗與流程標註，在同一個設計空間裡。",
+    "ja": "画面、ダイアログ、フロー注釈をひとつの空間に。",
+    "ru": "Экраны, диалоги и переходы в одном пространстве.",
+    "fr": "Écrans, fenêtres et annotations réunis au même endroit."
+  },
+  "关闭提示": {
+    "en": "Dismiss notice",
+    "zh-TW": "關閉提示",
+    "ja": "通知を閉じる",
+    "ru": "Закрыть уведомление",
+    "fr": "Fermer le message"
+  },
+  "查看正在运行的对话": {
+    "en": "View active chat",
+    "zh-TW": "檢視正在執行的對話",
+    "ja": "実行中のチャットを表示",
+    "ru": "Открыть активный чат",
+    "fr": "Voir la discussion active"
+  },
+  "此对话等待完成删除，请在批量管理中重试删除。": {
+    "en": "Deletion is pending. Retry from bulk management.",
+    "zh-TW": "此對話等待完成刪除，請在批次管理中重試刪除。",
+    "ja": "削除待ちです。一括管理で再試行してください。",
+    "ru": "Удаление ожидает завершения. Повторите в массовом управлении.",
+    "fr": "Suppression en attente. Réessayez dans la gestion groupée."
+  },
+  "松开以添加图片或文件": {
+    "en": "Drop images or files here",
+    "zh-TW": "鬆開以新增圖片或檔案",
+    "ja": "画像やファイルをここにドロップ",
+    "ru": "Перетащите изображения или файлы",
+    "fr": "Déposez des images ou des fichiers ici"
+  },
+  "描述你的设计想法": {
+    "en": "Describe your design idea",
+    "zh-TW": "描述你的設計想法",
+    "ja": "デザインのアイデアを入力",
+    "ru": "Опишите идею дизайна",
+    "fr": "Décrivez votre idée"
+  },
+  "继续描述你想调整的地方…": {
+    "en": "Describe what you want to change…",
+    "zh-TW": "繼續描述你想調整的地方…",
+    "ja": "変更したい点を入力…",
+    "ru": "Опишите нужные изменения…",
+    "fr": "Décrivez les modifications souhaitées…"
+  },
+  "描述你的想法，或告诉我想做一个怎样的页面…": {
+    "en": "Describe your idea or the screen you want to create…",
+    "zh-TW": "描述你的想法，或告訴我想做一個怎樣的頁面…",
+    "ja": "アイデアや作りたい画面を教えてください…",
+    "ru": "Опишите идею или нужный экран…",
+    "fr": "Décrivez votre idée ou l'écran à créer…"
+  },
+  "添加图片或文件 · 支持拖拽与粘贴图片": {
+    "en": "Add images or files · Drop or paste images",
+    "zh-TW": "新增圖片或檔案 · 支援拖拽與貼上圖片",
+    "ja": "画像・ファイルを追加 · ドロップや貼り付けに対応",
+    "ru": "Добавить файлы · Перетаскивание и вставка изображений",
+    "fr": "Ajouter des fichiers · Glisser ou coller des images"
+  },
+  "添加图片或文件": {
+    "en": "Add images or files",
+    "zh-TW": "新增圖片或檔案",
+    "ja": "画像・ファイルを追加",
+    "ru": "Добавить файлы",
+    "fr": "Ajouter des fichiers"
+  },
+  "生成效果": {
+    "en": "Design style",
+    "zh-TW": "生成效果",
+    "ja": "生成スタイル",
+    "ru": "Стиль дизайна",
+    "fr": "Style de création"
+  },
+  "彩色 UI": {
+    "en": "Color UI",
+    "zh-TW": "彩色 UI",
+    "ja": "カラー UI",
+    "ru": "Цветной UI",
+    "fr": "UI couleur"
+  },
+  "配色、图标与视觉层级": {
+    "en": "Colors, icons and hierarchy",
+    "zh-TW": "配色、圖示與視覺層級",
+    "ja": "配色・アイコン・視覚的階層",
+    "ru": "Цвета, иконки и иерархия",
+    "fr": "Couleurs, icônes et hiérarchie"
+  },
+  "纯原型": {
+    "en": "Wireframe",
+    "zh-TW": "純原型",
+    "ja": "ワイヤーフレーム",
+    "ru": "Каркас",
+    "fr": "Maquette filaire"
+  },
+  "灰度结构与交互流程": {
+    "en": "Grayscale structure and flows",
+    "zh-TW": "灰度結構與互動流程",
+    "ja": "グレーの構造と操作フロー",
+    "ru": "Серая структура и переходы",
+    "fr": "Structure en gris et parcours"
+  },
+  "Codex · 生成效果": {
+    "en": "Codex · Design style",
+    "zh-TW": "Codex · 生成效果",
+    "ja": "Codex · 生成スタイル",
+    "ru": "Codex · Стиль",
+    "fr": "Codex · Style"
+  },
+  "停止任务": {
+    "en": "Stop task",
+    "zh-TW": "停止任務",
+    "ja": "タスクを停止",
+    "ru": "Остановить задачу",
+    "fr": "Arrêter la tâche"
+  },
+  "发送消息": {
+    "en": "Send message",
+    "zh-TW": "傳送訊息",
+    "ja": "送信",
+    "ru": "Отправить",
+    "fr": "Envoyer"
+  },
+  "彩色 UI：配色、字体与图标，附静态流程标注。": {
+    "en": "Color UI: colors, type and icons, with static flow notes.",
+    "zh-TW": "彩色 UI：配色、字型與圖示，附靜態流程標註。",
+    "ja": "カラー UI：配色・文字・アイコンと静的フロー注釈。",
+    "ru": "Цветной UI: цвета, шрифты, иконки и статические переходы.",
+    "fr": "UI couleur : couleurs, typo, icônes et annotations de parcours."
+  },
+  "纯原型：灰度结构与真实文案，附静态流程标注。": {
+    "en": "Wireframe: grayscale layout, real copy and static flow notes.",
+    "zh-TW": "純原型：灰度結構與真實文案，附靜態流程標註。",
+    "ja": "ワイヤーフレーム：グレーの構造、実際の文言とフロー注釈。",
+    "ru": "Каркас: серая структура, реальные тексты и статические переходы.",
+    "fr": "Maquette filaire : structure en gris, vrais textes et annotations."
+  },
+  "仅规划「{0}」方案，不修改画布。": {
+    "en": "Plan a {0} design without changing the canvas.",
+    "zh-TW": "僅規劃「{0}」方案，不修改畫布。",
+    "ja": "「{0}」の計画のみ。キャンバスは変更しません。",
+    "ru": "План «{0}» без изменения холста.",
+    "fr": "Planifier « {0} » sans modifier le canevas."
+  },
+  "设计上下文": {
+    "en": "Design context",
+    "zh-TW": "設計上下文",
+    "ja": "デザインコンテキスト",
+    "ru": "Контекст дизайна",
+    "fr": "Contexte du design"
+  },
+  "当前设计文件": {
+    "en": "Current design file",
+    "zh-TW": "當前設計檔案",
+    "ja": "現在のデザインファイル",
+    "ru": "Текущий файл",
+    "fr": "Fichier actuel"
+  },
+  "在 Figma 中打开 Figma Agent Studio，将想法落到真实图层。": {
+    "en": "Open Figma Agent Studio in Figma to turn ideas into editable layers.",
+    "zh-TW": "在 Figma 中開啟 Figma Agent Studio，將想法落到真實圖層。",
+    "ja": "Figma で Figma Agent Studio を開き、アイデアを編集可能なレイヤーに。",
+    "ru": "Откройте Figma Agent Studio в Figma, чтобы превратить идеи в слои.",
+    "fr": "Ouvrez Figma Agent Studio dans Figma pour créer des calques modifiables."
+  },
+  "工作方式": {
+    "en": "How it works",
+    "zh-TW": "工作方式",
+    "ja": "使い方",
+    "ru": "Как это работает",
+    "fr": "Fonctionnement"
+  },
+  "聊清楚想法": {
+    "en": "Define the idea",
+    "zh-TW": "聊清楚想法",
+    "ja": "アイデアを整理",
+    "ru": "Уточните идею",
+    "fr": "Précisez l'idée"
+  },
+  "目标、页面和关键操作": {
+    "en": "Goals, screens and key actions",
+    "zh-TW": "目標、頁面和關鍵操作",
+    "ja": "目標・画面・主要操作",
+    "ru": "Цели, экраны и действия",
+    "fr": "Objectifs, écrans et actions clés"
+  },
+  "看见生成过程": {
+    "en": "Follow the process",
+    "zh-TW": "看見生成過程",
+    "ja": "作成過程を確認",
+    "ru": "Следите за процессом",
+    "fr": "Suivez la création"
+  },
+  "计划、思考摘要与执行记录": {
+    "en": "Plans, reasoning summaries and activity",
+    "zh-TW": "計劃、思考摘要與執行記錄",
+    "ja": "計画・思考の要約・実行記録",
+    "ru": "Планы, краткие рассуждения и действия",
+    "fr": "Plans, résumés de réflexion et activités"
+  },
+  "在画布里继续打磨": {
+    "en": "Refine on the canvas",
+    "zh-TW": "在畫布裡繼續打磨",
+    "ja": "キャンバスで仕上げる",
+    "ru": "Доработайте на холсте",
+    "fr": "Affinez sur le canevas"
+  },
+  "真实图层，可编辑，可调整": {
+    "en": "Real layers, ready to edit",
+    "zh-TW": "真實圖層，可編輯，可調整",
+    "ja": "編集・調整できる実レイヤー",
+    "ru": "Настоящие редактируемые слои",
+    "fr": "De vrais calques modifiables"
+  },
+  "调整插件宽高，拖拽或使用方向键": {
+    "en": "Resize by dragging or using arrow keys",
+    "zh-TW": "調整外掛寬高，拖拽或使用方向鍵",
+    "ja": "ドラッグまたは矢印キーでサイズ変更",
+    "ru": "Измените размер мышью или стрелками",
+    "fr": "Redimensionner en glissant ou avec les flèches"
+  },
+  "拖动调整宽高 · 方向键微调": {
+    "en": "Drag to resize · Arrow keys to fine-tune",
+    "zh-TW": "拖動調整寬高 · 方向鍵微調",
+    "ja": "ドラッグでサイズ変更 · 矢印キーで微調整",
+    "ru": "Тяните для изменения размера · Стрелки для точной настройки",
+    "fr": "Glisser pour redimensionner · Flèches pour ajuster"
+  },
+  "设置": {
+    "en": "Settings",
+    "zh-TW": "設定",
+    "ja": "設定",
+    "ru": "Настройки",
+    "fr": "Paramètres"
+  },
+  "关闭设置": {
+    "en": "Close settings",
+    "zh-TW": "關閉設定",
+    "ja": "設定を閉じる",
+    "ru": "Закрыть настройки",
+    "fr": "Fermer les paramètres"
+  },
+  "设置分类": {
+    "en": "Settings categories",
+    "zh-TW": "設定分類",
+    "ja": "設定カテゴリー",
+    "ru": "Разделы настроек",
+    "fr": "Catégories des paramètres"
+  },
+  "外观与连接": {
+    "en": "Appearance & connection",
+    "zh-TW": "外觀與連線",
+    "ja": "外観と接続",
+    "ru": "Вид и подключение",
+    "fr": "Apparence et connexion"
+  },
+  "Skills 技能库": {
+    "en": "Skills library",
+    "zh-TW": "Skills 技能庫",
+    "ja": "スキルライブラリ",
+    "ru": "Библиотека навыков",
+    "fr": "Bibliothèque de skills"
+  },
+  "选择喜欢的外观，查看本地服务与画布状态。": {
+    "en": "Choose your look and check the service and canvas connection.",
+    "zh-TW": "選擇喜歡的外觀，檢視本機服務與畫布狀態。",
+    "ja": "外観を選択し、サービスとキャンバスの接続を確認。",
+    "ru": "Выберите оформление и проверьте подключение сервиса и холста.",
+    "fr": "Choisissez votre apparence et vérifiez les connexions."
+  },
+  "界面主题": {
+    "en": "Color theme",
+    "zh-TW": "介面主題",
+    "ja": "カラーテーマ",
+    "ru": "Цветовая тема",
+    "fr": "Thème de couleurs"
+  },
+  "插件窗口": {
+    "en": "Plugin window",
+    "zh-TW": "外掛視窗",
+    "ja": "プラグインウィンドウ",
+    "ru": "Окно плагина",
+    "fr": "Fenêtre du plugin"
+  },
+  "紧凑 ": {
+    "en": "Compact ",
+    "zh-TW": "緊湊 ",
+    "ja": "コンパクト ",
+    "ru": "Компактный ",
+    "fr": "Compact "
+  },
+  "宽屏 ": {
+    "en": "Wide ",
+    "zh-TW": "寬屏 ",
+    "ja": "ワイド ",
+    "ru": "Широкий ",
+    "fr": "Large "
+  },
+  "右下角可拖拽调整，选中缩放柄后可用方向键微调。": {
+    "en": "Drag the bottom-right corner, or focus it and use arrow keys.",
+    "zh-TW": "右下角可拖拽調整，選中縮放柄後可用方向鍵微調。",
+    "ja": "右下をドラッグするか、ハンドル選択後に矢印キーで調整。",
+    "ru": "Тяните за правый нижний угол или используйте стрелки после его выбора.",
+    "fr": "Glissez le coin inférieur droit ou utilisez les flèches après l'avoir sélectionné."
+  },
+  "本地服务地址": {
+    "en": "Local service URL",
+    "zh-TW": "本機服務地址",
+    "ja": "ローカルサービス URL",
+    "ru": "Адрес локального сервиса",
+    "fr": "Adresse du service local"
+  },
+  "连接状态详情": {
+    "en": "Connection details",
+    "zh-TW": "連線狀態詳情",
+    "ja": "接続の詳細",
+    "ru": "Сведения о подключении",
+    "fr": "Détails de connexion"
+  },
+  "本地服务": {
+    "en": "Local service",
+    "zh-TW": "本機服務",
+    "ja": "ローカルサービス",
+    "ru": "Локальный сервис",
+    "fr": "Service local"
+  },
+  "等待服务检测": {
+    "en": "Waiting for service check",
+    "zh-TW": "等待服務檢測",
+    "ja": "サービス確認待ち",
+    "ru": "Ожидание проверки",
+    "fr": "En attente de vérification"
+  },
+  "未安装": {
+    "en": "Not installed",
+    "zh-TW": "未安裝",
+    "ja": "未インストール",
+    "ru": "Не установлен",
+    "fr": "Non installé"
+  },
+  "启动检查失败": {
+    "en": "Startup check failed",
+    "zh-TW": "啟動檢查失敗",
+    "ja": "起動確認に失敗",
+    "ru": "Проверка запуска не пройдена",
+    "fr": "Échec du test de démarrage"
+  },
+  "检测中": {
+    "en": "Checking",
+    "zh-TW": "檢測中",
+    "ja": "確認中",
+    "ru": "Проверка",
+    "fr": "Vérification"
+  },
+  "等待画布连接": {
+    "en": "Waiting for canvas",
+    "zh-TW": "等待畫布連線",
+    "ja": "キャンバス接続待ち",
+    "ru": "Ожидание холста",
+    "fr": "En attente du canevas"
+  },
+  "未连接插件": {
+    "en": "Plugin disconnected",
+    "zh-TW": "未連線外掛",
+    "ja": "プラグイン未接続",
+    "ru": "Плагин отключён",
+    "fr": "Plugin déconnecté"
+  },
+  "在项目目录启动本地服务：": {
+    "en": "Start the service in the project folder:",
+    "zh-TW": "在專案目錄啟動本機服務：",
+    "ja": "プロジェクトフォルダーでサービスを起動：",
+    "ru": "Запустите сервис в папке проекта:",
+    "fr": "Démarrez le service dans le dossier du projet :"
+  },
+  "启动后会自动连接。": {
+    "en": "It connects automatically after startup.",
+    "zh-TW": "啟動後會自動連線。",
+    "ja": "起動後に自動接続します。",
+    "ru": "После запуска подключится автоматически.",
+    "fr": "Connexion automatique après le démarrage."
+  },
+  "安装 Codex CLI：": {
+    "en": "Install Codex CLI:",
+    "zh-TW": "安裝 Codex CLI：",
+    "ja": "Codex CLI をインストール：",
+    "ru": "Установите Codex CLI:",
+    "fr": "Installer Codex CLI :"
+  },
+  "安装并完成模型配置后，点击重新检测。": {
+    "en": "After installation and model setup, check again.",
+    "zh-TW": "安裝並完成模型配置後，點選重新檢測。",
+    "ja": "インストールとモデル設定後、再確認してください。",
+    "ru": "После установки и настройки модели повторите проверку.",
+    "fr": "Après l'installation et la configuration du modèle, revérifiez."
+  },
+  "正在检测 Codex CLI…": {
+    "en": "Checking Codex CLI…",
+    "zh-TW": "正在檢測 Codex CLI…",
+    "ja": "Codex CLI を確認中…",
+    "ru": "Проверка Codex CLI…",
+    "fr": "Vérification de Codex CLI…"
+  },
+  "目标 Figma 文件": {
+    "en": "Target Figma file",
+    "zh-TW": "目標 Figma 檔案",
+    "ja": "対象の Figma ファイル",
+    "ru": "Целевой файл Figma",
+    "fr": "Fichier Figma cible"
+  },
+  "检测中…": {
+    "en": "Checking…",
+    "zh-TW": "檢測中…",
+    "ja": "確認中…",
+    "ru": "Проверка…",
+    "fr": "Vérification…"
+  },
+  "重新检测": {
+    "en": "Check again",
+    "zh-TW": "重新檢測",
+    "ja": "再確認",
+    "ru": "Проверить снова",
+    "fr": "Revérifier"
+  },
+  "启动本地服务后自动连接。CLI 就绪表示已安装且可启动；模型响应以实际任务结果为准。": {
+    "en": "Connects when the local service starts. CLI ready means it is installed and can start; model availability is confirmed by task results.",
+    "zh-TW": "啟動本機服務後自動連線。CLI 就緒表示已安裝且可啟動；模型響應以實際任務結果為準。",
+    "ja": "サービス起動後に自動接続します。CLI の準備完了はインストール・起動可能を示し、モデルの応答は実行結果で確認します。",
+    "ru": "Подключение после запуска сервиса. Готовность CLI означает возможность запуска; доступность модели определяется результатом задачи.",
+    "fr": "Connexion au démarrage du service. CLI prêt signifie installé et exécutable ; la réponse du modèle dépend du résultat de la tâche."
+  },
+  "需求与方案": {
+    "en": "Plan",
+    "zh-TW": "需求與方案",
+    "ja": "要件と計画",
+    "ru": "План",
+    "fr": "Planification"
+  },
+  "设计与生成": {
+    "en": "Design",
+    "zh-TW": "設計與生成",
+    "ja": "デザインと生成",
+    "ru": "Создание",
+    "fr": "Création"
+  },
+  "本次已读取的技能": {
+    "en": "Skills used this turn",
+    "zh-TW": "本次已讀取的技能",
+    "ja": "今回読み込んだスキル",
+    "ru": "Навыки этого запроса",
+    "fr": "Skills utilisés ce tour"
+  },
+  "本地缓存": {
+    "en": "Cached locally",
+    "zh-TW": "本機快取",
+    "ja": "ローカルキャッシュ",
+    "ru": "Локальный кэш",
+    "fr": "Cache local"
+  },
+  "已下载": {
+    "en": "Downloaded",
+    "zh-TW": "已下載",
+    "ja": "ダウンロード済み",
+    "ru": "Загружено",
+    "fr": "Téléchargé"
+  },
+  "查看思考摘要与执行过程": {
+    "en": "View reasoning summaries and activity",
+    "zh-TW": "檢視思考摘要與執行過程",
+    "ja": "思考の要約と実行過程を表示",
+    "ru": "Показать рассуждения и действия",
+    "fr": "Voir les résumés et les activités"
+  },
+  "任务已停止": {
+    "en": "Task stopped",
+    "zh-TW": "任務已停止",
+    "ja": "タスク停止",
+    "ru": "Задача остановлена",
+    "fr": "Tâche arrêtée"
+  },
+  "任务未完成": {
+    "en": "Task incomplete",
+    "zh-TW": "任務未完成",
+    "ja": "タスク未完了",
+    "ru": "Задача не завершена",
+    "fr": "Tâche inachevée"
+  },
+  "命令 · {0}": {
+    "en": "Command · {0}",
+    "zh-TW": "命令 · {0}",
+    "ja": "コマンド · {0}",
+    "ru": "Команда · {0}",
+    "fr": "Commande · {0}"
+  },
+  "更新本地文件": {
+    "en": "Update local files",
+    "zh-TW": "更新本機檔案",
+    "ja": "ローカルファイルを更新",
+    "ru": "Обновление файлов",
+    "fr": "Mise à jour des fichiers"
+  },
+  "执行中": {
+    "en": "Running",
+    "zh-TW": "執行中",
+    "ja": "実行中",
+    "ru": "Выполняется",
+    "fr": "En cours"
+  },
+  "失败": {
+    "en": "Failed",
+    "zh-TW": "失敗",
+    "ja": "失敗",
+    "ru": "Ошибка",
+    "fr": "Échec"
+  },
+  "已返回": {
+    "en": "Returned",
+    "zh-TW": "已返回",
+    "ja": "応答済み",
+    "ru": "Ответ получен",
+    "fr": "Réponse reçue"
+  },
+  "查看命令输出": {
+    "en": "View command output",
+    "zh-TW": "檢視命令輸出",
+    "ja": "コマンド出力を表示",
+    "ru": "Вывод команды",
+    "fr": "Voir la sortie"
+  },
+  " · 退出码 {0}": {
+    "en": " · Exit code {0}",
+    "zh-TW": " · 退出碼 {0}",
+    "ja": " · 終了コード {0}",
+    "ru": " · Код выхода {0}",
+    "fr": " · Code de sortie {0}"
+  },
+  "工具执行失败": {
+    "en": "Tool failed",
+    "zh-TW": "工具執行失敗",
+    "ja": "ツール実行失敗",
+    "ru": "Ошибка инструмента",
+    "fr": "Échec de l'outil"
+  },
+  "任务已记录": {
+    "en": "Task recorded",
+    "zh-TW": "任務已記錄",
+    "ja": "タスク記録済み",
+    "ru": "Задача записана",
+    "fr": "Tâche enregistrée"
+  },
+  "任务已完成，本轮没有额外的公开摘要或工具记录。": {
+    "en": "Task complete. No additional public summary or tool activity was returned.",
+    "zh-TW": "任務已完成，本輪沒有額外的公開摘要或工具記錄。",
+    "ja": "完了しました。追加の公開要約やツール記録はありません。",
+    "ru": "Задача завершена. Дополнительных открытых сводок или действий нет.",
+    "fr": "Tâche terminée. Aucun résumé public ni activité supplémentaire."
+  },
+  "任务已停止。": {
+    "en": "Task stopped.",
+    "zh-TW": "任務已停止。",
+    "ja": "タスクを停止しました。",
+    "ru": "Задача остановлена.",
+    "fr": "Tâche arrêtée."
+  },
+  "任务未完成，请查看下方错误信息。": {
+    "en": "Task incomplete. See the error below.",
+    "zh-TW": "任務未完成，請檢視下方錯誤資訊。",
+    "ja": "未完了です。下のエラーを確認してください。",
+    "ru": "Задача не завершена. См. ошибку ниже.",
+    "fr": "Tâche inachevée. Consultez l'erreur ci-dessous."
+  },
+  "公开思考摘要与实际执行记录": {
+    "en": "Public reasoning summaries and actual activity",
+    "zh-TW": "公開思考摘要與實際執行記錄",
+    "ja": "公開された思考の要約と実際の実行記録",
+    "ru": "Открытые сводки рассуждений и реальные действия",
+    "fr": "Résumés publics de réflexion et activités réelles"
+  },
+  "等待公开摘要；收到的执行事件会实时显示": {
+    "en": "Waiting for a public summary; activity appears as received",
+    "zh-TW": "等待公開摘要；收到的執行事件會實時顯示",
+    "ja": "公開要約を待機中。実行イベントは随時表示されます",
+    "ru": "Ожидание открытой сводки; действия отображаются по мере получения",
+    "fr": "En attente d'un résumé public ; les activités s'affichent en direct"
+  },
+  "本轮未返回公开思考摘要，以上为实际执行记录": {
+    "en": "No public reasoning summary returned; actual activity is shown above",
+    "zh-TW": "本輪未返回公開思考摘要，以上為實際執行記錄",
+    "ja": "公開された思考要約はありません。上記は実際の実行記録です",
+    "ru": "Открытая сводка не получена; выше показаны реальные действия",
+    "fr": "Aucun résumé public reçu ; les activités réelles figurent ci-dessus"
+  },
+  "Figma 可编辑画板": {
+    "en": "Editable Figma frames",
+    "zh-TW": "Figma 可編輯畫板",
+    "ja": "編集可能な Figma フレーム",
+    "ru": "Редактируемые фреймы Figma",
+    "fr": "Frames Figma modifiables"
+  },
+  "查看文件改动": {
+    "en": "View file changes",
+    "zh-TW": "檢視檔案改動",
+    "ja": "ファイルの変更を表示",
+    "ru": "Изменения файлов",
+    "fr": "Voir les modifications"
+  },
+  "需要补充一点信息": {
+    "en": "More information needed",
+    "zh-TW": "需要補充一點資訊",
+    "ja": "追加情報が必要です",
+    "ru": "Нужны дополнительные сведения",
+    "fr": "Informations supplémentaires nécessaires"
+  },
+  "Figma 操作需要确认": {
+    "en": "Confirm Figma action",
+    "zh-TW": "Figma 操作需要確認",
+    "ja": "Figma 操作の確認",
+    "ru": "Подтвердите действие Figma",
+    "fr": "Confirmer l'action Figma"
+  },
+  "设计助手请求执行权限": {
+    "en": "The assistant requests permission",
+    "zh-TW": "設計助手請求執行許可權",
+    "ja": "アシスタントが実行許可を求めています",
+    "ru": "Помощник запрашивает разрешение",
+    "fr": "L'assistant demande une autorisation"
+  },
+  "查看操作参数": {
+    "en": "View action parameters",
+    "zh-TW": "檢視操作引數",
+    "ja": "操作パラメーターを表示",
+    "ru": "Параметры действия",
+    "fr": "Voir les paramètres"
+  },
+  "仅授权这一次调用。": {
+    "en": "Allow this call only.",
+    "zh-TW": "僅授權這一次呼叫。",
+    "ja": "今回の呼び出しのみ許可。",
+    "ru": "Разрешить только этот вызов.",
+    "fr": "Autoriser cet appel uniquement."
+  },
+  "提交回答": {
+    "en": "Submit answer",
+    "zh-TW": "提交回答",
+    "ja": "回答を送信",
+    "ru": "Отправить ответ",
+    "fr": "Envoyer la réponse"
+  },
+  "拒绝": {
+    "en": "Deny",
+    "zh-TW": "拒絕",
+    "ja": "拒否",
+    "ru": "Отклонить",
+    "fr": "Refuser"
+  },
+  "允许本次": {
+    "en": "Allow once",
+    "zh-TW": "允許本次",
+    "ja": "今回のみ許可",
+    "ru": "Разрешить один раз",
+    "fr": "Autoriser une fois"
+  },
+  "操作失败，请重试。": {
+    "en": "Action failed. Please try again.",
+    "zh-TW": "操作失敗，請重試。",
+    "ja": "操作に失敗しました。再試行してください。",
+    "ru": "Не удалось выполнить действие. Повторите попытку.",
+    "fr": "Échec de l'action. Réessayez."
+  },
+  "分组已创建": {
+    "en": "Group created",
+    "zh-TW": "分組已建立",
+    "ja": "グループを作成しました",
+    "ru": "Группа создана",
+    "fr": "Groupe créé"
+  },
+  "分组名称已更新": {
+    "en": "Group renamed",
+    "zh-TW": "分組名稱已更新",
+    "ja": "グループ名を更新しました",
+    "ru": "Группа переименована",
+    "fr": "Groupe renommé"
+  },
+  "分组已删除，对话已移至未分组": {
+    "en": "Group deleted; chats are now ungrouped",
+    "zh-TW": "分組已刪除，對話已移至未分組",
+    "ja": "グループを削除し、チャットを未分類に移動しました",
+    "ru": "Группа удалена; чаты перенесены в несгруппированные",
+    "fr": "Groupe supprimé ; discussions déplacées hors groupe"
+  },
+  "已永久删除 {0} 个对话及关联会话文件": {
+    "en": "Permanently deleted {0} chats and their session files",
+    "zh-TW": "已永久刪除 {0} 個對話及關聯會話檔案",
+    "ja": "{0} 件のチャットと関連ファイルを完全に削除しました",
+    "ru": "Удалено навсегда: {0} чатов и связанные файлы",
+    "fr": "{0} discussions et leurs fichiers supprimés définitivement"
+  },
+  "已移动 {0} 个对话": {
+    "en": "Moved {0} chats",
+    "zh-TW": "已移動 {0} 個對話",
+    "ja": "{0} 件のチャットを移動しました",
+    "ru": "Перемещено чатов: {0}",
+    "fr": "{0} discussions déplacées"
+  },
+  "选择对话：{0}": {
+    "en": "Select chat: {0}",
+    "zh-TW": "選擇對話：{0}",
+    "ja": "チャットを選択：{0}",
+    "ru": "Выбрать чат: {0}",
+    "fr": "Sélectionner : {0}"
+  },
+  "运行中": {
+    "en": "Running",
+    "zh-TW": "執行中",
+    "ja": "実行中",
+    "ru": "Выполняется",
+    "fr": "En cours"
+  },
+  "新建分组": {
+    "en": "New group",
+    "zh-TW": "新建分組",
+    "ja": "新規グループ",
+    "ru": "Новая группа",
+    "fr": "Nouveau groupe"
+  },
+  "重命名分组": {
+    "en": "Rename group",
+    "zh-TW": "重新命名分組",
+    "ja": "グループ名を変更",
+    "ru": "Переименовать группу",
+    "fr": "Renommer le groupe"
+  },
+  "删除分组": {
+    "en": "Delete group",
+    "zh-TW": "刪除分組",
+    "ja": "グループを削除",
+    "ru": "Удалить группу",
+    "fr": "Supprimer le groupe"
+  },
+  "移动 {0} 个对话": {
+    "en": "Move {0} chats",
+    "zh-TW": "移動 {0} 個對話",
+    "ja": "{0} 件のチャットを移動",
+    "ru": "Переместить чаты: {0}",
+    "fr": "Déplacer {0} discussions"
+  },
+  "永久删除 {0} 个对话？": {
+    "en": "Permanently delete {0} chats?",
+    "zh-TW": "永久刪除 {0} 個對話？",
+    "ja": "{0} 件のチャットを完全に削除しますか？",
+    "ru": "Удалить навсегда {0} чатов?",
+    "fr": "Supprimer définitivement {0} discussions ?"
+  },
+  "旧版回收站": {
+    "en": "Legacy trash",
+    "zh-TW": "舊版回收站",
+    "ja": "旧バージョンのゴミ箱",
+    "ru": "Старая корзина",
+    "fr": "Ancienne corbeille"
+  },
+  "最近的对话": {
+    "en": "Recent chats",
+    "zh-TW": "最近的對話",
+    "ja": "最近のチャット",
+    "ru": "Недавние чаты",
+    "fr": "Discussions récentes"
+  },
+  "返回最近对话": {
+    "en": "Back to recent chats",
+    "zh-TW": "返回最近對話",
+    "ja": "最近のチャットに戻る",
+    "ru": "К недавним чатам",
+    "fr": "Retour aux discussions récentes"
+  },
+  "完成批量管理": {
+    "en": "Finish bulk management",
+    "zh-TW": "完成批次管理",
+    "ja": "一括管理を終了",
+    "ru": "Завершить выбор",
+    "fr": "Terminer la gestion groupée"
+  },
+  "批量管理对话": {
+    "en": "Manage chats in bulk",
+    "zh-TW": "批次管理對話",
+    "ja": "チャットを一括管理",
+    "ru": "Массовое управление чатами",
+    "fr": "Gérer les discussions en groupe"
+  },
+  "完成": {
+    "en": "Done",
+    "zh-TW": "完成",
+    "ja": "完了",
+    "ru": "Готово",
+    "fr": "Terminé"
+  },
+  "批量管理": {
+    "en": "Bulk manage",
+    "zh-TW": "批次管理",
+    "ja": "一括管理",
+    "ru": "Выбрать несколько",
+    "fr": "Gestion groupée"
+  },
+  "全选可操作的对话": {
+    "en": "Select all available chats",
+    "zh-TW": "全選可操作的對話",
+    "ja": "操作可能なチャットをすべて選択",
+    "ru": "Выбрать все доступные чаты",
+    "fr": "Sélectionner toutes les discussions disponibles"
+  },
+  "全选": {
+    "en": "Select all",
+    "zh-TW": "全選",
+    "ja": "すべて選択",
+    "ru": "Выбрать все",
+    "fr": "Tout sélectionner"
+  },
+  "已选 ": {
+    "en": "Selected ",
+    "zh-TW": "已選 ",
+    "ja": "選択済み ",
+    "ru": "Выбрано ",
+    "fr": "Sélection : "
+  },
+  "运行中的对话暂不可选择": {
+    "en": "Running chats cannot be selected",
+    "zh-TW": "執行中的對話暫不可選擇",
+    "ja": "実行中のチャットは選択できません",
+    "ru": "Активные чаты нельзя выбрать",
+    "fr": "Les discussions en cours ne sont pas sélectionnables"
+  },
+  "最近删除的对话": {
+    "en": "Recently deleted chats",
+    "zh-TW": "最近刪除的對話",
+    "ja": "最近削除したチャット",
+    "ru": "Недавно удалённые чаты",
+    "fr": "Discussions récemment supprimées"
+  },
+  "分组与对话": {
+    "en": "Groups and chats",
+    "zh-TW": "分組與對話",
+    "ja": "グループとチャット",
+    "ru": "Группы и чаты",
+    "fr": "Groupes et discussions"
+  },
+  "分组：{0}": {
+    "en": "Group: {0}",
+    "zh-TW": "分組：{0}",
+    "ja": "グループ：{0}",
+    "ru": "Группа: {0}",
+    "fr": "Groupe : {0}"
+  },
+  "重命名分组：{0}": {
+    "en": "Rename group: {0}",
+    "zh-TW": "重新命名分組：{0}",
+    "ja": "グループ名を変更：{0}",
+    "ru": "Переименовать группу: {0}",
+    "fr": "Renommer le groupe : {0}"
+  },
+  "删除分组：{0}": {
+    "en": "Delete group: {0}",
+    "zh-TW": "刪除分組：{0}",
+    "ja": "グループを削除：{0}",
+    "ru": "Удалить группу: {0}",
+    "fr": "Supprimer le groupe : {0}"
+  },
+  "暂无对话，可通过批量管理移入": {
+    "en": "No chats yet. Move chats here with bulk management.",
+    "zh-TW": "暫無對話，可透過批次管理移入",
+    "ja": "チャットはありません。一括管理で移動できます。",
+    "ru": "Чатов пока нет. Переместите их через массовое управление.",
+    "fr": "Aucune discussion. Déplacez-en via la gestion groupée."
+  },
+  "未分组": {
+    "en": "Ungrouped",
+    "zh-TW": "未分組",
+    "ja": "未分類",
+    "ru": "Без группы",
+    "fr": "Sans groupe"
+  },
+  "没有已删除的对话": {
+    "en": "No deleted chats",
+    "zh-TW": "沒有已刪除的對話",
+    "ja": "削除済みチャットはありません",
+    "ru": "Нет удалённых чатов",
+    "fr": "Aucune discussion supprimée"
+  },
+  "从新建对话开始，按项目整理你的设计想法。": {
+    "en": "Start a chat and organize your design ideas by project.",
+    "zh-TW": "從新建對話開始，按專案整理你的設計想法。",
+    "ja": "新規チャットから始め、アイデアをプロジェクト別に整理。",
+    "ru": "Начните чат и организуйте идеи по проектам.",
+    "fr": "Créez une discussion et organisez vos idées par projet."
+  },
+  "所选对话操作": {
+    "en": "Selected chat actions",
+    "zh-TW": "所選對話操作",
+    "ja": "選択したチャットの操作",
+    "ru": "Действия с выбранными чатами",
+    "fr": "Actions sur la sélection"
+  },
+  "已恢复 {0} 个对话": {
+    "en": "Restored {0} chats",
+    "zh-TW": "已恢復 {0} 個對話",
+    "ja": "{0} 件のチャットを復元しました",
+    "ru": "Восстановлено чатов: {0}",
+    "fr": "{0} discussions restaurées"
+  },
+  "恢复所选": {
+    "en": "Restore selected",
+    "zh-TW": "恢復所選",
+    "ja": "選択項目を復元",
+    "ru": "Восстановить выбранное",
+    "fr": "Restaurer la sélection"
+  },
+  "永久删除": {
+    "en": "Delete permanently",
+    "zh-TW": "永久刪除",
+    "ja": "完全に削除",
+    "ru": "Удалить навсегда",
+    "fr": "Supprimer définitivement"
+  },
+  "移动到": {
+    "en": "Move to",
+    "zh-TW": "移動到",
+    "ja": "移動先",
+    "ru": "Переместить",
+    "fr": "Déplacer vers"
+  },
+  "删除所选": {
+    "en": "Delete selected",
+    "zh-TW": "刪除所選",
+    "ja": "選択項目を削除",
+    "ru": "Удалить выбранное",
+    "fr": "Supprimer la sélection"
+  },
+  "关闭对话管理弹窗": {
+    "en": "Close chat manager",
+    "zh-TW": "關閉對話管理彈窗",
+    "ja": "チャット管理を閉じる",
+    "ru": "Закрыть управление чатами",
+    "fr": "Fermer la gestion des discussions"
+  },
+  "按项目或主题整理对话，最多 40 个字符。": {
+    "en": "Organize by project or topic. Up to 40 characters.",
+    "zh-TW": "按專案或主題整理對話，最多 40 個字元。",
+    "ja": "プロジェクトやテーマ別に整理。40 文字以内。",
+    "ru": "Организуйте по проектам или темам. До 40 символов.",
+    "fr": "Classez par projet ou sujet. 40 caractères maximum."
+  },
+  "分组名称": {
+    "en": "Group name",
+    "zh-TW": "分組名稱",
+    "ja": "グループ名",
+    "ru": "Название группы",
+    "fr": "Nom du groupe"
+  },
+  "例如：双十一活动": {
+    "en": "For example: 11.11 campaign",
+    "zh-TW": "例如：雙十一活動",
+    "ja": "例：11.11 キャンペーン",
+    "ru": "Например: акция 11.11",
+    "fr": "Exemple : campagne du 11.11"
+  },
+  "所选对话将一起移到目标分组。": {
+    "en": "Selected chats will move to the target group.",
+    "zh-TW": "所選對話將一起移到目標分組。",
+    "ja": "選択したチャットをまとめて移動します。",
+    "ru": "Выбранные чаты будут перемещены в целевую группу.",
+    "fr": "Les discussions sélectionnées seront déplacées vers le groupe cible."
+  },
+  "目标分组": {
+    "en": "Target group",
+    "zh-TW": "目標分組",
+    "ja": "移動先グループ",
+    "ru": "Целевая группа",
+    "fr": "Groupe cible"
+  },
+  "删除“": {
+    "en": "Delete “",
+    "zh-TW": "刪除“",
+    "ja": "「",
+    "ru": "Удалить «",
+    "fr": "Supprimer «"
+  },
+  "”分组后，其中的对话会移回“未分组”，对话内容保留。": {
+    "en": "”? Chats will move to Ungrouped and their content will be kept.",
+    "zh-TW": "”分組後，其中的對話會移回“未分組”，對話內容保留。",
+    "ja": "」を削除するとチャットは未分類へ移動します。内容は保持されます。",
+    "ru": "»? Чаты переместятся в раздел без группы, содержимое сохранится.",
+    "fr": "» ? Les discussions seront déplacées hors groupe et conservées."
+  },
+  "将永久删除所选对话、对应的 Codex 会话记录，以及上传附件、执行记录和本地任务文件。删除后无法恢复。Figma 中已生成的图层会保留。": {
+    "en": "This permanently deletes the selected chats, Codex sessions, uploaded attachments, activity logs and local task files. This cannot be undone. Existing Figma layers are kept.",
+    "zh-TW": "將永久刪除所選對話、對應的 Codex 會話記錄，以及上傳附件、執行記錄和本機任務檔案。刪除後無法恢復。Figma 中已生成的圖層會保留。",
+    "ja": "選択したチャット、Codex セッション、添付ファイル、実行記録、ローカルタスクファイルを完全削除します。元に戻せません。Figma の既存レイヤーは保持されます。",
+    "ru": "Будут навсегда удалены чаты, сессии Codex, вложения, журналы и локальные файлы задач. Отменить нельзя. Слои Figma сохранятся.",
+    "fr": "Supprime définitivement les discussions, sessions Codex, pièces jointes, journaux et fichiers locaux. Cette action est irréversible. Les calques Figma sont conservés."
+  },
+  "对话已变更": {
+    "en": "Chat changed",
+    "zh-TW": "對話已變更",
+    "ja": "チャットが変更されました",
+    "ru": "Чат изменён",
+    "fr": "Discussion modifiée"
+  },
+  "取消": {
+    "en": "Cancel",
+    "zh-TW": "取消",
+    "ja": "キャンセル",
+    "ru": "Отмена",
+    "fr": "Annuler"
+  },
+  "处理中…": {
+    "en": "Working…",
+    "zh-TW": "處理中…",
+    "ja": "処理中…",
+    "ru": "Обработка…",
+    "fr": "Traitement…"
+  },
+  "确认移动": {
+    "en": "Confirm move",
+    "zh-TW": "確認移動",
+    "ja": "移動を確認",
+    "ru": "Подтвердить перенос",
+    "fr": "Confirmer le déplacement"
+  },
+  "保存分组": {
+    "en": "Save group",
+    "zh-TW": "儲存分組",
+    "ja": "グループを保存",
+    "ru": "Сохранить группу",
+    "fr": "Enregistrer le groupe"
+  },
+  "让设计助手找到合适的方法": {
+    "en": "Give your assistant the right methods",
+    "zh-TW": "讓設計助手找到合適的方法",
+    "ja": "アシスタントに適切な手法を",
+    "ru": "Подберите подходящие методы",
+    "fr": "Les bonnes méthodes pour votre assistant"
+  },
+  "先查目录，用到时再下载。技能会保存在这台电脑，之后可直接复用。": {
+    "en": "Browse the index, download as needed. Skills are cached on this computer for reuse.",
+    "zh-TW": "先查目錄，用到時再下載。技能會儲存在這臺電腦，之後可直接複用。",
+    "ja": "まず索引を確認し、必要な時にダウンロード。スキルはローカル保存して再利用します。",
+    "ru": "Сначала индекс, затем загрузка по необходимости. Навыки кэшируются на этом компьютере.",
+    "fr": "Consultez l'index, téléchargez à la demande. Les skills sont conservés sur cet ordinateur."
+  },
+  " 已索引": {
+    "en": " indexed",
+    "zh-TW": " 已索引",
+    "ja": " 索引済み",
+    "ru": " в индексе",
+    "fr": " indexés"
+  },
+  " 已缓存": {
+    "en": " cached",
+    "zh-TW": " 已快取",
+    "ja": " キャッシュ済み",
+    "ru": " в кэше",
+    "fr": " en cache"
+  },
+  "统计已启用来源": {
+    "en": "Enabled sources only",
+    "zh-TW": "統計已啟用來源",
+    "ja": "有効なソースのみ",
+    "ru": "Только включённые источники",
+    "fr": "Sources actives uniquement"
+  },
+  "默认不内置技能正文。首次使用自动建立索引；更新由你手动触发，正在进行的任务保持原版本。": {
+    "en": "Skill content is not bundled. The first use builds an index. Updates are manual; active tasks keep their original version.",
+    "zh-TW": "預設不內建技能正文。首次使用自動建立索引；更新由你手動觸發，正在進行的任務保持原版本。",
+    "ja": "スキル本文は同梱しません。初回に索引を作成。更新は手動で、実行中タスクは元のバージョンを使います。",
+    "ru": "Навыки не встроены. Индекс создаётся при первом использовании. Обновления ручные; активные задачи сохраняют свою версию.",
+    "fr": "Les skills ne sont pas intégrés. Indexation au premier usage, mises à jour manuelles ; les tâches actives gardent leur version."
+  },
+  "还没有技能来源，添加 GitHub 仓库开始使用。": {
+    "en": "Add a GitHub repository to get started.",
+    "zh-TW": "還沒有技能來源，新增 GitHub 倉庫開始使用。",
+    "ja": "GitHub リポジトリを追加して始めましょう。",
+    "ru": "Добавьте репозиторий GitHub для начала.",
+    "fr": "Ajoutez un dépôt GitHub pour commencer."
+  },
+  " 添加技能来源": {
+    "en": " Add skill source",
+    "zh-TW": " 新增技能來源",
+    "ja": " スキルソースを追加",
+    "ru": " Добавить источник",
+    "fr": " Ajouter une source"
+  },
+  "GitHub 公开仓库地址": {
+    "en": "Public GitHub repository URL",
+    "zh-TW": "GitHub 公開倉庫地址",
+    "ja": "公開 GitHub リポジトリ URL",
+    "ru": "URL публичного репозитория GitHub",
+    "fr": "URL d'un dépôt GitHub public"
+  },
+  "https://github.com/作者/仓库": {
+    "en": "https://github.com/owner/repository",
+    "zh-TW": "https://github.com/作者/倉庫",
+    "ja": "https://github.com/owner/repository",
+    "ru": "https://github.com/owner/repository",
+    "fr": "https://github.com/owner/repository"
+  },
+  "指定分支或子目录 ": {
+    "en": "Specify a branch or folder ",
+    "zh-TW": "指定分支或子目錄 ",
+    "ja": "ブランチやサブフォルダーを指定 ",
+    "ru": "Указать ветку или папку ",
+    "fr": "Choisir une branche ou un dossier "
+  },
+  "分支 / 标签 / 提交": {
+    "en": "Branch / tag / commit",
+    "zh-TW": "分支 / 標籤 / 提交",
+    "ja": "ブランチ / タグ / コミット",
+    "ru": "Ветка / тег / коммит",
+    "fr": "Branche / tag / commit"
+  },
+  "技能仓库分支": {
+    "en": "Skill repository branch",
+    "zh-TW": "技能倉庫分支",
+    "ja": "スキルリポジトリのブランチ",
+    "ru": "Ветка репозитория навыков",
+    "fr": "Branche du dépôt de skills"
+  },
+  "留空使用默认分支": {
+    "en": "Leave blank for default branch",
+    "zh-TW": "留空使用預設分支",
+    "ja": "空欄でデフォルトブランチ",
+    "ru": "Пусто — ветка по умолчанию",
+    "fr": "Vide pour la branche par défaut"
+  },
+  "子目录": {
+    "en": "Subfolder",
+    "zh-TW": "子目錄",
+    "ja": "サブフォルダー",
+    "ru": "Подпапка",
+    "fr": "Sous-dossier"
+  },
+  "技能仓库子目录": {
+    "en": "Skill repository subfolder",
+    "zh-TW": "技能倉庫子目錄",
+    "ja": "スキルリポジトリのサブフォルダー",
+    "ru": "Подпапка репозитория навыков",
+    "fr": "Sous-dossier des skills"
+  },
+  "例如 skills，留空扫描仓库": {
+    "en": "For example: skills. Blank scans the repository.",
+    "zh-TW": "例如 skills，留空掃描倉庫",
+    "ja": "例：skills。空欄でリポジトリ全体を検索。",
+    "ru": "Например: skills. Пусто — поиск по репозиторию.",
+    "fr": "Ex. : skills. Vide pour parcourir tout le dépôt."
+  },
+  "添加并索引": {
+    "en": "Add & index",
+    "zh-TW": "新增並索引",
+    "ja": "追加して索引作成",
+    "ru": "Добавить и индексировать",
+    "fr": "Ajouter et indexer"
+  },
+  "本地服务未连接，连接后可管理技能。": {
+    "en": "Connect the local service to manage skills.",
+    "zh-TW": "本機服務未連線，連線後可管理技能。",
+    "ja": "スキル管理にはローカルサービスへの接続が必要です。",
+    "ru": "Подключите локальный сервис для управления навыками.",
+    "fr": "Connectez le service local pour gérer les skills."
+  },
+  "支持 SKILL.md 目录及 Claude 插件市场关联仓库。索引会读取文件中的名称与用途；点击下载会缓存正文和配套文件，不会执行仓库脚本。模型接口仍需联网。": {
+    "en": "Supports SKILL.md folders and Claude marketplace repositories. Indexing reads names and descriptions. Downloads cache content and supporting files without running repository scripts. The model API still needs internet access.",
+    "zh-TW": "支援 SKILL.md 目錄及 Claude 外掛市場關聯倉庫。索引會讀取檔案中的名稱與用途；點選下載會快取正文和配套檔案，不會執行倉庫指令碼。模型介面仍需聯網。",
+    "ja": "SKILL.md フォルダーと Claude マーケット関連リポジトリに対応。索引は名前と用途を読み取り、ダウンロードは本文と関連ファイルを保存します。スクリプトは実行しません。モデル API には通信が必要です。",
+    "ru": "Поддерживаются папки SKILL.md и репозитории Claude Marketplace. Индекс содержит названия и описания; загрузка кэширует файлы без запуска скриптов. API модели требует интернет.",
+    "fr": "Compatible avec les dossiers SKILL.md et dépôts Claude Marketplace. L'index lit noms et descriptions ; le téléchargement conserve les fichiers sans exécuter de scripts. L'API du modèle nécessite Internet."
+  },
+  "技能来源 {0}": {
+    "en": "Skill source {0}",
+    "zh-TW": "技能來源 {0}",
+    "ja": "スキルソース {0}",
+    "ru": "Источник навыков {0}",
+    "fr": "Source de skills {0}"
+  },
+  "默认分支": {
+    "en": "Default branch",
+    "zh-TW": "預設分支",
+    "ja": "デフォルトブランチ",
+    "ru": "Ветка по умолчанию",
+    "fr": "Branche par défaut"
+  },
+  "启用 {0}": {
+    "en": "Enable {0}",
+    "zh-TW": "啟用 {0}",
+    "ja": "{0} を有効化",
+    "ru": "Включить {0}",
+    "fr": "Activer {0}"
+  },
+  "{0} 个技能 · {1} 个已缓存 · {2} 个仓库": {
+    "en": "{0} skills · {1} cached · {2} repositories",
+    "zh-TW": "{0} 個技能 · {1} 個已快取 · {2} 個倉庫",
+    "ja": "{0} スキル · {1} キャッシュ · {2} リポジトリ",
+    "ru": "{0} навыков · {1} в кэше · {2} репозиториев",
+    "fr": "{0} skills · {1} en cache · {2} dépôts"
+  },
+  "尚未建立索引 · 使用时自动获取": {
+    "en": "Not indexed · Fetched on first use",
+    "zh-TW": "尚未建立索引 · 使用時自動獲取",
+    "ja": "未索引 · 初回使用時に取得",
+    "ru": "Без индекса · Загрузка при использовании",
+    "fr": "Non indexé · Récupéré au premier usage"
+  },
+  "索引更新于": {
+    "en": "Index updated",
+    "zh-TW": "索引更新於",
+    "ja": "索引更新日時",
+    "ru": "Индекс обновлён",
+    "fr": "Index mis à jour le"
+  },
+  "更新索引": {
+    "en": "Update index",
+    "zh-TW": "更新索引",
+    "ja": "索引を更新",
+    "ru": "Обновить индекс",
+    "fr": "Mettre à jour l'index"
+  },
+  "建立索引": {
+    "en": "Build index",
+    "zh-TW": "建立索引",
+    "ja": "索引を作成",
+    "ru": "Создать индекс",
+    "fr": "Créer l'index"
+  },
+  "下载全部": {
+    "en": "Download all",
+    "zh-TW": "下載全部",
+    "ja": "すべてダウンロード",
+    "ru": "Скачать всё",
+    "fr": "Tout télécharger"
+  },
+  "移除 {0}": {
+    "en": "Remove {0}",
+    "zh-TW": "移除 {0}",
+    "ja": "{0} を削除",
+    "ru": "Удалить {0}",
+    "fr": "Retirer {0}"
+  },
+  "移除此来源？后续任务不再使用，已有缓存会保留。": {
+    "en": "Remove this source? Future tasks will not use it. Cached files are kept.",
+    "zh-TW": "移除此來源？後續任務不再使用，已有快取會保留。",
+    "ja": "ソースを削除しますか？今後のタスクでは使用しません。キャッシュは保持します。",
+    "ru": "Удалить источник? Новые задачи не будут его использовать. Кэш сохранится.",
+    "fr": "Retirer cette source ? Les futures tâches ne l'utiliseront plus. Le cache est conservé."
+  },
+  "确认移除": {
+    "en": "Confirm removal",
+    "zh-TW": "確認移除",
+    "ja": "削除を確認",
+    "ru": "Подтвердить удаление",
+    "fr": "Confirmer le retrait"
+  },
+  " 个文件未纳入索引": {
+    "en": " files not indexed",
+    "zh-TW": " 個檔案未納入索引",
+    "ja": " ファイルは未索引",
+    "ru": " файлов не в индексе",
+    "fr": " fichiers non indexés"
+  },
+  "收起技能目录": {
+    "en": "Collapse skill index",
+    "zh-TW": "收起技能目錄",
+    "ja": "スキル索引を閉じる",
+    "ru": "Свернуть список навыков",
+    "fr": "Réduire le catalogue"
+  },
+  "浏览技能与版本": {
+    "en": "Browse skills & versions",
+    "zh-TW": "瀏覽技能與版本",
+    "ja": "スキルとバージョンを見る",
+    "ru": "Навыки и версии",
+    "fr": "Parcourir les skills et versions"
+  },
+  "搜索 {0} 技能": {
+    "en": "Search {0} skills",
+    "zh-TW": "搜尋 {0} 技能",
+    "ja": "{0} のスキルを検索",
+    "ru": "Поиск навыков {0}",
+    "fr": "Rechercher les skills {0}"
+  },
+  "搜索技能名称或用途": {
+    "en": "Search by name or purpose",
+    "zh-TW": "搜尋技能名稱或用途",
+    "ja": "名前や用途で検索",
+    "ru": "Поиск по названию или назначению",
+    "fr": "Rechercher par nom ou usage"
+  },
+  "正在读取目录…": {
+    "en": "Loading index…",
+    "zh-TW": "正在讀取目錄…",
+    "ja": "索引を読み込み中…",
+    "ru": "Загрузка индекса…",
+    "fr": "Chargement de l'index…"
+  },
+  "没有匹配的技能，试试英文关键词。": {
+    "en": "No matching skills. Try English keywords.",
+    "zh-TW": "沒有匹配的技能，試試英文關鍵詞。",
+    "ja": "一致するスキルがありません。英語のキーワードをお試しください。",
+    "ru": "Совпадений нет. Попробуйте английские слова.",
+    "fr": "Aucun résultat. Essayez des mots-clés anglais."
+  },
+  "已缓存": {
+    "en": "Cached",
+    "zh-TW": "已快取",
+    "ja": "キャッシュ済み",
+    "ru": "В кэше",
+    "fr": "En cache"
+  },
+  "下载": {
+    "en": "Download",
+    "zh-TW": "下載",
+    "ja": "ダウンロード",
+    "ru": "Скачать",
+    "fr": "Télécharger"
+  },
+  "显示更多（剩余 ": {
+    "en": "Show more (remaining ",
+    "zh-TW": "顯示更多（剩餘 ",
+    "ja": "さらに表示（残り ",
+    "ru": "Показать ещё (осталось ",
+    "fr": "Voir plus (restant : "
+  },
+  "每条消息最多添加 8 个附件。": {
+    "en": "Up to 8 attachments per message.",
+    "zh-TW": "每條訊息最多新增 8 個附件。",
+    "ja": "1 メッセージにつき添付は 8 個まで。",
+    "ru": "Не более 8 вложений в сообщении.",
+    "fr": "8 pièces jointes maximum par message."
+  },
+  "文件不能为空；单个文件最多 10 MB，每条消息合计最多 25 MB。": {
+    "en": "Files must not be empty. Up to 10 MB per file and 25 MB per message.",
+    "zh-TW": "檔案不能為空；單個檔案最多 10 MB，每條訊息合計最多 25 MB。",
+    "ja": "空のファイルは添付できません。1 ファイル 10 MB、合計 25 MB まで。",
+    "ru": "Файлы не должны быть пустыми. До 10 МБ на файл и 25 МБ на сообщение.",
+    "fr": "Fichiers non vides : 10 Mo par fichier, 25 Mo par message maximum."
+  },
+  "图片请使用 PNG、JPEG 或 WebP 格式。": {
+    "en": "Use PNG, JPEG or WebP images.",
+    "zh-TW": "圖片請使用 PNG、JPEG 或 WebP 格式。",
+    "ja": "画像は PNG、JPEG、WebP を使用してください。",
+    "ru": "Используйте PNG, JPEG или WebP.",
+    "fr": "Utilisez des images PNG, JPEG ou WebP."
+  },
+  "无法读取 {0}": {
+    "en": "Cannot read {0}",
+    "zh-TW": "無法讀取 {0}",
+    "ja": "{0} を読み取れません",
+    "ru": "Не удалось прочитать {0}",
+    "fr": "Impossible de lire {0}"
+  },
+  "附件仍在读取中。": {
+    "en": "Attachments are still loading.",
+    "zh-TW": "附件仍在讀取中。",
+    "ja": "添付ファイルを読み込み中です。",
+    "ru": "Вложения ещё загружаются.",
+    "fr": "Chargement des pièces jointes en cours."
+  },
+  "待发送附件": {
+    "en": "Pending attachments",
+    "zh-TW": "待傳送附件",
+    "ja": "送信待ちの添付ファイル",
+    "ru": "Вложения к отправке",
+    "fr": "Pièces jointes à envoyer"
+  },
+  " · 读取中": {
+    "en": " · Loading",
+    "zh-TW": " · 讀取中",
+    "ja": " · 読み込み中",
+    "ru": " · Загрузка",
+    "fr": " · Chargement"
+  },
+  "移除附件：{0}": {
+    "en": "Remove attachment: {0}",
+    "zh-TW": "移除附件：{0}",
+    "ja": "添付ファイルを削除：{0}",
+    "ru": "Удалить вложение: {0}",
+    "fr": "Retirer la pièce jointe : {0}"
+  },
+  "查看附件：{0}": {
+    "en": "View attachment: {0}",
+    "zh-TW": "檢視附件：{0}",
+    "ja": "添付ファイルを表示：{0}",
+    "ru": "Открыть вложение: {0}",
+    "fr": "Voir la pièce jointe : {0}"
+  },
+  "等待你的确认": {
+    "en": "Waiting for your approval",
+    "zh-TW": "等待你的確認",
+    "ja": "確認待ち",
+    "ru": "Ожидание подтверждения",
+    "fr": "En attente de votre confirmation"
+  },
+  "正在执行 {0}": {
+    "en": "Running {0}",
+    "zh-TW": "正在執行 {0}",
+    "ja": "{0} を実行中",
+    "ru": "Выполняется {0}",
+    "fr": "Exécution de {0}"
+  },
+  "正在修改文件": {
+    "en": "Editing files",
+    "zh-TW": "正在修改檔案",
+    "ja": "ファイルを変更中",
+    "ru": "Изменение файлов",
+    "fr": "Modification des fichiers"
+  },
+  "正在执行命令": {
+    "en": "Running a command",
+    "zh-TW": "正在執行命令",
+    "ja": "コマンド実行中",
+    "ru": "Выполнение команды",
+    "fr": "Exécution d'une commande"
+  },
+  "正在继续处理": {
+    "en": "Continuing",
+    "zh-TW": "正在繼續處理",
+    "ja": "処理を継続中",
+    "ru": "Обработка продолжается",
+    "fr": "Traitement en cours"
+  },
+  "正在生成回复": {
+    "en": "Generating a reply",
+    "zh-TW": "正在生成回覆",
+    "ja": "回答を生成中",
+    "ru": "Генерация ответа",
+    "fr": "Génération de la réponse"
+  },
+  "正在调用工具": {
+    "en": "Calling a tool",
+    "zh-TW": "正在呼叫工具",
+    "ja": "ツールを呼び出し中",
+    "ru": "Вызов инструмента",
+    "fr": "Appel d'un outil"
+  },
+  "模型正在思考": {
+    "en": "Model is thinking",
+    "zh-TW": "模型正在思考",
+    "ja": "モデルが思考中",
+    "ru": "Модель обдумывает",
+    "fr": "Le modèle réfléchit"
+  },
+  "正在思考": {
+    "en": "Thinking",
+    "zh-TW": "正在思考",
+    "ja": "思考中",
+    "ru": "Обдумывание",
+    "fr": "Réflexion"
+  },
+  "连接重试中": {
+    "en": "Retrying connection",
+    "zh-TW": "連線重試中",
+    "ja": "接続を再試行中",
+    "ru": "Повторное подключение",
+    "fr": "Nouvelle tentative de connexion"
+  },
+  "正在处理响应": {
+    "en": "Processing response",
+    "zh-TW": "正在處理響應",
+    "ja": "応答を処理中",
+    "ru": "Обработка ответа",
+    "fr": "Traitement de la réponse"
+  },
+  "正在启动任务": {
+    "en": "Starting task",
+    "zh-TW": "正在啟動任務",
+    "ja": "タスクを開始中",
+    "ru": "Запуск задачи",
+    "fr": "Démarrage de la tâche"
+  },
+  "已用时间": {
+    "en": "Elapsed time",
+    "zh-TW": "已用時間",
+    "ja": "経過時間",
+    "ru": "Прошло времени",
+    "fr": "Temps écoulé"
+  },
+  "任务模式": {
+    "en": "Task mode",
+    "zh-TW": "任務模式",
+    "ja": "タスクモード",
+    "ru": "Режим задачи",
+    "fr": "Mode de tâche"
+  },
+  "仅规划": {
+    "en": "Plan",
+    "zh-TW": "僅規劃",
+    "ja": "計画のみ",
+    "ru": "План",
+    "fr": "Plan"
+  },
+  "生成到 Figma": {
+    "en": "Create in Figma",
+    "zh-TW": "生成到 Figma",
+    "ja": "Figma に生成",
+    "ru": "В Figma",
+    "fr": "Vers Figma"
+  },
+  "原型设计助手": {
+    "en": "Prototype Design Assistant",
+    "zh-TW": "原型設計助手",
+    "ja": "プロトタイプ設計アシスタント",
+    "ru": "Помощник по прототипам",
+    "fr": "Assistant de prototypage"
+  },
+  "从想法到可编辑原型/UI": {
+    "en": "From ideas to editable prototypes/UI",
+    "zh-TW": "從想法到可編輯原型/UI",
+    "ja": "アイデアから編集可能なプロトタイプ/UI へ",
+    "ru": "От идеи к редактируемому прототипу/UI",
+    "fr": "De l'idée au prototype/UI modifiable"
+  },
+  "Beta 测试版": {
+    "en": "Beta",
+    "zh-TW": "Beta 測試版",
+    "ja": "ベータ版",
+    "ru": "Бета-версия",
+    "fr": "Version bêta"
+  },
+  "界面语言": {
+    "en": "Language",
+    "zh-TW": "介面語言",
+    "ja": "表示言語",
+    "ru": "Язык интерфейса",
+    "fr": "Langue"
+  },
+  "语言、主题和生成偏好会保存在这台设备。": {
+    "en": "Language, theme and design preferences are saved on this device.",
+    "zh-TW": "語言、主題和生成偏好會儲存在這臺裝置。",
+    "ja": "言語・テーマ・生成設定はこのデバイスに保存されます。",
+    "ru": "Язык, тема и параметры дизайна сохраняются на этом устройстве.",
+    "fr": "La langue, le thème et les préférences sont enregistrés sur cet appareil."
+  },
+  "火花橙": {
+    "en": "Spark orange",
+    "zh-TW": "火花橙",
+    "ja": "スパークオレンジ",
+    "ru": "Искра",
+    "fr": "Orange vif"
+  },
+  "OP 橙 × 靛蓝": {
+    "en": "OP orange × indigo",
+    "zh-TW": "OP 橙 × 靛藍",
+    "ja": "OP オレンジ × インディゴ",
+    "ru": "OP оранжевый × индиго",
+    "fr": "Orange OP × indigo"
+  },
+  "热力红": {
+    "en": "Pop red",
+    "zh-TW": "熱力紅",
+    "ja": "ポップレッド",
+    "ru": "Яркий красный",
+    "fr": "Rouge pop"
+  },
+  "明亮 · 热烈": {
+    "en": "Bright · Bold",
+    "zh-TW": "明亮 · 熱烈",
+    "ja": "明るい · 情熱的",
+    "ru": "Ярко · Смело",
+    "fr": "Vif · Intense"
+  },
+  "电光紫": {
+    "en": "Electric violet",
+    "zh-TW": "電光紫",
+    "ja": "エレクトリックパープル",
+    "ru": "Электро-фиолетовый",
+    "fr": "Violet électrique"
+  },
+  "灵感 · 鲜明": {
+    "en": "Creative · Vivid",
+    "zh-TW": "靈感 · 鮮明",
+    "ja": "ひらめき · 鮮やか",
+    "ru": "Творчество · Яркость",
+    "fr": "Créatif · Éclatant"
+  },
+  "晴空青": {
+    "en": "Sky cyan",
+    "zh-TW": "晴空青",
+    "ja": "スカイシアン",
+    "ru": "Небесный циан",
+    "fr": "Cyan ciel"
+  },
+  "清透 · 轻快": {
+    "en": "Clear · Light",
+    "zh-TW": "清透 · 輕快",
+    "ja": "透明感 · 軽快",
+    "ru": "Чисто · Легко",
+    "fr": "Clair · Léger"
+  },
+  "青柠绿": {
+    "en": "Lime zest",
+    "zh-TW": "青檸綠",
+    "ja": "ライムグリーン",
+    "ru": "Сочный лайм",
+    "fr": "Citron vert"
+  },
+  "新鲜 · 跃动": {
+    "en": "Fresh · Lively",
+    "zh-TW": "新鮮 · 躍動",
+    "ja": "フレッシュ · 躍動",
+    "ru": "Свежо · Живо",
+    "fr": "Frais · Vivant"
+  },
+  "跃动蓝": {
+    "en": "Vivid blue",
+    "zh-TW": "躍動藍",
+    "ja": "ビビッドブルー",
+    "ru": "Живой синий",
+    "fr": "Bleu vif"
+  },
+  "明快 · 专注": {
+    "en": "Bright · Focused",
+    "zh-TW": "明快 · 專注",
+    "ja": "明快 · 集中",
+    "ru": "Ясно · Собранно",
+    "fr": "Vif · Concentré"
+  },
+  "薄荷绿": {
+    "en": "Fresh mint",
+    "zh-TW": "薄荷綠",
+    "ja": "フレッシュミント",
+    "ru": "Свежая мята",
+    "fr": "Menthe fraîche"
+  },
+  "清爽 · 生机": {
+    "en": "Crisp · Alive",
+    "zh-TW": "清爽 · 生機",
+    "ja": "爽やか · いきいき",
+    "ru": "Свежесть · Энергия",
+    "fr": "Frais · Énergique"
+  },
+  "甜莓粉": {
+    "en": "Berry pink",
+    "zh-TW": "甜莓粉",
+    "ja": "ベリーピンク",
+    "ru": "Ягодный розовый",
+    "fr": "Rose baie"
+  },
+  "轻甜 · 活泼": {
+    "en": "Sweet · Playful",
+    "zh-TW": "輕甜 · 活潑",
+    "ja": "甘さ · 遊び心",
+    "ru": "Нежно · Игриво",
+    "fr": "Doux · Ludique"
+  },
+  "星河靛": {
+    "en": "Cosmic indigo",
+    "zh-TW": "星河靛",
+    "ja": "コズミックインディゴ",
+    "ru": "Космический индиго",
+    "fr": "Indigo cosmique"
+  },
+  "通透 · 理性": {
+    "en": "Clear · Balanced",
+    "zh-TW": "通透 · 理性",
+    "ja": "クリア · 理性的",
+    "ru": "Ясно · Сбалансированно",
+    "fr": "Clair · Équilibré"
+  },
+  "日光金": {
+    "en": "Sunshine gold",
+    "zh-TW": "日光金",
+    "ja": "サンシャインゴールド",
+    "ru": "Солнечное золото",
+    "fr": "Or solaire"
+  },
+  "明媚 · 温暖": {
+    "en": "Sunny · Warm",
+    "zh-TW": "明媚 · 溫暖",
+    "ja": "明るい · 温かい",
+    "ru": "Солнечно · Тепло",
+    "fr": "Solaire · Chaleureux"
+  },
+  "珊瑚橘": {
+    "en": "Coral glow",
+    "zh-TW": "珊瑚橘",
+    "ja": "コーラルオレンジ",
+    "ru": "Коралловый свет",
+    "fr": "Corail lumineux"
+  },
+  "热情 · 轻盈": {
+    "en": "Warm · Airy",
+    "zh-TW": "熱情 · 輕盈",
+    "ja": "情熱 · 軽やか",
+    "ru": "Тепло · Воздушно",
+    "fr": "Chaud · Aérien"
+  },
+  "曜石墨": {
+    "en": "Obsidian",
+    "zh-TW": "曜石墨",
+    "ja": "オブシディアン",
+    "ru": "Обсидиан",
+    "fr": "Obsidienne"
+  },
+  "利落 · 一点青柠": {
+    "en": "Crisp · A hint of lime",
+    "zh-TW": "利落 · 一點青檸",
+    "ja": "シャープ · ライムの差し色",
+    "ru": "Чётко · Акцент лайма",
+    "fr": "Net · Une touche de vert"
+  },
+  "正在读取「{0}」所需的 Skills…": {
+    "en": "Loading skills for {0}…",
+    "zh-TW": "正在讀取「{0}」所需的 Skills…",
+    "ja": "「{0}」のスキルを読み込み中…",
+    "ru": "Загрузка навыков для {0}…",
+    "fr": "Chargement des skills pour {0}…"
+  },
+  "部分 Skills 未能加载：{0}": {
+    "en": "Some skills could not load: {0}",
+    "zh-TW": "部分 Skills 未能載入：{0}",
+    "ja": "一部のスキルを読み込めませんでした：{0}",
+    "ru": "Не удалось загрузить навыки: {0}",
+    "fr": "Certains skills n'ont pas été chargés : {0}"
+  },
+  "本地服务重启，已有画布变更保留。": {
+    "en": "Local service restarted. Existing canvas changes are kept.",
+    "zh-TW": "本機服務重啟，已有畫布變更保留。",
+    "ja": "サービスが再起動しました。キャンバスの変更は保持されます。",
+    "ru": "Сервис перезапущен. Изменения холста сохранены.",
+    "fr": "Service redémarré. Les modifications du canevas sont conservées."
+  },
+  "正在连接本地 Codex…": {
+    "en": "Connecting to local Codex…",
+    "zh-TW": "正在連線本機 Codex…",
+    "ja": "ローカル Codex に接続中…",
+    "ru": "Подключение к локальному Codex…",
+    "fr": "Connexion à Codex local…"
+  },
+  "设计助手已就绪，正在处理需求。": {
+    "en": "Assistant ready. Processing your request.",
+    "zh-TW": "設計助手已就緒，正在處理需求。",
+    "ja": "準備が完了しました。リクエストを処理中です。",
+    "ru": "Помощник готов. Обработка запроса.",
+    "fr": "Assistant prêt. Traitement de votre demande."
+  },
+  "当前版本暂不支持此助手交互：{0}。请求未获授权。": {
+    "en": "This assistant interaction is not supported: {0}. Request not authorized.",
+    "zh-TW": "當前版本暫不支援此助手互動：{0}。請求未獲授權。",
+    "ja": "この操作は未対応です：{0}。リクエストは許可されませんでした。",
+    "ru": "Действие не поддерживается: {0}. Запрос не разрешён.",
+    "fr": "Interaction non prise en charge : {0}. Requête non autorisée."
+  },
+  "极简白": {
+    "en": "Minimal white",
+    "zh-TW": "極簡白",
+    "ja": "ミニマルホワイト",
+    "ru": "Чистый белый",
+    "fr": "Blanc minimal"
+  },
+  "默认 · 清晰": {
+    "en": "Default · Clear",
+    "zh-TW": "預設 · 清晰",
+    "ja": "デフォルト · 明快",
+    "ru": "По умолчанию · Ясно",
+    "fr": "Par défaut · Clair"
+  },
+  "深夜黑": {
+    "en": "Midnight dark",
+    "zh-TW": "深夜黑",
+    "ja": "ミッドナイトダーク",
+    "ru": "Полночный тёмный",
+    "fr": "Noir profond"
+  },
+  "深暗 · 沉浸": {
+    "en": "Dark · Immersive",
+    "zh-TW": "深暗 · 沉浸",
+    "ja": "ダーク · 没入感",
+    "ru": "Темнота · Погружение",
+    "fr": "Sombre · Immersif"
+  },
+  "显示更多（剩余 {0}）": {
+    "en": "Show more ({0} remaining)",
+    "zh-TW": "顯示更多（剩餘 {0}）",
+    "ja": "さらに表示（残り {0}）",
+    "ru": "Показать ещё (осталось {0})",
+    "fr": "Voir plus ({0} restants)"
+  }
+}

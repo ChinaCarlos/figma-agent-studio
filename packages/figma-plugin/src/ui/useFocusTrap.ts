@@ -15,9 +15,18 @@ export function useFocusTrap(
         container.querySelectorAll<HTMLElement>(
           'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]:not([disabled])',
         ),
-      ).filter((el) => el.getClientRects().length > 0);
+      ).filter(
+        (el) =>
+          el.getClientRects().length > 0 && !el.closest('[aria-hidden="true"]'),
+      );
     controls()[0]?.focus();
     const key = (event: KeyboardEvent) => {
+      // The nested select owns keyboard navigation and its first Escape.
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-select-dropdown]")
+      )
+        return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeRef.current();

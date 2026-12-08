@@ -69,3 +69,56 @@ test("duplicate keys and unsupported nesting are rejected", () => {
     /Only frame/,
   );
 });
+test("editable icon paths and reference flows survive validation and merge", () => {
+  const icon = {
+    key: "close",
+    type: "vector",
+    x: 20,
+    y: 20,
+    width: 24,
+    height: 24,
+    path: "M 4 4 L 20 20 M 20 4 L 4 20",
+    stroke: "#475569",
+    strokeWidth: 2,
+  };
+  const design = validateDesign({
+    title: "UI",
+    screens: [{ ...home, children: [...home.children, icon] }],
+    flows: [
+      {
+        key: "close",
+        from: { screen: "home", node: "close" },
+        to: { screen: "home" },
+        label: "关闭",
+        presentation: "reference",
+      },
+    ],
+  });
+  assert.equal(design.screens[0].children[1].path, icon.path);
+  assert.equal(
+    mergeDesign(
+      design,
+      validateDesign({
+        title: "UI",
+        screens: [{ key: "other", title: "Other", children: [] }],
+      }),
+    ).flows[0].presentation,
+    "reference",
+  );
+  assert.throws(
+    () =>
+      validateDesign({
+        title: "UI",
+        screens: [{ ...home, children: [{ ...icon, path: undefined }] }],
+      }),
+    /Vector path required/,
+  );
+  assert.throws(() =>
+    validateDesign({
+      title: "UI",
+      screens: [
+        { ...home, children: [{ ...icon, path: '<svg onload="bad" />' }] },
+      ],
+    }),
+  );
+});

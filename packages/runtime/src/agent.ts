@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse } from "smol-toml";
+import { managedDesignToolConfig } from "./approvals.js";
 
 export class CodexAgent {
   private proc?: ChildProcessWithoutNullStreams;
@@ -22,7 +23,14 @@ export class CodexAgent {
   onExit: (error: Error) => void = () => {};
   stderr = "";
   constructor(
-    private options: { root: string; cwd: string; port: number; token: string },
+    private options: {
+      root: string;
+      cwd: string;
+      port: number;
+      token: string;
+      maintenance?: boolean;
+      mode?: "design" | "plan";
+    },
   ) {}
   async start() {
     const args = [
@@ -45,16 +53,17 @@ export class CodexAgent {
     } catch {
       /* Codex handles missing or malformed user config itself. */
     }
-    args.push(
-      "-c",
-      `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TOKEN","FIGMA_STUDIO_PORT"]}`,
-    );
+    if (!this.options.maintenance)
+      args.push(
+        "-c",
+        `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TASK_TOKEN","FIGMA_STUDIO_PORT"]${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
+      );
     args.push("-c", 'model_reasoning_effort="medium"');
     this.proc = spawn(process.env.CODEX_BIN || "codex", args, {
       cwd: this.options.cwd,
       env: {
         ...process.env,
-        FIGMA_STUDIO_TOKEN: this.options.token,
+        FIGMA_STUDIO_TASK_TOKEN: this.options.token,
         FIGMA_STUDIO_PORT: String(this.options.port),
       },
       stdio: ["pipe", "pipe", "pipe"],
@@ -149,6 +158,15 @@ export function normalizeEvent(
   method: string,
   p: any,
 ): { kind: string; data: any } | null {
+  if (method === "turn/started")
+    return { kind: "status", data: { message: "请求已提交，等待模型响应…" } };
+  if (method === "item/reasoning/summaryPartAdded")
+    return { kind: "reasoning.part", data: { itemId: p.itemId } };
+  if (method === "item/mcpToolCall/progress")
+    return {
+      kind: "tool.progress",
+      data: { itemId: p.itemId, message: p.message },
+    };
   if (method === "item/agentMessage/delta")
     return { kind: "message.delta", data: { itemId: p.itemId, text: p.delta } };
   if (method === "item/reasoning/summaryTextDelta")
@@ -188,7 +206,7 @@ export function normalizeEvent(
             kind: "reasoning.completed",
             data: { itemId: item.id, text: (item.summary ?? []).join("\n") },
           }
-        : null;
+        : { kind: "reasoning.started", data: { itemId: item.id } };
     if (["mcpToolCall", "commandExecution", "fileChange"].includes(item.type))
       return {
         kind: "activity",
@@ -201,7 +219,28 @@ export function normalizeEvent(
             ? item.status || "completed"
             : "inProgress",
           changes: item.changes,
-          error: item.error,
+          error:
+            item.error ??
+            (item.type === "mcpToolCall" && item.status === "failed"
+              ? {
+                  message:
+                    (item.result?.content ?? [])
+                      .filter(
+                        (content: any) =>
+                          content.type === "text" &&
+                          typeof content.text === "string",
+                      )
+                      .map((content: any) => content.text)
+                      .join("\n")
+                      .slice(0, 8000) || "MCP 工具执行失败，未返回具体原因。",
+                }
+              : undefined),
+          output:
+            typeof item.aggregatedOutput === "string"
+              ? item.aggregatedOutput.slice(-16000)
+              : undefined,
+          exitCode: item.exitCode,
+          durationMs: item.durationMs,
         },
       };
   }

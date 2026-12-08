@@ -1,3 +1,5 @@
+import { t, useLocale, setLocale, serviceText } from "./i18n";
+import { LOCALES, isLocale, type Locale } from "../../../shared/src/locales";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { encode, decode } from "msgpackr";
@@ -21,7 +23,8 @@ import {
   Square,
   Workflow,
   X,
-  Plug,
+  CircleAlert,
+  Paperclip,
   PanelLeft,
   Brain,
   Terminal,
@@ -37,39 +40,70 @@ import "./style.css";
 import { usePluginWindow } from "./usePluginWindow";
 import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
+import { Select } from "./Select";
+import { Modal } from "./Modal";
+import {
+  THEMES,
+  normalizeTheme,
+  isThemeId,
+  themeVariables,
+  type ThemeId,
+} from "../../../shared/src/themes";
+import {
+  PRODUCT_NAME,
+  PRODUCT_SHORT_NAME,
+  PRODUCT_LABEL,
+  PRODUCT_TAGLINE,
+  PRODUCT_VERSION,
+  PRODUCT_RELEASE_LABEL,
+} from "../../../shared/src/product";
+import {
+  savedOutputStyle,
+  outputStyleLabels,
+  type OutputStyle,
+} from "../../../shared/src/generation";
 import { ConversationHistory } from "./ConversationHistory";
-
+import {
+  DraftAttachments,
+  MessageAttachments,
+  useAttachments,
+} from "./Attachments";
+import { SkillsSettings } from "./SkillsSettings";
+import { progressLabel, RunProgress } from "./RunProgress";
+import {
+  createChannelId,
+  readPluginMessage,
+} from "../../../shared/src/plugin-channel";
 declare const __RUNTIME_URL__: string;
 const endpoint = __RUNTIME_URL__;
 const embedded = window.parent !== window;
+const channelId = createChannelId();
 const empty: StudioState = {
   sessions: [],
   groups: [],
   deletedSessions: [],
+  codex: { status: "checking" },
   targets: [],
   version: "0.1.0",
   skills: [],
 };
-function savedToken() {
-  try {
-    return localStorage.getItem("studio-token") || "";
-  } catch {
-    return "";
-  }
-}
 function savedTheme() {
   try {
-    return localStorage.getItem("studio-theme") || "violet";
+    return normalizeTheme(localStorage.getItem("studio-theme"));
   } catch {
-    return "violet";
+    return normalizeTheme(null);
   }
 }
 function post(message: any) {
-  if (embedded) window.parent.postMessage({ pluginMessage: message }, "*");
+  if (embedded)
+    window.parent.postMessage(
+      { pluginMessage: { ...message, channelId } },
+      "*",
+    );
 }
-function Logo() {
+function Logo({ busy = false }: { busy?: boolean }) {
   return (
-    <span className="logo" aria-hidden="true">
+    <span className={`logo ${busy ? "logo-busy" : ""}`} aria-hidden="true">
       <i />
       <i />
       <i />
@@ -78,33 +112,96 @@ function Logo() {
   );
 }
 function App() {
-  const [token, setToken] = useState(savedToken),
-    [state, setState] = useState<StudioState>(empty),
+  const locale = useLocale();
+  const appearanceChanged = useRef(false),
+    languageChanged = useRef(false);
+  function changeLanguage(value: string) {
+    if (!isLocale(value)) return;
+    languageChanged.current = true;
+    setLocale(value);
+    post({ type: "studio.save-language", language: value });
+  }
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = `${PRODUCT_NAME} · ${t(PRODUCT_LABEL)}`;
+  }, [locale]);
+  const [state, setState] = useState<StudioState>(empty),
     [connected, setConnected] = useState(false);
   const [target, setTarget] = useState<Target>(),
     [targetId, setTargetId] = useState(""),
     [selected, setSelected] = useState<string | null>(null);
   const [theme, setTheme] = useState(savedTheme);
+  const [outputStyle, setOutputStyle] = useState<OutputStyle>(() => {
+    try {
+      return savedOutputStyle(localStorage.getItem("studio-output-style"));
+    } catch {
+      return "visual";
+    }
+  });
+  const styleChanged = useRef(false);
+  function changeOutputStyle(value: OutputStyle) {
+    styleChanged.current = true;
+    setOutputStyle(value);
+    try {
+      localStorage.setItem("studio-output-style", value);
+    } catch {}
+    post({ type: "studio.save-output-style", outputStyle: value });
+  }
   const [input, setInput] = useState(""),
-    [mode, setMode] = useState<"design" | "plan">("plan"),
-    [settings, setSettings] = useState(false),
-    [pair, setPair] = useState("");
+    [mode, setMode] = useState<"design" | "plan">(() => {
+      try {
+        return localStorage.getItem("studio-task-mode") === "design"
+          ? "design"
+          : "plan";
+      } catch {
+        return "plan";
+      }
+    }),
+    [settings, setSettings] = useState(false);
+  const [settingsPresent, setSettingsPresent] = useState(false);
+  const settingsActive = settings || settingsPresent;
+  const [settingsTab, setSettingsTab] = useState<"general" | "skills">(
+    "general",
+  );
+  const [reconnect, setReconnect] = useState(0);
+  const [contextError, setContextError] = useState("");
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState(""),
     [sending, setSending] = useState(false),
     [sidebar, setSidebar] = useState(false);
+  const attachments = useAttachments(report);
+  const [dragging, setDragging] = useState(false);
   const [historyModal, setHistoryModal] = useState(false);
   const pluginWindow = usePluginWindow(embedded, post);
   const compact = pluginWindow.size.width < 900;
   useEffect(() => setSidebar(false), [compact]);
-  const sidebarRef = useRef<HTMLElement>(null),
-    settingsRef = useRef<HTMLElement>(null);
-  useFocusTrap(settings, settingsRef, () => setSettings(false));
+  const sidebarRef = useRef<HTMLElement>(null);
   useFocusTrap(
-    sidebar && compact && !settings && !historyModal,
+    sidebar && compact && !settingsActive && !historyModal,
     sidebarRef,
     () => setSidebar(false),
   );
-  const modeInitialized = useRef(false);
+  const modeChanged = useRef(false);
+  const modeInitialized = useRef(
+    (() => {
+      try {
+        return ["plan", "design"].includes(
+          localStorage.getItem("studio-task-mode") || "",
+        );
+      } catch {
+        return false;
+      }
+    })(),
+  );
+  function changeMode(value: "design" | "plan") {
+    modeChanged.current = true;
+    modeInitialized.current = true;
+    setMode(value);
+    try {
+      localStorage.setItem("studio-task-mode", value);
+    } catch {}
+    post({ type: "studio.save-task-mode", mode: value });
+  }
   const socket = useRef<WebSocket | undefined>(undefined),
     targetRef = useRef(target),
     bottom = useRef<HTMLDivElement>(null),
@@ -115,6 +212,7 @@ function App() {
     if (selected && !state.sessions.some((s) => s.id === selected)) {
       setSelected(null);
       setInput("");
+      attachments.clear();
     }
   }, [selected, state.sessions]);
   const selectedTarget =
@@ -131,26 +229,57 @@ function App() {
           t.pageId === selectedTarget.pageId,
       ),
     );
+  const cliReady = connected && state.codex?.status === "available";
+  const connectionLabel = !connected
+    ? t("服务未连接")
+    : state.codex?.status === "missing"
+      ? t("未安装 CLI")
+      : state.codex?.status === "error"
+        ? t("CLI 异常")
+        : !cliReady
+          ? t("检查 CLI 中")
+          : t("助手就绪");
+  const connectionHint = !connected
+    ? t("未连接到本地服务，启动后会自动重连。")
+    : state.codex?.status === "missing"
+      ? t("未安装 Codex CLI，请先安装后重新检测。")
+      : state.codex?.status === "error"
+        ? state.codex.message
+        : !cliReady
+          ? t("正在检查 Codex CLI…")
+          : embedded && !target
+            ? contextError || t("正在读取 Figma 画布信息…")
+            : !canGenerate
+              ? t("在 Figma 中打开插件后，画布会自动连接。")
+              : "";
   const effectiveMode = canGenerate ? mode : "plan";
   const running = Boolean(state.activeRunId);
-  const sessionRunning = session?.runs.some((r) => r.status === "running");
-  async function api(path: string, body?: any, auth = token) {
+  const activeSession = state.sessions.find((s) =>
+    s.runs.some((r) => r.id === state.activeRunId),
+  );
+  const activeRun = activeSession?.runs.find((r) => r.id === state.activeRunId);
+  async function api(path: string, body?: any) {
     const response = await fetch(endpoint + path, {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        authorization: `Bearer ${auth}`,
         "content-type": "application/json",
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "请求失败");
+    if (!response.ok || !data.ok) throw new Error(data.error || t("请求失败"));
     return data.data;
   }
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme =
+      theme === "dark" ? "dark" : "light";
+    const palette = THEMES.find((item) => item.id === theme)!;
+    for (const [key, value] of Object.entries(themeVariables(palette)))
+      document.documentElement.style.setProperty(key, value);
   }, [theme]);
-  function changeTheme(value: string) {
+  function changeTheme(value: ThemeId) {
+    appearanceChanged.current = true;
     setTheme(value);
     try {
       localStorage.setItem("studio-theme", value);
@@ -162,10 +291,25 @@ function App() {
   }
   useEffect(() => {
     function message(event: MessageEvent) {
-      if (event.source !== window.parent) return;
-      const m = event.data?.pluginMessage;
+      if (!embedded) return;
+      const m = readPluginMessage(event.data, channelId);
       if (!m) return;
+      if (
+        m.type === "studio.language" &&
+        !languageChanged.current &&
+        isLocale(m.language)
+      )
+        setLocale(m.language);
+      if (
+        m.type === "studio.task-mode" &&
+        !modeChanged.current &&
+        ["plan", "design"].includes(m.mode)
+      ) {
+        setMode(m.mode);
+        modeInitialized.current = true;
+      }
       if (m.type === "studio.context") {
+        setContextError("");
         setTarget(m.target);
         setTargetId(m.target.instanceId);
         if (!modeInitialized.current) {
@@ -173,11 +317,15 @@ function App() {
           modeInitialized.current = true;
         }
       }
-      if (m.type === "studio.connection") {
-        if (m.connection?.token) setToken(m.connection.token);
-        if (["violet", "ember", "graphite"].includes(m.connection?.theme))
-          setTheme(m.connection.theme);
-      }
+      if (m.type === "studio.context-error") setContextError(m.message);
+      if (m.type === "studio.output-style" && !styleChanged.current)
+        setOutputStyle(savedOutputStyle(m.outputStyle));
+      if (
+        m.type === "studio.appearance" &&
+        !appearanceChanged.current &&
+        isThemeId(m.theme)
+      )
+        setTheme(m.theme);
       if (
         m.type === "bridge.response" &&
         socket.current?.readyState === WebSocket.OPEN
@@ -186,26 +334,39 @@ function App() {
     }
     window.addEventListener("message", message);
     post({ type: "studio.ready" });
-    return () => window.removeEventListener("message", message);
+    const timer = setInterval(() => {
+      if (!targetRef.current) post({ type: "studio.ready" });
+    }, 1500);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("message", message);
+    };
   }, []);
   useEffect(() => {
-    if (!token) return;
+    setConnected(false);
+    try {
+      localStorage.removeItem("studio-token");
+    } catch {}
     let stopped = false,
       retry: ReturnType<typeof setTimeout>;
+    let currentSocket: WebSocket | undefined;
     function connect() {
+      if (stopped) return;
       const ws = new WebSocket(endpoint.replace("http", "ws") + "/ws");
       socket.current = ws;
+      currentSocket = ws;
+      const handshake = setTimeout(() => ws.close(), 8000);
       ws.binaryType = "arraybuffer";
       ws.onopen = () =>
         ws.send(
           encode({
             type: "hello",
             protocol: 1,
-            token,
             target: targetRef.current,
           }),
         );
       ws.onmessage = (event) => {
+        if (stopped || socket.current !== ws) return;
         let m: any;
         try {
           m = decode(new Uint8Array(event.data));
@@ -213,10 +374,17 @@ function App() {
           return;
         }
         if (m.type === "ready") {
+          clearTimeout(handshake);
           setConnected(true);
+          if (targetRef.current)
+            ws.send(encode({ type: "target", target: targetRef.current }));
           setError("");
         }
         if (m.type === "state") setState(m.state);
+        if (m.type === "skills.state")
+          setState((previous) => ({ ...previous, skillLibrary: m.skills }));
+        if (m.type === "codex.status")
+          setState((previous) => ({ ...previous, codex: m.codex }));
         if (m.type === "event")
           setState((previous) => ({
             ...previous,
@@ -241,20 +409,25 @@ function App() {
         if (m.type === "bridge.request" || m.type === "bridge.cancel") post(m);
         if (m.type === "error") setError(m.message);
       };
-      ws.onerror = () => setConnected(false);
+      ws.onerror = () => {
+        if (!stopped && socket.current === ws) setConnected(false);
+      };
       ws.onclose = (event) => {
+        clearTimeout(handshake);
+        if (stopped || socket.current !== ws) return;
         setConnected(false);
         if (!stopped && event.code !== 4001) retry = setTimeout(connect, 1800);
-        if (event.code === 4001) setError("配对码无效，请打开设置重新连接。");
+        if (event.code === 4001)
+          setError(t("插件与本地服务版本不一致，请重新构建并重开插件。"));
       };
     }
     connect();
     return () => {
       stopped = true;
       clearTimeout(retry);
-      socket.current?.close();
+      currentSocket?.close();
     };
-  }, [token, target?.instanceId]);
+  }, [reconnect]);
   useEffect(() => {
     if (target && socket.current?.readyState === WebSocket.OPEN)
       socket.current.send(encode({ type: "target", target }));
@@ -263,9 +436,37 @@ function App() {
     if (bottom.current)
       bottom.current.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [selected, session?.runs.length, session?.runs.at(-1)?.events.length]);
+  useEffect(() => {
+    if (!connected) return;
+    const timer = setInterval(() => {
+      void fetch(endpoint + "/health").catch(() => {});
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [connected]);
+  async function recheck() {
+    setChecking(true);
+    setError("");
+    try {
+      const result = await api("/api/diagnostics", {});
+      setState((previous) => ({ ...previous, codex: result.codex }));
+    } catch {
+      setError(t("未连接到本地服务，请先在项目目录运行 pnpm start。"));
+    } finally {
+      if (!connected) setReconnect((value) => value + 1);
+      post({ type: "studio.ready" });
+      setChecking(false);
+    }
+  }
   async function submit() {
-    if (!input.trim() || sending || running) return;
-    if (!connected) {
+    if (
+      (!input.trim() && !attachments.items.length) ||
+      attachments.reading ||
+      sending ||
+      running ||
+      session?.deletionPending
+    )
+      return;
+    if (!cliReady) {
       setSettings(true);
       return;
     }
@@ -274,11 +475,14 @@ function App() {
     try {
       const result = await api("/api/run", {
         prompt: input,
+        attachments: attachments.uploads(),
         mode: effectiveMode,
+        outputStyle,
         sessionId: selected ?? undefined,
         instanceId: selectedTarget?.instanceId,
       });
       setInput("");
+      attachments.clear();
       setSidebar(false);
       const latest = await api("/api/state");
       setState(latest);
@@ -287,22 +491,6 @@ function App() {
       report(e);
     } finally {
       setSending(false);
-    }
-  }
-  async function pairRuntime() {
-    try {
-      const next = await api("/api/state", undefined, pair.trim());
-      setState(next);
-      setToken(pair.trim());
-      try {
-        localStorage.setItem("studio-token", pair.trim());
-      } catch {}
-      post({ type: "studio.save-connection", token: pair.trim() });
-      setSettings(false);
-      setPair("");
-      setError("");
-    } catch (e) {
-      report(e);
     }
   }
   async function focus(nodeIds: string[]) {
@@ -319,24 +507,27 @@ function App() {
   const suggestions = [
     {
       icon: <Layers size={19} />,
-      label: "设计一个活动",
-      title: "双十一语音房道具商店",
-      prompt:
+      label: t("设计一个活动"),
+      title: t("双十一语音房道具商店"),
+      prompt: t(
         "帮我设计一个双十一语音房卖道具的 H5 小活动，包含商品列表、购买确认、成功和余额不足弹窗，以及活动规则。使用中文，加上静态流程箭头和操作说明。",
+      ),
     },
     {
       icon: <Workflow size={19} />,
-      label: "梳理用户流程",
-      title: "让每一步流转都清晰",
-      prompt:
+      label: t("梳理用户流程"),
+      title: t("让每一步流转都清晰"),
+      prompt: t(
         "帮我设计一个手机验证码登录流程，包含新用户注册、验证码错误和成功状态，并用箭头说明每个按钮的去向。",
+      ),
     },
     {
       icon: <MousePointer2 size={19} />,
-      label: "继续打磨设计",
-      title: "从当前选区开始优化",
-      prompt:
+      label: t("继续打磨设计"),
+      title: t("从当前选区开始优化"),
+      prompt: t(
         "先读取当前 Figma 选区，分析布局和信息层级，再给我一个具体的优化方案。暂时不修改画布。",
+      ),
     },
   ];
   return (
@@ -348,7 +539,7 @@ function App() {
         <button
           className="drawer-scrim"
           tabIndex={-1}
-          aria-label="关闭对话列表遮罩"
+          aria-label={t("关闭对话列表遮罩")}
           onClick={() => setSidebar(false)}
         />
       )}
@@ -357,17 +548,18 @@ function App() {
         className="sidebar"
         role={compact ? "dialog" : undefined}
         aria-modal={compact && sidebar ? true : undefined}
-        aria-label="对话列表"
-        inert={settings || historyModal || (compact && !sidebar)}
+        aria-label={t("对话列表")}
+        inert={settingsActive || historyModal || (compact && !sidebar)}
       >
         <div className="brand">
           <Logo />
           <span>
-            Agent Studio<small>设计从对话开始</small>
+            {PRODUCT_SHORT_NAME}
+            <small>{t(PRODUCT_TAGLINE)}</small>
           </span>
           <button
             className="icon-button drawer-close"
-            aria-label="关闭对话列表"
+            aria-label={t("关闭对话列表")}
             onClick={() => setSidebar(false)}
           >
             <X size={18} />
@@ -378,16 +570,22 @@ function App() {
           onClick={() => {
             setSelected(null);
             setInput("");
+            attachments.clear();
             setSidebar(false);
           }}
         >
           <Plus size={17} />
-          新建对话
+          {t("新建对话")}
         </button>
-        <div className="sidebar-label">工作空间</div>
+        <div className="sidebar-label">{t("工作空间")}</div>
         <button className="nav-item active" onClick={() => setSidebar(false)}>
           <MessageSquare size={17} />
-          设计助手<span className="pill">BETA</span>
+          <span className="workspace-copy">
+            <span>{t("原型 / UI 设计")}</span>
+            <small>
+              v{PRODUCT_VERSION} · {t(PRODUCT_RELEASE_LABEL)}
+            </small>
+          </span>
         </button>
         <ConversationHistory
           state={state}
@@ -395,6 +593,8 @@ function App() {
           connected={connected}
           onSelect={(id) => {
             setSelected(id);
+            setInput("");
+            attachments.clear();
             setSidebar(false);
           }}
           onCommand={async (command) => {
@@ -403,53 +603,46 @@ function App() {
           onModalChange={setHistoryModal}
         />
         <div className="sidebar-bottom">
-          <div className="local-badge">
-            <span className={`dot ${connected ? "online" : ""}`} />
-            <div>
-              本地 Agent
-              <small>
-                {connected ? "已连接 · Codex CLI" : "等待连接本地服务"}
-              </small>
-            </div>
-            <Plug size={15} />
-          </div>
-          <button className="nav-item" onClick={() => setSettings(true)}>
-            <Settings2 size={17} />
-            连接与设置
-          </button>
-          <div className="version">
-            FIGMA AGENT STUDIO <span>0.1</span>
-          </div>
+          <div className="version">{PRODUCT_NAME}</div>
         </div>
       </aside>
-      <main inert={settings || historyModal || (sidebar && compact)}>
+      <main inert={settingsActive || historyModal || (sidebar && compact)}>
         <header>
           <div className="header-title">
             <button
               className="icon-button mobile-menu"
-              aria-label="展开对话列表"
+              aria-label={t("展开对话列表")}
               aria-expanded={sidebar}
               onClick={() => setSidebar(!sidebar)}
             >
               <PanelLeft size={19} />
             </button>
-            <span>Agent Studio</span>
-            <span className="header-subtitle">设计助手</span>
+            <span>{PRODUCT_SHORT_NAME}</span>
+            <span className="header-subtitle">{t(PRODUCT_LABEL)}</span>
           </div>
           <div className="header-right">
             <button
               className="local-tag"
               onClick={() => setSettings(true)}
-              aria-label={connected ? "查看连接状态" : "连接本地服务设置"}
+              aria-label={t("查看连接状态")}
             >
-              <span className={`dot ${connected ? "online" : ""}`} />
-              {connected ? "已连接" : "连接"}
+              <span className="status-part">
+                <span className={`dot ${cliReady ? "online" : ""}`} />
+                {connectionLabel}
+              </span>
+              <span className="status-separator" />
+              <span className="status-part">
+                <span className={`dot ${canGenerate ? "online" : ""}`} />
+                Bridge {canGenerate ? t("已连接") : t("未连接")}
+              </span>
             </button>
             {embedded && (
               <button
                 className="icon-button"
-                aria-label={compact ? "切换宽屏布局" : "切换紧凑布局"}
-                title={compact ? "宽屏 960 × 800" : "紧凑 480 × 760"}
+                aria-label={compact ? t("切换宽屏布局") : t("切换紧凑布局")}
+                title={
+                  compact ? t("宽屏 960 \u00D7 800") : t("紧凑 480 \u00D7 760")
+                }
                 onClick={() =>
                   pluginWindow.resize(compact ? 960 : 480, compact ? 800 : 760)
                 }
@@ -459,7 +652,7 @@ function App() {
             )}
             <button
               className="icon-button"
-              aria-label="连接与设置"
+              aria-label={t("连接与设置")}
               onClick={() => setSettings(true)}
             >
               <Settings2 size={17} />
@@ -474,31 +667,37 @@ function App() {
               <span className="context-divider">/</span>
               <span className="context-page">{selectedTarget.pageName}</span>
               <span className="selection-count">
-                {selectedTarget.selection.length} 个选中
+                {selectedTarget.selection.length}
+                {t(" 个选中")}
               </span>
             </>
           ) : (
             <>
-              <span>{embedded ? "Figma 画布" : "浏览器预览"}</span>
+              <span>{embedded ? t("Figma 画布") : t("浏览器预览")}</span>
               <span className="context-divider">/</span>
-              <span className="context-page">连接 Figma 后可生成图层</span>
+              <span className="context-page">
+                {t("连接 Figma 后可生成图层")}
+              </span>
             </>
           )}
         </div>
-        <div className="conversation" aria-label="设计对话内容">
+        <div className="conversation" aria-label={t("设计对话内容")}>
           {!session ? (
             <div className="welcome">
               <div className="welcome-mark">
                 <Logo />
-                <span>你的 AI 设计搭档</span>
+                <span>{t("你的 AI 设计搭档")}</span>
               </div>
               <h1>
-                把想法变成
+                {t("把想法变成")}
                 <br />
-                可编辑的设计<span>。</span>
+                {t("可编辑的设计")}
+                <span>
+                  {locale === "ja" || locale.startsWith("zh") ? "。" : "."}
+                </span>
               </h1>
               <p className="welcome-copy">
-                从一句话开始，一起完成页面、弹窗和交互流程。
+                {t("从一句话开始，一起完成页面、弹窗和交互流程。")}
               </p>
               <div className="suggestions">
                 {suggestions.map((s) => (
@@ -521,7 +720,7 @@ function App() {
               </div>
               <div className="welcome-note">
                 <Workflow size={14} />
-                页面、弹窗与流程标注，在同一个设计空间里。
+                {t("页面、弹窗与流程标注，在同一个设计空间里。")}
               </div>
             </div>
           ) : (
@@ -530,6 +729,7 @@ function App() {
                 <RunView
                   key={run.id}
                   run={run}
+                  sessionId={session.id}
                   focus={focus}
                   approve={async (data) => {
                     try {
@@ -550,21 +750,76 @@ function App() {
               <span>{error}</span>
               <button
                 className="icon-button"
-                aria-label="关闭提示"
+                aria-label={t("关闭提示")}
                 onClick={() => setError("")}
               >
                 <X size={14} />
               </button>
             </div>
           )}
-          <div className="composer">
+          {activeRun && (
+            <>
+              <RunProgress run={activeRun} />
+              {activeSession?.id !== selected && (
+                <button
+                  className="active-task-link"
+                  onClick={() => setSelected(activeSession!.id)}
+                >
+                  {t("查看正在运行的对话")}
+                </button>
+              )}
+            </>
+          )}
+          {session?.deletionPending && (
+            <p className="run-error">
+              {t("此对话等待完成删除，请在批量管理中重试删除。")}
+            </p>
+          )}
+          <div
+            className={`composer ${dragging ? "dragging" : ""}`}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes("Files")) {
+                e.preventDefault();
+                setDragging(true);
+              }
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node))
+                setDragging(false);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              if (!running && !sending)
+                void attachments.add(Array.from(e.dataTransfer.files));
+            }}
+            onPaste={(e) => {
+              if (e.clipboardData.files.length && !running && !sending) {
+                e.preventDefault();
+                void attachments.add(Array.from(e.clipboardData.files));
+              }
+            }}
+          >
+            {dragging && (
+              <div className="attachment-drop-hint">
+                {t("松开以添加图片或文件")}
+              </div>
+            )}
+            {attachments.items.length > 0 && (
+              <DraftAttachments
+                items={attachments.items}
+                remove={attachments.remove}
+                disabled={sending || running}
+              />
+            )}
             <textarea
+              disabled={sending || Boolean(session?.deletionPending)}
               ref={textArea}
-              aria-label="描述你的设计想法"
+              aria-label={t("描述你的设计想法")}
               placeholder={
                 session
-                  ? "继续描述你想调整的地方…"
-                  : "描述你的想法，或告诉我想做一个怎样的页面…"
+                  ? t("继续描述你想调整的地方…")
+                  : t("描述你的想法，或告诉我想做一个怎样的页面…")
               }
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -581,21 +836,71 @@ function App() {
             />
             <div className="composer-toolbar">
               <div className="composer-options">
+                <label
+                  className="icon-button attachment-button"
+                  title={t("添加图片或文件 \u00B7 支持拖拽与粘贴图片")}
+                >
+                  <Paperclip size={17} />
+                  <input
+                    className="attachment-file-input"
+                    type="file"
+                    multiple
+                    aria-label={t("添加图片或文件")}
+                    disabled={
+                      running || sending || attachments.items.length >= 8
+                    }
+                    onChange={async (e) => {
+                      const control = e.currentTarget;
+                      const files = Array.from(control.files ?? []);
+                      try {
+                        await attachments.add(files);
+                      } catch (error) {
+                        report(error);
+                      } finally {
+                        control.value = "";
+                      }
+                    }}
+                  />
+                </label>
                 <ModeSwitch
                   mode={effectiveMode}
                   canGenerate={canGenerate}
-                  onChange={setMode}
-                  disabled={running}
+                  onChange={changeMode}
+                  disabled={running || sending}
                 />
+                <div className="output-style-choice">
+                  <Select
+                    label={t("生成效果")}
+                    value={outputStyle}
+                    disabled={running || sending}
+                    compact
+                    icon={<Palette size={14} aria-hidden="true" />}
+                    onChange={(value) =>
+                      changeOutputStyle(value as OutputStyle)
+                    }
+                    options={[
+                      {
+                        value: "visual",
+                        label: t("彩色 UI"),
+                        description: t("配色、图标与视觉层级"),
+                      },
+                      {
+                        value: "wireframe",
+                        label: t("纯原型"),
+                        description: t("灰度结构与交互流程"),
+                      },
+                    ]}
+                  />
+                </div>
                 <span className="model-label">
-                  <Sparkles size={12} />
-                  Codex
+                  <Sparkles size={10} aria-hidden="true" />
+                  {t("Codex \u00B7 生成效果")}
                 </span>
               </div>
               {running ? (
                 <button
                   className="send-button stop"
-                  aria-label="停止任务"
+                  aria-label={t("停止任务")}
                   onClick={() => void api("/api/stop", {}).catch(report)}
                 >
                   <Square size={15} fill="currentColor" />
@@ -603,8 +908,14 @@ function App() {
               ) : (
                 <button
                   className="send-button"
-                  aria-label="发送消息"
-                  disabled={!input.trim() || sending}
+                  aria-label={t("发送消息")}
+                  disabled={
+                    (!input.trim() && !attachments.items.length) ||
+                    attachments.reading ||
+                    sending ||
+                    !cliReady ||
+                    Boolean(session?.deletionPending)
+                  }
                   onClick={() => void submit()}
                 >
                   {sending ? (
@@ -616,63 +927,58 @@ function App() {
               )}
             </div>
           </div>
-          <div className="composer-caption" id="mode-description" role="status">
+          <div
+            className={`composer-caption ${effectiveMode === "design" ? "design-caption" : ""}`}
+            id="mode-description"
+            role="status"
+          >
             <span>
-              {sessionRunning
-                ? "Agent 正在处理你的需求"
-                : effectiveMode === "design"
-                  ? "将创建可编辑图层，并标注交互流转。"
-                  : "只讨论方案，不修改画布。"}
+              {effectiveMode === "design"
+                ? outputStyle === "visual"
+                  ? t("彩色 UI：配色、字体与图标，附静态流程标注。")
+                  : t("纯原型：灰度结构与真实文案，附静态流程标注。")
+                : t(
+                    "仅规划「{0}」方案，不修改画布。",
+                    t(outputStyleLabels[outputStyle]),
+                  )}
             </span>
           </div>
-          {!canGenerate && !running && (
-            <div className="connect-hint">
-              <span>
-                {connected
-                  ? "在 Figma 中打开并连接插件，即可生成设计。"
-                  : "先连接本地服务，开启你的设计对话。"}
-              </span>
-              <button onClick={() => setSettings(true)}>
-                连接设置 <ArrowUpRight size={12} />
-              </button>
-            </div>
-          )}
         </div>
       </main>
-      <aside className="inspector" inert={settings || historyModal}>
-        <div className="inspector-title">设计上下文</div>
+      <aside className="inspector" inert={settingsActive || historyModal}>
+        <div className="inspector-title">{t("设计上下文")}</div>
         <div className="context-card">
           <div className="card-icon">
             <Layers size={20} />
           </div>
-          <strong>{canGenerate ? "画布已连接" : "等待你的画布"}</strong>
+          <strong>{t("当前设计文件")}</strong>
           <p>
             {selectedTarget
               ? `${selectedTarget.fileName} · ${selectedTarget.pageName}`
-              : "在 Figma 中打开 Agent Studio，将想法落到真实图层。"}
+              : t("在 Figma 中打开 Figma Agent Studio，将想法落到真实图层。")}
           </p>
           <span className="mini-label">FIGMA WORKSPACE</span>
         </div>
-        <div className="inspector-title next">工作方式</div>
+        <div className="inspector-title next">{t("工作方式")}</div>
         <div className="how-item">
           <span>01</span>
           <div>
-            <strong>聊清楚想法</strong>
-            <p>目标、页面和关键操作</p>
+            <strong>{t("聊清楚想法")}</strong>
+            <p>{t("目标、页面和关键操作")}</p>
           </div>
         </div>
         <div className="how-item">
           <span>02</span>
           <div>
-            <strong>看见生成过程</strong>
-            <p>计划、思考摘要与执行记录</p>
+            <strong>{t("看见生成过程")}</strong>
+            <p>{t("计划、思考摘要与执行记录")}</p>
           </div>
         </div>
         <div className="how-item">
           <span>03</span>
           <div>
-            <strong>在画布里继续打磨</strong>
-            <p>真实图层，可编辑，可调整</p>
+            <strong>{t("在画布里继续打磨")}</strong>
+            <p>{t("真实图层，可编辑，可调整")}</p>
           </div>
         </div>
         <div className="inspector-foot">
@@ -687,8 +993,8 @@ function App() {
         <button
           className="resize-handle"
           disabled={settings || historyModal || (sidebar && compact)}
-          aria-label="调整插件宽高，拖拽或使用方向键"
-          title="拖动调整宽高 · 方向键微调"
+          aria-label={t("调整插件宽高，拖拽或使用方向键")}
+          title={t("拖动调整宽高 \u00B7 方向键微调")}
           {...pluginWindow.handle}
         >
           <MoveDownRight size={17} />
@@ -699,140 +1005,273 @@ function App() {
           {pluginWindow.size.width} × {pluginWindow.size.height}
         </output>
       )}
-      {settings && (
-        <div className="modal-backdrop" onClick={() => setSettings(false)}>
-          <section
-            ref={settingsRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="连接与设置"
-            className="settings-modal"
-            onClick={(e) => e.stopPropagation()}
+      <Modal
+        open={settings}
+        onClose={() => setSettings(false)}
+        onPresenceChange={setSettingsPresent}
+        label={t("连接与设置")}
+        className="settings-modal"
+      >
+        <div className="modal-heading">
+          <h2>{t("设置")}</h2>
+          <button
+            className="icon-button"
+            aria-label={t("关闭设置")}
+            onClick={() => setSettings(false)}
           >
-            <div className="modal-heading">
-              <h2>外观与连接</h2>
-              <button
-                className="icon-button"
-                aria-label="关闭设置"
-                onClick={() => setSettings(false)}
-              >
-                <X size={18} />
-              </button>
-            </div>
-            <p>选择喜欢的外观，连接你自己的设计工作区。</p>
+            <X size={18} />
+          </button>
+        </div>
+        <div
+          className="settings-tabs"
+          data-active={settingsTab}
+          role="tablist"
+          aria-label={t("设置分类")}
+          onKeyDown={(e) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
+              return;
+            e.preventDefault();
+            const next =
+              e.key === "Home"
+                ? "general"
+                : e.key === "End"
+                  ? "skills"
+                  : settingsTab === "general"
+                    ? "skills"
+                    : "general";
+            setSettingsTab(next);
+            e.currentTarget
+              .querySelector<HTMLButtonElement>(`#settings-${next}-tab`)
+              ?.focus();
+          }}
+        >
+          <span className="settings-tab-indicator" aria-hidden="true" />
+          <button
+            role="tab"
+            id="settings-general-tab"
+            aria-controls="settings-general-panel"
+            aria-selected={settingsTab === "general"}
+            tabIndex={settingsTab === "general" ? 0 : -1}
+            onClick={() => setSettingsTab("general")}
+          >
+            {t("外观与连接")}
+          </button>
+          <button
+            role="tab"
+            id="settings-skills-tab"
+            aria-controls="settings-skills-panel"
+            aria-selected={settingsTab === "skills"}
+            tabIndex={settingsTab === "skills" ? 0 : -1}
+            onClick={() => setSettingsTab("skills")}
+          >
+            {t("Skills 技能库")}
+          </button>
+        </div>
+        {settingsTab === "skills" ? (
+          <div
+            key={settingsTab}
+            className="settings-panel"
+            role="tabpanel"
+            id="settings-skills-panel"
+            aria-labelledby="settings-skills-tab"
+          >
+            <SkillsSettings
+              library={state.skillLibrary}
+              connected={connected}
+              api={api}
+            />
+          </div>
+        ) : (
+          <div
+            key={settingsTab}
+            className="settings-panel"
+            role="tabpanel"
+            id="settings-general-panel"
+            aria-labelledby="settings-general-tab"
+          >
+            <p className="settings-note">
+              {t("选择喜欢的外观，查看本地服务与画布状态。")}
+            </p>
+            <label className="language-picker">
+              {t("界面语言")}
+              <Select
+                label={t("界面语言")}
+                value={locale}
+                onChange={changeLanguage}
+                options={LOCALES.map((item) => ({
+                  value: item.id,
+                  label: item.name,
+                }))}
+              />
+            </label>
+            <p className="settings-note">
+              {t("语言、主题和生成偏好会保存在这台设备。")}
+            </p>
             <fieldset className="theme-picker">
-              <legend>界面主题</legend>
-              {[
-                { id: "violet", name: "紫藤", color: "#7952c8" },
-                { id: "ember", name: "橙霞", color: "#d76a44" },
-                { id: "graphite", name: "石墨", color: "#636773" },
-              ].map((t) => (
+              <legend>{t("界面主题")}</legend>
+              {THEMES.map((palette) => (
                 <button
-                  key={t.id}
+                  key={palette.id}
                   type="button"
-                  aria-pressed={theme === t.id}
-                  onClick={() => changeTheme(t.id)}
+                  aria-label={t(palette.name)}
+                  aria-pressed={theme === palette.id}
+                  onClick={() => changeTheme(palette.id)}
+                  style={themeVariables(palette) as React.CSSProperties}
                 >
-                  <i style={{ background: t.color }} />
-                  <span>{t.name}</span>
-                  {theme === t.id && <Check size={13} />}
+                  <span className="theme-swatch" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="theme-name">
+                    {t(palette.name)}
+                    {theme === palette.id && <Check size={12} />}
+                  </span>
+                  <small>{t(palette.description)}</small>
                 </button>
               ))}
             </fieldset>
             {embedded && (
               <fieldset className="size-picker">
-                <legend>插件窗口</legend>
+                <legend>{t("插件窗口")}</legend>
                 <div>
                   <button onClick={() => pluginWindow.resize(480, 760)}>
                     <Minimize2 size={15} />
-                    紧凑 <small>480 × 760</small>
+                    {t("紧凑 ")}
+                    <small>480 × 760</small>
                   </button>
                   <button onClick={() => pluginWindow.resize(960, 800)}>
                     <Maximize2 size={15} />
-                    宽屏 <small>960 × 800</small>
+                    {t("宽屏 ")}
+                    <small>960 × 800</small>
                   </button>
                 </div>
-                <p>右下角可拖拽调整，选中缩放柄后可用方向键微调。</p>
+                <p>{t("右下角可拖拽调整，选中缩放柄后可用方向键微调。")}</p>
               </fieldset>
             )}
             <label>
-              本地服务地址
+              {t("本地服务地址")}
               <input readOnly value={endpoint} />
             </label>
-            <label>
-              配对码
-              <input
-                type="password"
-                autoComplete="off"
-                aria-label="配对码"
-                value={pair}
-                onChange={(e) => setPair(e.target.value)}
-                placeholder="粘贴本地服务配对码"
-              />
-            </label>
-            <div className="setup-help">
-              在项目目录运行 <code>pnpm start</code>，然后读取配对码：
-              <code>cat .local/pairing-token</code>
+            <div className="connection-status" aria-label={t("连接状态详情")}>
+              <div>
+                <span>{t("本地服务")}</span>
+                <strong>{connected ? t("已连接") : t("未连接")}</strong>
+              </div>
+              <div>
+                <span>Codex CLI</span>
+                <strong>
+                  {!connected
+                    ? t("等待服务检测")
+                    : state.codex?.status === "available"
+                      ? state.codex.version
+                      : state.codex?.status === "missing"
+                        ? t("未安装")
+                        : state.codex?.status === "error"
+                          ? t("启动检查失败")
+                          : t("检测中")}
+                </strong>
+              </div>
+              <div>
+                <span>Figma Bridge · MCP</span>
+                <strong>
+                  {canGenerate
+                    ? `${selectedTarget?.fileName} / ${selectedTarget?.pageName}`
+                    : embedded
+                      ? contextError || t("等待画布连接")
+                      : t("未连接插件")}
+                </strong>
+              </div>
             </div>
+            {connectionHint && (
+              <p className="settings-note">{connectionHint}</p>
+            )}
+            {(!connected || !cliReady) && (
+              <div className="setup-help">
+                {!connected ? (
+                  <>
+                    {t("在项目目录启动本地服务：")}
+                    <code>pnpm start</code>
+                    {t("启动后会自动连接。")}
+                  </>
+                ) : state.codex?.status === "missing" ? (
+                  <>
+                    {t("安装 Codex CLI：")}
+                    <code>npm install -g @openai/codex</code>
+                    {t("安装并完成模型配置后，点击重新检测。")}
+                  </>
+                ) : (
+                  <>{state.codex?.message || t("正在检测 Codex CLI…")}</>
+                )}
+              </div>
+            )}
             {!embedded && state.targets.length > 0 && (
               <label>
-                目标 Figma 文件
-                <select
-                  value={selectedTarget?.instanceId}
-                  onChange={(e) => setTargetId(e.target.value)}
-                >
-                  {state.targets.map((t) => (
-                    <option key={t.instanceId} value={t.instanceId}>
-                      {t.fileName} / {t.pageName}
-                    </option>
-                  ))}
-                </select>
+                {t("目标 Figma 文件")}
+                <Select
+                  label={t("目标 Figma 文件")}
+                  value={selectedTarget?.instanceId ?? ""}
+                  onChange={setTargetId}
+                  options={state.targets.map((t) => ({
+                    value: t.instanceId,
+                    label: `${t.fileName} / ${t.pageName}`,
+                  }))}
+                />
               </label>
             )}
             <div className="settings-foot">
-              <span>
-                <span className={`dot ${connected ? "online" : ""}`} />
-                {connected ? "已连接" : "等待连接"}
-              </span>
               <button
                 className="primary-button"
-                disabled={!pair.trim()}
-                onClick={() => void pairRuntime()}
+                disabled={checking}
+                onClick={() => void recheck()}
               >
-                连接本地服务 <ArrowUpRight size={15} />
+                {checking ? t("检测中…") : t("重新检测")}{" "}
+                <ArrowUpRight size={15} />
               </button>
             </div>
             <p className="settings-note">
-              这里填写的是本地配对码，无需提供模型 API
-              Key。思考摘要仅展示模型实际返回的公开内容。
+              {t(
+                "启动本地服务后自动连接。CLI 就绪表示已安装且可启动；模型响应以实际任务结果为准。",
+              )}
             </p>
             {error && (
               <p role="alert" className="settings-error">
                 {error}
               </p>
             )}
-          </section>
-        </div>
-      )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
 function RunView({
   run,
+  sessionId,
   focus,
   approve,
 }: {
   run: Run;
+  sessionId: string;
   focus: (ids: string[]) => void;
   approve: (data: any) => void;
 }) {
   const derived = useMemo(() => {
-    const messages = new Map<string, { text: string; phase?: string }>(),
+    const messages = new Map<
+        string,
+        {
+          text: string;
+          phase?: string;
+        }
+      >(),
       thoughts = new Map<string, string>(),
-      activities = new Map<string, any>();
+      activities = new Map<string, any>(),
+      outputs = new Map<string, string>(),
+      toolProgress = new Map<string, string>();
     let plan: any[] = [];
     let latest = "";
     const canvases: any[] = [];
+    const loadedSkills = new Map<string, any>();
     const approvals = new Map<string, any>();
     let diff = "";
     for (const event of run.events) {
@@ -847,10 +1286,23 @@ function RunView({
         thoughts.set(d.itemId, (thoughts.get(d.itemId) ?? "") + (d.text ?? ""));
       if (event.kind === "reasoning.completed" && d.text)
         thoughts.set(d.itemId, d.text);
-      if (event.kind === "activity") activities.set(d.itemId, d);
+      if (event.kind === "reasoning.part" && thoughts.has(d.itemId))
+        thoughts.set(d.itemId, thoughts.get(d.itemId) + "\n\n");
+      if (event.kind === "command.output")
+        outputs.set(
+          d.itemId,
+          ((outputs.get(d.itemId) ?? "") + (d.text ?? "")).slice(-16000),
+        );
+      if (event.kind === "tool.progress")
+        toolProgress.set(d.itemId, d.message ?? "");
+      if (event.kind === "activity") {
+        activities.set(d.itemId, d);
+        if (d.output) outputs.set(d.itemId, d.output);
+      }
       if (event.kind === "plan") plan = d.plan ?? [];
       if (event.kind === "status") latest = d.message;
       if (event.kind === "canvas") canvases.push(d);
+      if (event.kind === "skill.loaded") loadedSkills.set(d.id, d);
       if (event.kind === "approval") approvals.set(d.key, d);
       if (event.kind === "approval.resolved") approvals.delete(d.key);
       if (event.kind === "diff") diff = d.diff;
@@ -864,6 +1316,9 @@ function RunView({
       messages: [...messages.values()],
       thoughts: [...thoughts.values()],
       activities: [...activities.values()],
+      outputs,
+      toolProgress,
+      loadedSkills: [...loadedSkills.values()],
       plan,
       latest,
       screens,
@@ -874,13 +1329,38 @@ function RunView({
   const busy = run.status === "running";
   return (
     <article className="run">
-      <div className="user-message">{run.prompt}</div>
+      <div className="user-message">
+        {run.prompt}
+        {Boolean(run.attachments?.length) && (
+          <MessageAttachments
+            items={run.attachments!}
+            url={(a) =>
+              `${endpoint}/api/attachment?${new URLSearchParams({ sessionId, runId: run.id, id: a.id })}`
+            }
+          />
+        )}
+      </div>
       <div className="assistant-message">
         <div className="assistant-heading">
-          <Logo />
-          <strong>Studio</strong>
-          <span>{run.mode === "plan" ? "需求与方案" : "设计与生成"}</span>
+          <Logo busy={busy} />
+          <strong>{t(PRODUCT_LABEL)}</strong>
+          <span>{run.mode === "plan" ? t("需求与方案") : t("设计与生成")}</span>
+          {run.outputStyle && (
+            <span>{t(outputStyleLabels[run.outputStyle])}</span>
+          )}
         </div>
+        {derived.loadedSkills.length > 0 && (
+          <div className="loaded-skills" aria-label={t("本次已读取的技能")}>
+            {derived.loadedSkills.map((skill) => (
+              <span
+                key={skill.id}
+                title={`${skill.repository} · ${skill.revision}`}
+              >
+                {skill.name} · {skill.cacheHit ? t("本地缓存") : t("已下载")}
+              </span>
+            ))}
+          </div>
+        )}
         <details className="thought-card" open={busy ? true : undefined}>
           <summary>
             {busy ? (
@@ -892,12 +1372,12 @@ function RunView({
             )}
             <span>
               {busy
-                ? "正在思考与执行"
+                ? progressLabel(run)
                 : run.status === "completed"
-                  ? "查看思考摘要与执行过程"
+                  ? t("查看思考摘要与执行过程")
                   : run.status === "interrupted"
-                    ? "任务已停止"
-                    : "任务未完成"}
+                    ? t("任务已停止")
+                    : t("任务未完成")}
             </span>
             <ChevronDown size={14} />
           </summary>
@@ -919,26 +1399,53 @@ function RunView({
               </div>
             ))}
             {derived.activities.map((a) => (
-              <div className="activity" key={a.itemId}>
-                {a.status === "inProgress" ? (
-                  <LoaderCircle size={13} className="spin" />
-                ) : (
-                  <Check size={13} />
+              <div className="activity-record" key={a.itemId}>
+                <div className="activity">
+                  {a.status === "inProgress" ? (
+                    <LoaderCircle size={13} className="spin" />
+                  ) : a.status === "failed" ? (
+                    <CircleAlert size={13} />
+                  ) : (
+                    <Check size={13} />
+                  )}
+                  <span>
+                    {a.type === "mcpToolCall"
+                      ? `${["search_design_skills", "read_design_skill", "search_ui_ux_pro_max"].includes(a.tool) ? "Skills" : "Figma"} · ${a.tool}`
+                      : a.type === "commandExecution"
+                        ? t("命令 \u00B7 {0}", a.command)
+                        : t("更新本地文件")}
+                  </span>
+                  <small>
+                    {a.status === "inProgress"
+                      ? t("执行中")
+                      : a.status === "failed"
+                        ? t("失败")
+                        : t("已返回")}
+                  </small>
+                </div>
+                {derived.toolProgress.get(a.itemId) && (
+                  <p className="tool-progress">
+                    {derived.toolProgress.get(a.itemId)}
+                  </p>
                 )}
-                <span>
-                  {a.type === "mcpToolCall"
-                    ? `Figma · ${a.tool}`
-                    : a.type === "commandExecution"
-                      ? `命令 · ${a.command}`
-                      : "更新本地文件"}
-                </span>
-                <small>
-                  {a.status === "inProgress"
-                    ? "执行中"
-                    : a.status === "failed"
-                      ? "失败"
-                      : "已返回"}
-                </small>
+                {derived.outputs.get(a.itemId) && (
+                  <details className="command-log">
+                    <summary>
+                      {t("查看命令输出")}
+                      {typeof a.exitCode === "number"
+                        ? t(" \u00B7 退出码 {0}", a.exitCode)
+                        : ""}
+                    </summary>
+                    <pre>{derived.outputs.get(a.itemId)}</pre>
+                  </details>
+                )}
+                {a.error && (
+                  <p className="run-error">
+                    {typeof a.error === "string"
+                      ? a.error
+                      : a.error.message || t("工具执行失败")}
+                  </p>
+                )}
               </div>
             ))}
             {!derived.activities.length &&
@@ -946,15 +1453,21 @@ function RunView({
               !derived.plan.length && (
                 <p className="status-text">
                   {busy
-                    ? derived.latest || "任务已记录"
+                    ? serviceText(derived.latest) || t("任务已记录")
                     : run.status === "completed"
-                      ? "任务已完成，本轮没有额外的公开摘要或工具记录。"
+                      ? t("任务已完成，本轮没有额外的公开摘要或工具记录。")
                       : run.status === "interrupted"
-                        ? "任务已停止。"
-                        : "任务未完成，请查看下方错误信息。"}
+                        ? t("任务已停止。")
+                        : t("任务未完成，请查看下方错误信息。")}
                 </p>
               )}
-            <div className="summary-note">仅展示公开摘要与实际执行事件</div>
+            <div className="summary-note">
+              {derived.thoughts.length
+                ? t("公开思考摘要与实际执行记录")
+                : busy
+                  ? t("等待公开摘要；收到的执行事件会实时显示")
+                  : t("本轮未返回公开思考摘要，以上为实际执行记录")}
+            </div>
           </div>
         </details>
         {derived.messages.map((m, i) => (
@@ -978,7 +1491,7 @@ function RunView({
                 </div>
                 <div>
                   <strong>{s.title}</strong>
-                  <span>Figma 可编辑画板</span>
+                  <span>{t("Figma 可编辑画板")}</span>
                 </div>
                 <ArrowUpRight size={16} />
               </button>
@@ -987,7 +1500,7 @@ function RunView({
         )}
         {derived.diff && (
           <details className="diff">
-            <summary>查看文件改动</summary>
+            <summary>{t("查看文件改动")}</summary>
             <pre>{derived.diff}</pre>
           </details>
         )}
@@ -995,7 +1508,7 @@ function RunView({
           derived.approvals.map((a) => (
             <Approval key={a.key} data={a} approve={approve} />
           ))}
-        {run.error && <p className="run-error">{run.error}</p>}
+        {run.error && <p className="run-error">{serviceText(run.error)}</p>}
         {busy && (
           <div className="typing">
             <i />
@@ -1013,9 +1526,25 @@ function Approval({ data, approve }: { data: any; approve: (v: any) => void }) {
     <div className="approval">
       <strong>
         {data.method.includes("requestUserInput")
-          ? "需要补充一点信息"
-          : "Agent 请求执行权限"}
+          ? t("需要补充一点信息")
+          : data.method === "mcpServer/elicitation/request"
+            ? t("Figma 操作需要确认")
+            : t("设计助手请求执行权限")}
       </strong>
+      {data.method === "mcpServer/elicitation/request" && (
+        <>
+          <p>{data.params.message}</p>
+          {data.params._meta?.tool_params && (
+            <details>
+              <summary>{t("查看操作参数")}</summary>
+              <pre>
+                {JSON.stringify(data.params._meta.tool_params, null, 2)}
+              </pre>
+            </details>
+          )}
+          <p>{t("仅授权这一次调用。")}</p>
+        </>
+      )}
       {data.params.questions?.map((q: any) => (
         <label key={q.id}>
           {q.question}
@@ -1029,15 +1558,15 @@ function Approval({ data, approve }: { data: any; approve: (v: any) => void }) {
       <div>
         {data.method.includes("requestUserInput") ? (
           <button onClick={() => approve({ key: data.key, answers })}>
-            提交回答
+            {t("提交回答")}
           </button>
         ) : (
           <>
             <button onClick={() => approve({ key: data.key, accept: false })}>
-              拒绝
+              {t("拒绝")}
             </button>
             <button onClick={() => approve({ key: data.key, accept: true })}>
-              允许本次
+              {t("允许本次")}
             </button>
           </>
         )}

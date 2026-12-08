@@ -3,16 +3,37 @@ import {
   type IncomingMessage,
   type ServerResponse,
 } from "node:http";
-import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { randomBytes, randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import {
+  uploadsSchema,
+  decodeUploads,
+  saveUploads,
+  turnInput,
+  taskDirectory,
+  attachmentPath,
+} from "./attachments.js";
+import { historyCommandSchema } from "../../shared/src/history.js";
 import { join, resolve, dirname, extname } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { encode, decode } from "msgpackr";
 import { z } from "zod";
 import { Bridge } from "./bridge.js";
 import { HistoryStore } from "./history.js";
+import { detectCodex } from "./codex-status.js";
 import { CodexAgent, normalizeEvent } from "./agent.js";
-import { instructions } from "./instructions.js";
+import { instructions, turnInstructions } from "./instructions.js";
+import {
+  outputStyleSchema,
+  outputStyleLabels,
+} from "../../shared/src/generation.js";
+import { prepareDesignWorkflow } from "./design-workflow.js";
+import { searchDesignPatterns } from "./design-patterns.js";
+import { SkillLibrary, type SkillSession } from "./skills.js";
+import { PRODUCT_VERSION } from "../../shared/src/product.js";
+import { skillCommandSchema } from "../../shared/src/skills.js";
+import { isMcpToolApproval, approvalResponse } from "./approvals.js";
 import {
   READ_TOOLS,
   PROTOCOL_VERSION,
@@ -20,6 +41,7 @@ import {
   type Run,
   type Target,
   type StudioState,
+  type CodexStatus,
 } from "../../shared/src/index.js";
 
 let root = resolve(import.meta.dirname);
@@ -32,15 +54,12 @@ const config = JSON.parse(
   readFileSync(join(root, "bridge.config.json"), "utf8"),
 );
 const local = join(root, ".local");
+if (config.host !== "127.0.0.1")
+  throw new Error("The runtime must listen on 127.0.0.1.");
 mkdirSync(local, { recursive: true, mode: 0o700 });
-const tokenPath = join(local, "pairing-token");
-if (!existsSync(tokenPath))
-  writeFileSync(tokenPath, randomBytes(24).toString("base64url"), {
-    mode: 0o600,
-  });
-const pairingToken = readFileSync(tokenPath, "utf8").trim();
 const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
+const skillLibrary = new SkillLibrary(join(local, "skills"));
 const sessions = history.sessions;
 for (const session of sessions)
   for (const run of session.runs)
@@ -48,8 +67,29 @@ for (const session of sessions)
       run.status = "interrupted";
       run.error = "本地服务重启，已有画布变更保留。";
     }
-const peers = new Map<WebSocket, { target?: Target; authed: boolean }>();
-const scopes = new Map<string, { session: Session; run: Run }>();
+const peers = new Map<WebSocket, { target?: Target; ready: boolean }>();
+let codex: CodexStatus = { status: "checking" };
+let checkedAt = 0;
+let checking: Promise<CodexStatus> | undefined;
+async function refreshCodex(force = false) {
+  if (checking) return checking;
+  if (!force && Date.now() - checkedAt < 15000) return codex;
+  checking = detectCodex()
+    .then((result) => {
+      codex = result;
+      checkedAt = Date.now();
+      broadcast({ type: "codex.status", codex });
+      return result;
+    })
+    .finally(() => {
+      checking = undefined;
+    });
+  return checking;
+}
+const scopes = new Map<
+  string,
+  { session: Session; run: Run; skills: SkillSession }
+>();
 const approvals = new Map<
   string,
   { id: number | string; method: string; params: any }
@@ -74,23 +114,26 @@ function save() {
 function state(): StudioState {
   return {
     ...history.view(),
+    codex,
     targets: bridge.list(),
-    version: "0.1.0",
+    version: PRODUCT_VERSION,
     activeRunId: active?.run.id,
-    skills: JSON.parse(readFileSync(join(root, "skills/registry.json"), "utf8"))
-      .skills,
+    skills: [],
+    skillLibrary: skillLibrary.view(),
   };
 }
 function send(ws: WebSocket, data: any) {
   if (ws.readyState === WebSocket.OPEN) ws.send(encode(data));
 }
 function broadcast(data: any) {
-  for (const [ws, peer] of peers) if (peer.authed) send(ws, data);
+  for (const [ws, peer] of peers) if (peer.ready) send(ws, data);
 }
 function broadcastState() {
   broadcast({ type: "state", state: state() });
   save();
 }
+skillLibrary.onChange = () =>
+  broadcast({ type: "skills.state", skills: skillLibrary.view() });
 function event(session: Session, run: Run, kind: string, data: any) {
   const e = {
     id: ++serial,
@@ -116,16 +159,8 @@ function finish(status: Run["status"], message?: string) {
   event(current.session, current.run, "run.finished", { status, message });
   broadcastState();
 }
-function validToken(token: string) {
-  const a = Buffer.from(token),
-    b = Buffer.from(pairingToken);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 function tokenOf(req: IncomingMessage) {
   return req.headers.authorization?.replace(/^Bearer /, "") ?? "";
-}
-function authorized(req: IncomingMessage) {
-  return validToken(tokenOf(req));
 }
 function reply(
   req: IncomingMessage,
@@ -146,7 +181,7 @@ async function body(req: IncomingMessage) {
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 8 * 1024 * 1024) throw new Error("Request exceeds 8 MB");
+    if (size > 36 * 1024 * 1024) throw new Error("附件请求超过大小限制。");
     chunks.push(chunk);
   }
   const bytes = Buffer.concat(chunks);
@@ -166,16 +201,26 @@ const targetSchema = z.object({
 });
 const runSchema = z.object({
   sessionId: z.string().optional(),
-  prompt: z.string().trim().min(1).max(12000),
+  prompt: z.string().trim().max(12000),
+  attachments: uploadsSchema,
   mode: z.enum(["design", "plan"]),
+  outputStyle: outputStyleSchema.default("visual"),
   instanceId: z.string().optional(),
 });
 async function startRun(input: z.infer<typeof runSchema>) {
+  const status = await refreshCodex();
+  if (status.status !== "available")
+    throw new Error(status.message || "Codex CLI 尚未就绪。");
   if (active) throw new Error("已有任务正在执行，请等待完成或停止当前任务。");
   let session = input.sessionId
     ? sessions.find((s) => s.id === input.sessionId && !s.deletedAt)
     : undefined;
   if (input.sessionId && !session) throw new Error("Session not found");
+  if (session?.deletionPending || (session && history.deleting.has(session.id)))
+    throw new Error("该对话等待完成删除，请重试删除或新建对话。");
+  const uploads = decodeUploads(input.attachments);
+  if (!input.prompt && !uploads.length)
+    throw new Error("请输入消息或添加附件。");
   const target =
     input.mode === "design"
       ? bridge.select(
@@ -194,28 +239,39 @@ async function startRun(input: z.infer<typeof runSchema>) {
     session = {
       id: randomUUID(),
       designId: randomUUID(),
-      title: input.prompt.slice(0, 32),
+      title: (input.prompt || uploads[0]?.attachment.name || "附件对话").slice(
+        0,
+        32,
+      ),
       createdAt: new Date().toISOString(),
       runs: [],
       target,
     };
-    sessions.unshift(session);
   }
   if (target) session.target = target;
   const run: Run = {
     id: randomUUID(),
     prompt: input.prompt,
     mode: input.mode,
+    outputStyle: input.outputStyle,
     status: "running",
     events: [],
     startedAt: new Date().toISOString(),
   };
+  run.attachments = saveUploads(local, session.id, run.id, uploads);
+  if (!sessions.includes(session)) sessions.unshift(session);
   session.runs.push(run);
-  const cwd = join(local, "tasks", session.id);
+  const cwd = taskDirectory(local, session.id);
   mkdirSync(cwd, { recursive: true, mode: 0o700 });
   const token = randomBytes(24).toString("base64url");
-  scopes.set(token, { session, run });
-  const agent = new CodexAgent({ root, cwd, port: config.runtimePort, token });
+  scopes.set(token, { session, run, skills: skillLibrary.session() });
+  const agent = new CodexAgent({
+    root,
+    cwd,
+    port: config.runtimePort,
+    token,
+    mode: input.mode,
+  });
   active = { session, run, agent, token };
   const current = active;
   event(session, run, "status", { message: "正在连接本地 Codex…" });
@@ -252,18 +308,51 @@ async function startRun(input: z.infer<typeof runSchema>) {
         "item/commandExecution/requestApproval",
         "item/fileChange/requestApproval",
         "item/tool/requestUserInput",
-      ].includes(method)
+      ].includes(method) ||
+      isMcpToolApproval(method, params)
     ) {
       const key = randomUUID();
       approvals.set(key, { id, method, params });
       event(current.session, run, "approval", { key, method, params });
-    } else agent.reject(id, `Unsupported interactive request: ${method}`);
+    } else {
+      event(current.session, run, "status", {
+        message: `当前版本暂不支持此助手交互：${method}。请求未获授权。`,
+      });
+      agent.reject(id, `Unsupported interactive request: ${method}`);
+    }
   };
   void (async () => {
     try {
       await agent.start();
       if (active !== current) return;
-      const developerInstructions = await instructions(root, input.mode);
+      event(current.session, run, "status", {
+        message: `正在读取「${outputStyleLabels[input.outputStyle]}」所需的 Skills…`,
+      });
+      const workflow = await prepareDesignWorkflow(
+        skillLibrary,
+        scopes.get(token)!.skills,
+        input.outputStyle,
+        (skill) => {
+          if (active === current) {
+            const { id, name, repository, revision, path, cacheHit } = skill;
+            event(current.session, run, "skill.loaded", {
+              id,
+              name,
+              repository,
+              revision,
+              path,
+              cacheHit,
+            });
+          }
+        },
+        () => active === current,
+      );
+      if (active !== current) return;
+      if (workflow.warnings.length)
+        event(current.session, run, "status", {
+          message: `部分 Skills 未能加载：${workflow.warnings.join("；")}`,
+        });
+      const developerInstructions = instructions();
       const params = {
         cwd,
         sandbox: "workspace-write",
@@ -280,12 +369,12 @@ async function startRun(input: z.infer<typeof runSchema>) {
       current.session.threadId = response.thread.id;
       save();
       event(current.session, run, "status", {
-        message: "设计 Agent 已就绪，正在处理需求。",
+        message: "设计助手已就绪，正在处理需求。",
       });
-      const text = `${input.prompt}\n\nTask context: mode=${input.mode}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}`;
+      const text = `${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}\n\n${workflow.context}`;
       const responseTurn = await agent.call("turn/start", {
         threadId: current.session.threadId,
-        input: [{ type: "text", text }],
+        input: turnInput(text, local, current.session.id, run),
         summary: "auto",
       });
       if (active === current) current.turnId = responseTurn.turn.id;
@@ -328,11 +417,13 @@ const server = createServer(async (req, res) => {
   const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
   try {
     if (path === "/health") {
+      await refreshCodex();
       reply(req, res, 200, {
         ok: true,
         service: "figma-agent-studio",
         protocol: PROTOCOL_VERSION,
         version: "0.1.0",
+        codex,
       });
       return;
     }
@@ -344,11 +435,70 @@ const server = createServer(async (req, res) => {
       res.end(readFileSync(join(root, "dist/plugin/index.html")));
       return;
     }
+    if (
+      ["/skills/search", "/skills/read", "/skills/patterns"].includes(path) &&
+      req.method === "POST"
+    ) {
+      const scope = scopes.get(tokenOf(req));
+      if (req.headers.authorization && !scope) {
+        reply(req, res, 401, { ok: false, error: "Task scope has expired" });
+        return;
+      }
+      const snapshot = scope?.skills ?? skillLibrary.session();
+      let data;
+      if (path === "/skills/patterns") {
+        data = await searchDesignPatterns(
+          skillLibrary,
+          snapshot,
+          await body(req),
+        );
+        if (scope && scopes.has(tokenOf(req)))
+          event(scope.session, scope.run, "skill.patterns", {
+            query: data.query,
+            domain: data.domain,
+            ...data.skill,
+            warnings: data.warnings,
+          });
+      } else if (path === "/skills/search") {
+        const input = z
+          .object({
+            query: z.string().max(500).default(""),
+            offset: z.number().int().min(0).default(0),
+            limit: z.number().int().min(1).max(50).default(20),
+          })
+          .parse(await body(req));
+        data = await skillLibrary.search(
+          snapshot,
+          input.query,
+          input.offset,
+          input.limit,
+        );
+      } else {
+        const input = z
+          .object({
+            id: z.string().regex(/^[a-f0-9]{64}$/),
+            path: z.string().max(1000).optional(),
+          })
+          .parse(await body(req));
+        data = await skillLibrary.read(snapshot, input.id, input.path);
+        if (scope && scopes.has(tokenOf(req)))
+          event(scope.session, scope.run, "skill.loaded", {
+            id: data.id,
+            name: data.name,
+            repository: data.repository,
+            revision: data.revision,
+            path: data.path,
+            cacheHit: data.cacheHit,
+          });
+      }
+      reply(req, res, 200, { ok: true, data });
+      return;
+    }
     if (path === "/rpc" || path === "/files") {
       const token = tokenOf(req);
       const scope = scopes.get(token);
-      if (!scope && !authorized(req)) {
-        reply(req, res, 401, { ok: false, error: "Pairing token required" });
+      if (req.headers.authorization && !scope) {
+        reply(req, res, 401, { ok: false, error: "Task scope has expired" });
         return;
       }
       if (path === "/files") {
@@ -411,17 +561,127 @@ const server = createServer(async (req, res) => {
       reply(req, res, 200, { ok: true, data });
       return;
     }
-    if (!authorized(req)) {
-      reply(req, res, 401, { ok: false, error: "请输入本地服务配对码。" });
+    // Internal task credentials are valid only on the scoped MCP endpoints.
+    if (req.headers.authorization) {
+      reply(req, res, 403, {
+        ok: false,
+        error: "Task credentials cannot control the runtime UI.",
+      });
+      return;
+    }
+    if (path === "/api/diagnostics" && req.method === "POST") {
+      await refreshCodex(true);
+      reply(req, res, 200, { ok: true, data: { codex } });
       return;
     }
     if (path === "/api/state") {
       reply(req, res, 200, { ok: true, data: state() });
       return;
     }
+    if (path === "/api/skills" && req.method === "GET") {
+      reply(req, res, 200, { ok: true, data: skillLibrary.view() });
+      return;
+    }
+    if (path === "/api/skills/catalog" && req.method === "GET") {
+      const id =
+        new URL(req.url!, "http://127.0.0.1").searchParams.get("sourceId") ||
+        "";
+      reply(req, res, 200, { ok: true, data: skillLibrary.catalog(id) });
+      return;
+    }
+    if (path === "/api/skills" && req.method === "POST") {
+      const input = skillCommandSchema.parse(await body(req));
+      if (input.action === "add") {
+        const id = skillLibrary.add(input);
+        void skillLibrary.refresh(id).catch(() => {});
+      } else if (input.action === "index") {
+        if (!skillLibrary.view().sources.some((s) => s.id === input.sourceId))
+          throw new Error("技能来源不存在。");
+        void skillLibrary.refresh(input.sourceId).catch(() => {});
+      } else if (input.action === "download") {
+        const source = skillLibrary
+          .view()
+          .sources.find((s) => s.id === input.sourceId);
+        if (!source || source.job)
+          throw new Error("来源不存在或正在处理，请稍后重试。");
+        void skillLibrary
+          .download(input.sourceId, input.skillId)
+          .catch(() => {});
+      } else if (input.action === "enable")
+        skillLibrary.enable(input.sourceId, input.enabled);
+      else skillLibrary.remove(input.sourceId);
+      reply(req, res, 200, { ok: true, data: skillLibrary.view() });
+      return;
+    }
+    if (path === "/api/attachment" && req.method === "GET") {
+      const query = new URL(req.url!, "http://127.0.0.1").searchParams;
+      const session = sessions.find(
+        (s) =>
+          s.id === query.get("sessionId") && !s.deletedAt && !s.deletionPending,
+      );
+      const run = session?.runs.find((r) => r.id === query.get("runId"));
+      const attachment = run?.attachments?.find(
+        (a) => a.id === query.get("id"),
+      );
+      if (!session || !run || !attachment)
+        throw new Error("附件不存在或已删除。");
+      const bytes = readFileSync(
+        attachmentPath(local, session.id, run.id, attachment),
+      );
+      res.writeHead(200, {
+        "content-type": attachment.mime,
+        "content-length": bytes.length,
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "content-disposition": `${attachment.kind === "image" ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(attachment.name)}`,
+      });
+      res.end(bytes);
+      return;
+    }
     if (path === "/api/history" && req.method === "POST") {
-      history.apply(await body(req), active?.session.id);
-      broadcastState();
+      const command = historyCommandSchema.parse(await body(req));
+      if (command.action === "deleteSessions") {
+        try {
+          await history.deletePermanently(
+            command,
+            active?.session.id,
+            async (threadId) => {
+              const agent = new CodexAgent({
+                root,
+                cwd: local,
+                port: config.runtimePort,
+                token: "",
+                maintenance: true,
+              });
+              try {
+                await agent.start();
+                try {
+                  await agent.call("thread/delete", { threadId });
+                } catch (error) {
+                  // Native deletion is not idempotent; a known missing rollout is already gone.
+                  const message =
+                    error instanceof Error ? error.message : String(error);
+                  if (message !== `no rollout found for thread id ${threadId}`)
+                    throw error;
+                }
+              } finally {
+                agent.stop();
+              }
+            },
+            async (id) => {
+              await rm(taskDirectory(local, id), {
+                recursive: true,
+                force: true,
+              });
+            },
+          );
+        } finally {
+          broadcastState();
+        }
+      } else {
+        history.apply(command, active?.session.id);
+        broadcastState();
+      }
       reply(req, res, 200, { ok: true, data: state() });
       return;
     }
@@ -452,14 +712,7 @@ const server = createServer(async (req, res) => {
       const input = await body(req);
       const request = approvals.get(input.key);
       if (!active || !request) throw new Error("This request has expired");
-      let response: any;
-      if (request.method === "item/tool/requestUserInput") {
-        const answers: Record<string, { answers: string[] }> = {};
-        for (const q of request.params.questions ?? [])
-          answers[q.id] = { answers: [String(input.answers?.[q.id] ?? "")] };
-        response = { answers };
-      } else
-        response = { decision: input.accept === true ? "accept" : "decline" };
+      const response = approvalResponse(request, input);
       active.agent.respond(request.id, response);
       approvals.delete(input.key);
       event(active.session, active.run, "approval.resolved", {
@@ -518,10 +771,10 @@ server.on("upgrade", (req, socket, head) => {
 });
 wss.on("connection", (ws) => {
   const peerSend = (data: unknown) => send(ws, data);
-  const peer: { target?: Target; authed: boolean } = { authed: false };
+  const peer: { target?: Target; ready: boolean } = { ready: false };
   peers.set(ws, peer);
   const timer = setTimeout(() => {
-    if (!peer.authed) ws.close(4001, "Authentication required");
+    if (!peer.ready) ws.close(4001, "Protocol handshake required");
   }, 5000);
   let alive = true;
   ws.on("pong", () => {
@@ -538,28 +791,25 @@ wss.on("connection", (ws) => {
   ws.on("message", (raw) => {
     try {
       const message = decode(Buffer.from(raw as Buffer));
-      if (!peer.authed) {
-        if (
-          message.type !== "hello" ||
-          message.protocol !== PROTOCOL_VERSION ||
-          !validToken(message.token ?? "")
-        ) {
-          ws.close(4001, "Invalid pairing or protocol");
+      if (!peer.ready) {
+        if (message.type !== "hello" || message.protocol !== PROTOCOL_VERSION) {
+          ws.close(4001, "Invalid protocol");
           return;
         }
-        peer.authed = true;
-        clearTimeout(timer);
         if (message.target) {
           peer.target = targetSchema.parse(message.target);
           bridge.add(peer.target, peerSend);
         }
+        peer.ready = true;
+        clearTimeout(timer);
         send(ws, { type: "ready" });
         broadcastState();
+        void refreshCodex();
         return;
       }
-      if (message.type === "target" && peer.target) {
+      if (message.type === "target") {
         const target = targetSchema.parse(message.target);
-        if (target.instanceId !== peer.target.instanceId)
+        if (peer.target && target.instanceId !== peer.target.instanceId)
           throw new Error("Instance identity changed");
         peer.target = target;
         bridge.add(target, peerSend);
@@ -591,7 +841,8 @@ server.listen(config.runtimePort, config.host, () => {
   console.log(
     `Figma Agent Studio: http://${config.host}:${config.runtimePort}`,
   );
-  console.log(`配对码文件：${tokenPath}`);
+  console.log("网页与 Figma 插件将自动连接。");
+  void refreshCodex();
 });
 server.on("error", (error) => {
   console.error(error.message);

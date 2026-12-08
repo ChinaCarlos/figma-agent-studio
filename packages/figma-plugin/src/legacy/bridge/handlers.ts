@@ -5,7 +5,11 @@ import { serializeNode, serializeSelection } from "./serializer";
 const LOCAL_FILE_KEY_PREFIX = "local-";
 
 export function getFileKey(): string {
-  if (figma.fileKey) return figma.fileKey;
+  try {
+    if (figma.fileKey) return figma.fileKey;
+  } catch {
+    // Public development plugins may not have access to this private API.
+  }
   const stored = figma.root.getPluginData("figmaAgentKit.localFileKey");
   if (stored) return stored;
   const generated = `${LOCAL_FILE_KEY_PREFIX}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

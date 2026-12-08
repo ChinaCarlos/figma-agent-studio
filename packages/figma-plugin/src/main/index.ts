@@ -1,3 +1,5 @@
+import { isLocale } from "../../../shared/src/locales";
+import { isThemeId } from "../../../shared/src/themes";
 import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
 import {
   DEFAULT_WINDOW_SIZE,
@@ -24,6 +26,11 @@ void figma.clientStorage
   .catch(() => {});
 const instanceId = `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const storageKey = "figma-agent-studio.connection";
+const outputStyleKey = "figma-agent-studio.output-style";
+let channelId = "";
+function postToUI(message: Record<string, unknown>) {
+  figma.ui.postMessage({ ...message, channelId });
+}
 function context() {
   return {
     instanceId,
@@ -37,7 +44,14 @@ function context() {
   };
 }
 function postContext() {
-  figma.ui.postMessage({ type: "studio.context", target: context() });
+  try {
+    postToUI({ type: "studio.context", target: context() });
+  } catch {
+    postToUI({
+      type: "studio.context-error",
+      message: "无法读取当前 Figma 文件，请重开插件后重试。",
+    });
+  }
 }
 figma.on("selectionchange", postContext);
 figma.on("currentpagechange", postContext);
@@ -45,28 +59,64 @@ let queue = Promise.resolve();
 const cancelled = new Set<string>();
 figma.ui.onmessage = async (message: any) => {
   if (message.type === "studio.ready") {
+    if (typeof message.channelId !== "string" || message.channelId.length > 100)
+      return;
+    channelId = message.channelId;
     postContext();
-    figma.ui.postMessage({
-      type: "studio.connection",
-      connection: await figma.clientStorage.getAsync(storageKey),
+    const saved = await figma.clientStorage
+      .getAsync(storageKey)
+      .catch(() => undefined);
+    postToUI({ type: "studio.appearance", theme: saved?.theme });
+    postToUI({
+      type: "studio.language",
+      language: await figma.clientStorage
+        .getAsync("figma-agent-studio.language")
+        .catch(() => undefined),
     });
+    postToUI({
+      type: "studio.task-mode",
+      mode: await figma.clientStorage
+        .getAsync("figma-agent-studio.task-mode")
+        .catch(() => undefined),
+    });
+    postToUI({
+      type: "studio.output-style",
+      outputStyle: await figma.clientStorage
+        .getAsync(outputStyleKey)
+        .catch(() => undefined),
+    });
+    // Keep the theme while discarding credentials from earlier versions.
+    if (saved?.token)
+      await figma.clientStorage.setAsync(storageKey, { theme: saved.theme });
     return;
   }
-  if (message.type === "studio.save-connection") {
-    const previous = await figma.clientStorage.getAsync(storageKey);
-    await figma.clientStorage.setAsync(storageKey, {
-      ...previous,
-      token: message.token,
-    });
+  if (message.channelId !== channelId) return;
+  if (message.type === "studio.save-language" && isLocale(message.language)) {
+    await figma.clientStorage.setAsync(
+      "figma-agent-studio.language",
+      message.language,
+    );
     return;
   }
   if (
-    message.type === "studio.save-appearance" &&
-    ["violet", "ember", "graphite"].includes(message.theme)
+    message.type === "studio.save-task-mode" &&
+    ["plan", "design"].includes(message.mode)
   ) {
-    const previous = await figma.clientStorage.getAsync(storageKey);
+    await figma.clientStorage.setAsync(
+      "figma-agent-studio.task-mode",
+      message.mode,
+    );
+    return;
+  }
+  if (
+    message.type === "studio.save-output-style" &&
+    ["wireframe", "visual"].includes(message.outputStyle)
+  ) {
+    await figma.clientStorage.setAsync(outputStyleKey, message.outputStyle);
+    return;
+  }
+  if (message.type === "studio.save-appearance" && isThemeId(message.theme)) {
     await figma.clientStorage.setAsync(storageKey, {
-      ...previous,
       theme: message.theme,
     });
     return;
@@ -126,14 +176,14 @@ figma.ui.onmessage = async (message: any) => {
           if (!result.ok) throw new Error(result.error);
           data = result.data;
         }
-        figma.ui.postMessage({
+        postToUI({
           type: "bridge.response",
           requestId,
           ok: true,
           data,
         });
       } catch (error) {
-        figma.ui.postMessage({
+        postToUI({
           type: "bridge.response",
           requestId,
           ok: false,

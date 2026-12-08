@@ -5,7 +5,7 @@ const key = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 export interface DesignNode {
   key: string;
-  type: "frame" | "text" | "rectangle" | "ellipse";
+  type: "frame" | "text" | "rectangle" | "ellipse" | "vector";
   name?: string;
   x: number;
   y: number;
@@ -17,13 +17,16 @@ export interface DesignNode {
   fill?: string;
   color?: string;
   radius?: number;
+  path?: string;
+  stroke?: string;
+  strokeWidth?: number;
   children?: DesignNode[];
 }
 export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
   z
     .object({
       key,
-      type: z.enum(["frame", "text", "rectangle", "ellipse"]),
+      type: z.enum(["frame", "text", "rectangle", "ellipse", "vector"]),
       name: z.string().max(160).optional(),
       x: z.number().min(-10000).max(10000),
       y: z.number().min(-10000).max(10000),
@@ -35,6 +38,14 @@ export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
       fill: color.optional(),
       color: color.optional(),
       radius: z.number().min(0).max(200).optional(),
+      path: z
+        .string()
+        .min(1)
+        .max(12000)
+        .regex(/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]+$/)
+        .optional(),
+      stroke: color.optional(),
+      strokeWidth: z.number().min(0.5).max(20).optional(),
       children: z.array(designNodeSchema).max(100).optional(),
     })
     .strict(),
@@ -59,6 +70,7 @@ export const flowSchema = z
     to: z.object({ screen: key, node: key.optional() }),
     label: z.string().min(1).max(160),
     condition: z.string().max(120).optional(),
+    presentation: z.enum(["arrow", "reference"]).optional(),
   })
   .strict();
 export const designSchema = z
@@ -92,6 +104,8 @@ export function validateDesign(input: unknown): Design {
         if (keys.has(node.key))
           throw new Error(`Duplicate node key: ${screen.key}/${node.key}`);
         keys.add(node.key);
+        if (node.type === "vector" && !node.path)
+          throw new Error(`Vector path required: ${screen.key}/${node.key}`);
         if (node.children?.length && node.type !== "frame")
           throw new Error("Only frame nodes may have children.");
         visit(node.children ?? [], depth + 1);
@@ -144,10 +158,19 @@ export type Run = {
   id: string;
   prompt: string;
   mode: "design" | "plan";
+  outputStyle?: import("./generation.js").OutputStyle;
   status: "running" | "completed" | "failed" | "interrupted";
   events: AgentEvent[];
   startedAt: string;
   error?: string;
+  attachments?: Attachment[];
+};
+export type Attachment = {
+  id: string;
+  name: string;
+  size: number;
+  mime: string;
+  kind: "image" | "file";
 };
 export type Session = {
   id: string;
@@ -159,21 +182,30 @@ export type Session = {
   createdAt: string;
   groupId?: string;
   deletedAt?: string;
+  deletionPending?: boolean;
+  codexDeletedAt?: string;
 };
 export type SessionGroup = { id: string; name: string; createdAt: string };
 export type DeletedSession = Pick<
   Session,
   "id" | "title" | "groupId" | "deletedAt"
 >;
+export type CodexStatus = {
+  status: "checking" | "available" | "missing" | "error";
+  version?: string;
+  message?: string;
+};
 export type StudioState = {
   sessions: Session[];
   groups: SessionGroup[];
   deletedSessions: DeletedSession[];
+  codex: CodexStatus;
   targets: Target[];
   version: string;
   model?: string;
   activeRunId?: string;
   skills: string[];
+  skillLibrary?: import("./skills.js").SkillLibraryState;
 };
 export const READ_TOOLS = new Set([
   "get_document",

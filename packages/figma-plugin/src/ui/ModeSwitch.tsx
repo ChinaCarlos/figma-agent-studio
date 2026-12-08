@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useRef } from "react";
 import { MessageSquare, Layers, LockKeyhole } from "lucide-react";
 export function ModeSwitch({
@@ -17,7 +18,7 @@ export function ModeSwitch({
       ref={root}
       className="mode-switch"
       role="radiogroup"
-      aria-label="任务模式"
+      aria-label={t("任务模式")}
       aria-describedby="mode-description"
       onKeyDown={(e) => {
         if (
@@ -46,7 +47,7 @@ export function ModeSwitch({
         onClick={() => onChange("plan")}
       >
         <MessageSquare size={14} aria-hidden="true" />
-        仅规划
+        {t("仅规划")}
       </button>
       <button
         type="button"
@@ -58,7 +59,7 @@ export function ModeSwitch({
         onClick={() => onChange("design")}
       >
         <Layers size={14} aria-hidden="true" />
-        生成到 Figma
+        {t("生成到 Figma")}
         {!canGenerate && <LockKeyhole size={12} aria-hidden="true" />}
       </button>
     </div>

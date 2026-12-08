@@ -4,6 +4,10 @@ import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import {
+  PRODUCT_NAME,
+  PRODUCT_VERSION,
+} from "../packages/shared/src/product.js";
 
 const root = resolve(import.meta.dirname, "..");
 const config = JSON.parse(
@@ -27,9 +31,7 @@ await viteBuild({
   root: resolve(root, "packages/figma-plugin/src/ui"),
   plugins: [react(), viteSingleFile()],
   define: {
-    __RUNTIME_URL__: JSON.stringify(
-      `http://localhost:${config.runtimePort}`,
-    ),
+    __RUNTIME_URL__: JSON.stringify(`http://localhost:${config.runtimePort}`),
   },
   build: {
     outDir: resolve(root, "dist/plugin"),
@@ -44,7 +46,7 @@ await build({
   format: "iife",
   platform: "browser",
   target: "es2018",
-  define: { __PLUGIN_VERSION__: '"0.1.0"' },
+  define: { __PLUGIN_VERSION__: JSON.stringify(PRODUCT_VERSION) },
   logLevel: "info",
 });
 for (const name of ["runtime", "mcp"])
@@ -62,7 +64,7 @@ await writeFile(
   resolve(root, "dist/plugin/manifest.json"),
   JSON.stringify(
     {
-      name: "Figma Agent Studio",
+      name: PRODUCT_NAME,
       id: "figma-agent-studio-local",
       api: "1.0.0",
       main: "code.js",
@@ -74,7 +76,7 @@ await writeFile(
           `http://localhost:${config.runtimePort}`,
           `ws://localhost:${config.runtimePort}`,
         ],
-        reasoning: "Connect to the paired local Figma Agent Studio runtime.",
+        reasoning: "Connect to Figma Agent Studio on this computer.",
       },
     },
     null,

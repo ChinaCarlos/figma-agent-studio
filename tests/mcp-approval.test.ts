@@ -1,0 +1,186 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, writeFile, symlink, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { build } from "esbuild";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { encode, decode } from "msgpackr";
+import { parse } from "smol-toml";
+import {
+  approvalResponse,
+  isMcpToolApproval,
+  managedDesignToolConfig,
+} from "../packages/runtime/src/approvals.js";
+
+test(
+  "published MCP catalog accurately declares reads and writes, and both failed read tools reach the bridge",
+  { timeout: 20000 },
+  async (t) => {
+    const directory = await mkdtemp(join(tmpdir(), "studio-mcp-policy-"));
+    const calls: any[] = [];
+    const http = createServer(async (req, res) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of req) chunks.push(chunk);
+      const call = decode(Buffer.concat(chunks));
+      calls.push(call);
+      res.setHeader("content-type", "application/msgpack");
+      res.end(
+        encode({
+          ok: true,
+          data:
+            call.tool === "get_document"
+              ? { id: "page", children: [] }
+              : { design: null, nodes: [] },
+        }),
+      );
+    });
+    http.listen(0, "127.0.0.1");
+    await once(http, "listening");
+    const port = (http.address() as { port: number }).port;
+    t.after(async () => {
+      http.close();
+      await rm(directory, { recursive: true, force: true });
+    });
+    const root = resolve(import.meta.dirname, "..");
+    await writeFile(
+      join(directory, "bridge.config.json"),
+      JSON.stringify({ runtimePort: port }),
+    );
+    await writeFile(join(directory, "package.json"), '{"type":"module"}');
+    await symlink(
+      join(root, "node_modules"),
+      join(directory, "node_modules"),
+      "dir",
+    );
+    await build({
+      entryPoints: [join(root, "packages/mcp/src/index.ts")],
+      outfile: join(directory, "dist/mcp/index.js"),
+      bundle: true,
+      platform: "node",
+      format: "esm",
+      packages: "external",
+      logLevel: "silent",
+    });
+    const client = new Client({ name: "mcp-policy-test", version: "1" });
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [join(directory, "dist/mcp/index.js")],
+      stderr: "pipe",
+    });
+    t.after(() => client.close());
+    await client.connect(transport);
+    const catalog = (await client.listTools()).tools;
+    for (const tool of catalog)
+      assert.equal(
+        typeof tool.annotations?.readOnlyHint,
+        "boolean",
+        `${tool.name} must declare its actual effect`,
+      );
+    const byName = new Map(catalog.map((tool) => [tool.name, tool]));
+    for (const name of [
+      "get_document",
+      "read_design",
+      "get_selection",
+      "get_screenshot",
+      "list_files",
+    ]) {
+      assert.equal(byName.get(name)?.annotations?.readOnlyHint, true);
+      assert.equal(byName.get(name)?.annotations?.destructiveHint, false);
+    }
+    for (const name of [
+      "apply_design",
+      "refresh_annotations",
+      "set_node_locked",
+      "delete_nodes",
+      "save_screenshots",
+    ]) {
+      assert.equal(byName.get(name)?.annotations?.readOnlyHint, false);
+      assert.equal(byName.get(name)?.annotations?.destructiveHint, true);
+    }
+    for (const name of ["get_document", "read_design"]) {
+      const result = await client.callTool({
+        name,
+        arguments: name === "get_document" ? { depth: 1 } : {},
+      });
+      assert.notEqual(result.isError, true);
+    }
+    assert.deepEqual(
+      calls.map((c) => c.tool),
+      ["get_document", "read_design"],
+    );
+  },
+);
+
+const mcpRequest = {
+  method: "mcpServer/elicitation/request",
+  params: {
+    serverName: "figma_studio",
+    mode: "form",
+    _meta: {
+      codex_approval_kind: "mcp_tool_call",
+      persist: ["session", "always"],
+    },
+    requestedSchema: { type: "object", properties: {} },
+  },
+};
+test("Codex MCP confirmations use elicitation actions and never persist global permission", () => {
+  assert.equal(isMcpToolApproval(mcpRequest.method, mcpRequest.params), true);
+  assert.deepEqual(approvalResponse(mcpRequest, { accept: true }), {
+    action: "accept",
+    content: null,
+    _meta: null,
+  });
+  assert.deepEqual(approvalResponse(mcpRequest, { accept: false }), {
+    action: "decline",
+    content: null,
+    _meta: null,
+  });
+  assert.deepEqual(approvalResponse(mcpRequest, {}), {
+    action: "decline",
+    content: null,
+    _meta: null,
+  });
+  for (const params of [
+    { ...mcpRequest.params, serverName: "other" },
+    { ...mcpRequest.params, mode: "url" },
+    { ...mcpRequest.params, _meta: {} },
+    {
+      ...mcpRequest.params,
+      requestedSchema: {
+        type: "object",
+        properties: { secret: { type: "string" } },
+      },
+    },
+  ]) {
+    assert.equal(isMcpToolApproval(mcpRequest.method, params), false);
+    assert.throws(() =>
+      approvalResponse({ ...mcpRequest, params }, { accept: true }),
+    );
+  }
+  assert.deepEqual(
+    approvalResponse(
+      { method: "item/fileChange/requestApproval", params: {} },
+      { accept: true },
+    ),
+    { decision: "accept" },
+  );
+});
+
+test("only a scoped design task preauthorizes managed artifacts; arbitrary mutations remain reviewed", () => {
+  assert.equal(managedDesignToolConfig("plan", "task-token"), "");
+  assert.equal(managedDesignToolConfig("design", ""), "");
+  assert.equal(managedDesignToolConfig(undefined, "task-token"), "");
+  const config = parse(
+    `server={enabled=true${managedDesignToolConfig("design", "task-token")}}`,
+  ) as any;
+  assert.deepEqual(Object.keys(config.server.tools).sort(), [
+    "apply_design",
+    "refresh_annotations",
+  ]);
+  assert.equal(config.server.tools.apply_design.approval_mode, "approve");
+  assert.equal(config.server.default_tools_approval_mode, undefined);
+});

@@ -5,6 +5,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { BridgeClient as Node } from "../client.js";
 import { calcPngSavedPct, compressPngLossless } from "./compress-png.js";
 import * as schemas from "./schema.js";
+import { figmaToolAnnotations } from "../tool-annotations.js";
 
 type ToolResult = {
   content: Array<{ type: "text"; text: string }>;
@@ -125,6 +126,7 @@ export function registerTools(
   server.registerTool(
     "list_files",
     {
+      annotations: figmaToolAnnotations("list_files"),
       description:
         "List Figma files currently connected via the plugin bridge.",
       inputSchema: z.object({}),
@@ -138,6 +140,7 @@ export function registerTools(
   server.registerTool(
     "save_screenshots",
     {
+      annotations: figmaToolAnnotations("save_screenshots"),
       description:
         "Export screenshots/slices to the local filesystem. PNG defaults to TinyPNG-style compression (compress=true). Use scale=3 for slice assets matching the plugin export; default scale is 2.",
       inputSchema: schemas.saveScreenshotsSchema,
@@ -419,6 +422,7 @@ export function registerTools(
     server.registerTool(
       tool.name,
       {
+        annotations: figmaToolAnnotations(tool.name),
         description: tool.description,
         inputSchema: tool.inputSchema,
       },

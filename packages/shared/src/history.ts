@@ -22,7 +22,11 @@ export const historyCommandSchema = z.discriminatedUnion("action", [
     ids,
     groupId: z.string().min(1).nullable(),
   }),
-  z.object({ action: z.literal("deleteSessions"), ids }),
+  z.object({
+    action: z.literal("deleteSessions"),
+    ids,
+    confirmed: z.literal(true),
+  }),
   z.object({ action: z.literal("restoreSessions"), ids }),
 ]);
 export type HistoryCommand = z.infer<typeof historyCommandSchema>;

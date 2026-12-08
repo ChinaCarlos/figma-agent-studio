@@ -1,3 +1,4 @@
+import { routeFlows } from "../../../shared/src/flow-routing";
 import {
   designSchema,
   mergeDesign,
@@ -86,9 +87,11 @@ function kind(type: DesignNode["type"]) {
     ? "TEXT"
     : type === "frame"
       ? "FRAME"
-      : type === "ellipse"
-        ? "ELLIPSE"
-        : "RECTANGLE";
+      : type === "vector"
+        ? "VECTOR"
+        : type === "ellipse"
+          ? "ELLIPSE"
+          : "RECTANGLE";
 }
 async function renderNodes(
   parent: FrameNode,
@@ -115,13 +118,22 @@ async function renderNodes(
           ? figma.createText()
           : spec.type === "frame"
             ? figma.createFrame()
-            : spec.type === "ellipse"
-              ? figma.createEllipse()
-              : figma.createRectangle();
+            : spec.type === "vector"
+              ? figma.createVector()
+              : spec.type === "ellipse"
+                ? figma.createEllipse()
+                : figma.createRectangle();
       parent.appendChild(node);
       node.setPluginData(KEY, nodeKey);
     }
     node.name = spec.name ?? spec.text?.slice(0, 30) ?? spec.key;
+    if (node.type === "VECTOR") {
+      node.vectorPaths = [{ windingRule: "NONZERO", data: spec.path! }];
+      node.strokes = spec.stroke ? [paint(spec.stroke)] : [];
+      node.strokeWeight = spec.strokeWidth ?? 2;
+      node.strokeCap = "ROUND";
+      node.strokeJoin = "ROUND";
+    }
     node.x = spec.x;
     node.y = spec.y;
     node.resize(spec.width, spec.height);
@@ -168,67 +180,125 @@ async function annotations(
   const old = root.children.find(
     (n) => n.getPluginData("studio.annotations") === "1",
   );
+  const screenBounds = Object.fromEntries(
+    design.screens.map((screen) => [
+      screen.key,
+      bounds(endpoint(root, screen.key), root),
+    ]),
+  );
+  const extraObstacles = root.children
+    .filter(
+      (n) =>
+        n !== old &&
+        !design.screens.some((s) => n.getPluginData(KEY) === s.key),
+    )
+    .map((n) => bounds(n, root));
   if (old) old.remove();
   const parts: SceneNode[] = [];
-  for (const [index, flow] of design.flows.entries()) {
-    check(runId);
-    const source = endpoint(root, flow.from.screen, flow.from.node),
-      target = endpoint(root, flow.to.screen, flow.to.node);
-    const a = bounds(source, root),
-      b = bounds(target, root);
-    const direction = b.x >= a.x ? 1 : -1;
-    const sx = direction === 1 ? a.x + a.w : a.x,
-      sy = a.y + a.h / 2;
-    const tx = direction === 1 ? b.x : b.x + b.w,
-      ty = b.y + b.h / 2;
-    const mid = (sx + tx) / 2 + ((index % 3) - 1) * 12;
-    const points = [
-      [sx, sy],
-      [mid, sy],
-      [mid, ty],
-      [tx, ty],
-    ];
-    const minX = Math.min(...points.map((p) => p[0])) - 12,
-      minY = Math.min(sy, ty) - 12;
-    const path = points
-      .map((p, i) => `${i ? "L" : "M"} ${p[0] - minX} ${p[1] - minY}`)
-      .join(" ");
-    const head = `M ${tx - direction * 9 - minX} ${ty - 5 - minY} L ${tx - minX} ${ty - minY} L ${tx - direction * 9 - minX} ${ty + 5 - minY}`;
-    const line = figma.createVector();
-    root.appendChild(line);
-    line.name = `流程 · ${flow.label}`;
-    line.vectorPaths = [{ windingRule: "NONZERO", data: `${path} ${head}` }];
-    line.x = minX;
-    line.y = minY;
-    line.strokes = [paint("#377461")];
-    line.strokeWeight = 1.5;
-    line.fills = [];
-    line.setPluginData("studio.flow", flow.key);
-    parts.push(line);
+  const texts = design.flows.map((flow, index) => {
+    // Resolve control keys to verify semantic endpoints, but route from screen edges.
+    endpoint(root, flow.from.screen, flow.from.node);
+    endpoint(root, flow.to.screen, flow.to.node);
+    const from = design.screens.find((s) => s.key === flow.from.screen)!;
+    const to = design.screens.find((s) => s.key === flow.to.screen)!;
     const text = figma.createText();
     root.appendChild(text);
     text.fontName = font;
-    text.fontSize = 11;
-    text.characters = flow.condition
-      ? `${flow.condition} · ${flow.label}`
-      : flow.label;
-    text.resize(150, 42);
+    text.fontSize = 12;
+    text.lineHeight = { unit: "PIXELS", value: 18 };
+    text.characters = `F${String(index + 1).padStart(2, "0")} · ${flow.label}${flow.condition ? ` · ${flow.condition}` : ""}\n${from.title} → ${to.title}`;
+    text.resize(184, 36);
     text.textAutoResize = "HEIGHT";
-    text.fills = [paint("#275F4D")];
-    text.x = mid + 8;
-    text.y = (sy + ty) / 2 - 20;
+    text.fills = [paint("#475569")];
     text.name = `说明 · ${flow.label}`;
-    parts.push(text);
+    return text;
+  });
+  const routed = routeFlows(
+    screenBounds,
+    design.flows.map((flow, i) => ({
+      key: flow.key,
+      from: flow.from.screen,
+      to: flow.to.screen,
+      presentation: flow.presentation,
+      label: { w: 200, h: texts[i].height + 16 },
+    })),
+    extraObstacles,
+  );
+  for (const [index, route] of routed.entries()) {
+    check(runId);
+    const flow = design.flows[index];
+    if (route.points.length) {
+      const points = route.points;
+      const minX = Math.min(...points.map((p) => p.x)) - 10;
+      const minY = Math.min(...points.map((p) => p.y)) - 10;
+      const path = points
+        .map((p, i) => `${i ? "L" : "M"} ${p.x - minX} ${p.y - minY}`)
+        .join(" ");
+      const end = points[points.length - 1],
+        before = points[points.length - 2];
+      const length = Math.hypot(end.x - before.x, end.y - before.y);
+      const dx = (end.x - before.x) / length,
+        dy = (end.y - before.y) / length;
+      const x = end.x - minX,
+        y = end.y - minY;
+      const head = `M ${x - dx * 9 - dy * 5} ${y - dy * 9 + dx * 5} L ${x} ${y} L ${x - dx * 9 + dy * 5} ${y - dy * 9 - dx * 5}`;
+      const line = figma.createVector();
+      root.appendChild(line);
+      line.name = `流程 · ${flow.label}`;
+      line.vectorPaths = [{ windingRule: "NONZERO", data: `${path} ${head}` }];
+      line.x = minX;
+      line.y = minY;
+      line.strokes = [paint("#64748B")];
+      line.strokeWeight = 1.5;
+      line.fills = [];
+      line.setPluginData("studio.flow", flow.key);
+      parts.push(line);
+    }
+    for (const [i, box] of route.labels.entries()) {
+      const text = i ? texts[index].clone() : texts[index];
+      const label = figma.createFrame();
+      root.appendChild(label);
+      label.name = `${route.presentation === "reference" ? "配对引用" : "流程说明"} · F${String(index + 1).padStart(2, "0")} · ${i ? "到达" : "出发"}`;
+      label.resize(box.w, box.h);
+      label.x = box.x;
+      label.y = box.y;
+      label.fills = [paint("#FFFFFF")];
+      label.strokes = [paint("#CBD5E1")];
+      label.strokeWeight = 1;
+      label.cornerRadius = 6;
+      label.appendChild(text);
+      text.x = 8;
+      text.y = 8;
+      label.setPluginData("studio.flow", flow.key);
+      label.setPluginData(
+        "studio.transition",
+        JSON.stringify({
+          from: flow.from,
+          to: flow.to,
+          presentation: route.presentation,
+        }),
+      );
+      parts.push(label);
+    }
   }
+  const summary = {
+    count: design.flows.length,
+    arrows: routed.filter((r) => r.presentation === "arrow").length,
+    references: routed.filter((r) => r.presentation === "reference").length,
+    warnings: routed
+      .filter((r) => r.reason)
+      .map((r) => ({ key: r.key, message: r.reason })),
+  };
   if (parts.length) {
     const group = figma.group(parts, root);
     group.name = "流程标注 · 解锁后可编辑";
     group.setPluginData("studio.annotations", "1");
     group.locked = true;
-    return { id: group.id, locked: group.locked, count: design.flows.length };
+    return { ...summary, id: group.id, locked: group.locked };
   }
-  return { count: 0, locked: false };
+  return { ...summary, locked: false };
 }
+
 export async function applyDesign(
   designId: string,
   input: unknown,
@@ -278,7 +348,7 @@ export async function applyDesign(
       frame.clipsContent = true;
       frame.cornerRadius = screen.kind === "overlay" ? 20 : 0;
       if (fresh || screen.x !== undefined)
-        frame.x = screen.x ?? (index % 3) * 600 + 80;
+        frame.x = screen.x ?? (index % 3) * 670 + 80;
       if (fresh || screen.y !== undefined)
         frame.y = screen.y ?? Math.floor(index / 3) * 1100 + 100;
       await renderNodes(frame, screen.children, screen.key, font, runId);

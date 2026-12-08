@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { clampWindowSize as clampSize } from "../../../shared/src/window-size";
 export function usePluginWindow(embedded: boolean, post: (value: any) => void) {
@@ -11,7 +12,10 @@ export function usePluginWindow(embedded: boolean, post: (value: any) => void) {
     y: number;
     width: number;
     height: number;
-    last: { width: number; height: number };
+    last: {
+      width: number;
+      height: number;
+    };
   } | null>(null);
   const animation = useRef(0);
   useEffect(() => {
