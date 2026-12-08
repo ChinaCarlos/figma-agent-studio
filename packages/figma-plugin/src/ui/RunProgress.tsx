@@ -12,7 +12,7 @@ export function progressLabel(run: Run) {
   for (const e of [...run.events].reverse()) {
     if (e.kind === "activity")
       return e.data.status === "inProgress"
-        ? e.data.type === "mcpToolCall"
+        ? ["mcpToolCall", "agentToolCall"].includes(e.data.type)
           ? t("正在执行 {0}", e.data.tool)
           : e.data.type === "fileChange"
             ? t("正在修改文件")

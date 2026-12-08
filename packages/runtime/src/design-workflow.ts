@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { z } from "zod";
+import { z } from "zod/v3";
 import type { OutputStyle } from "../../shared/src/generation.js";
 import type { SkillLibrary, SkillSession } from "./skills.js";
 

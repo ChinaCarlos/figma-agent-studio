@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const fileKeySchema = z.string().optional();
 export const nodeIdsSchema = z.array(z.string()).optional();

@@ -281,8 +281,38 @@ test("plugin startup survives private fileKey access and only accepts its UI cha
     "ember",
   );
   assert.equal(storage.get("figma-agent-studio.connection").token, undefined);
+  const preferences = {
+    defaultEngine: "claude-code",
+    selections: {
+      codex: { model: "gpt-test", effort: "high" },
+      "claude-code": { model: "sonnet", effort: "low" },
+    },
+  };
+  await figma.ui.onmessage({
+    type: "studio.save-engines",
+    channelId: "other-ui",
+    preferences,
+  });
+  assert.equal(storage.has("figma-agent-studio.engines"), false);
+  await figma.ui.onmessage({
+    type: "studio.save-engines",
+    channelId: "current-ui",
+    preferences,
+  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(storage.get("figma-agent-studio.engines"))),
+    preferences,
+  );
   messages.length = 0;
   await figma.ui.onmessage({ type: "studio.ready", channelId: "new-ui" });
+  assert.deepEqual(
+    JSON.parse(
+      JSON.stringify(
+        messages.find((m) => m.type === "studio.engines").preferences,
+      ),
+    ),
+    preferences,
+  );
   assert.equal(
     messages.find((m) => m.type === "studio.context").target.fileKey,
     context.target.fileKey,

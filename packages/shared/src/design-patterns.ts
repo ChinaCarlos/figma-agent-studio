@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 export const PRO_MAX_SOURCE = {
   url: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
   ref: "",

@@ -2,24 +2,30 @@
 
 ## 模块
 
-| 目录                                 | 职责                                               |
-| ------------------------------------ | -------------------------------------------------- |
-| `packages/figma-plugin/src/ui`       | React 聊天界面，连接本地服务，转发插件消息         |
-| `packages/figma-plugin/src/main`     | Figma 主线程入口，串行执行与页面校验               |
-| `packages/figma-plugin/src/renderer` | 稳定键更新、页面生成、静态流程箭头                 |
-| `packages/figma-plugin/src/legacy`   | 有来源标注的原项目基础操作                         |
-| `packages/runtime/src`               | HTTP/WS、自动连接、CLI 检测、任务日志与取消        |
-| `packages/mcp/src`                   | 可独立启动的 stdio MCP，复用旧工具并新增设计工具   |
-| `packages/shared/src`                | 设计 Schema、协议类型、校验与合并规则              |
-| `.local/skills`（忽略提交）          | 来源、在线索引、Git 目录元数据和按需下载的版本缓存 |
+| 目录                                 | 职责                                                     |
+| ------------------------------------ | -------------------------------------------------------- |
+| `packages/figma-plugin/src/ui`       | React 聊天界面，连接本地服务，转发插件消息               |
+| `packages/figma-plugin/src/main`     | Figma 主线程入口，串行执行与页面校验                     |
+| `packages/figma-plugin/src/renderer` | 稳定键更新、页面生成、静态流程箭头                       |
+| `packages/figma-plugin/src/legacy`   | 有来源标注的原项目基础操作                               |
+| `packages/runtime/src/engines`       | Codex / Claude Code / Cursor 适配器、能力目录和 CLI 状态 |
+| `packages/runtime/src`               | HTTP/WS、自动连接、CLI 检测、任务日志与取消              |
+| `packages/mcp/src`                   | 可独立启动的 stdio MCP，复用旧工具并新增设计工具         |
+| `packages/shared/src`                | 设计 Schema、协议类型、校验与合并规则                    |
+| `.local/skills`（忽略提交）          | 来源、在线索引、Git 目录元数据和按需下载的版本缓存       |
 
 ## 数据流
 
 ```mermaid
 flowchart LR
   UI[React 聊天界面] <-->|HTTP / MessagePack WS| Host[本地 Agent 主机]
-  Host <-->|stdio| Codex[官方 Codex app-server]
+  Host <--> Registry[统一引擎接口]
+  Registry <-->|stdio| Codex[Codex app-server]
+  Registry <-->|Agent SDK / 本地 CLI| Claude[Claude Code]
+  Registry <-->|ACP stdio| Cursor[Cursor Agent]
   Codex <-->|MCP stdio| MCP[MCP Server]
+  Claude <--> MCP
+  Cursor <--> MCP
   MCP <-->|MessagePack HTTP| Host
   UI <-->|postMessage| Main[Figma 插件主线程]
   Main <--> Canvas[Figma 画布]
@@ -37,7 +43,7 @@ flowchart LR
 
 每轮使用实际任务子进程重新读取有效配置并校验选择，通过 `thread/start` / `thread/resume` 的 `model`、`config.model_reasoning_effort` 以及 `turn/start` 的 `model` / `effort` 显式传递，防止恢复旧会话时沿用错误参数。移除原先强制 medium 的启动参数。沿用用户 CLI 的 provider、代理和认证，不增加任何供应商 HTTP 调用，也不写全局 `config.toml`。本轮参数保存在 Run.cliModel，旧记录保持兼容。
 
-当前只实现 app-server 适配器。公司代理是否允许这种调用方式必须由真实请求验证，不把普通 CLI 成功当作 app-server 已验证。exec 兼容适配器在路线图中列出。
+Codex 保留 app-server 适配器。另有 Claude Code SDK 和 Cursor ACP 适配器，协议差异只在适配层处理；具体能力、上下文和删除范围见 [多引擎说明](multi-engine.md)。公司代理是否允许调用仍以真实请求为准。
 
 ## 本地通信和任务范围
 
@@ -45,7 +51,7 @@ flowchart LR
 
 服务只绑定 IPv4 loopback，保留来源检查。网页、Figma UI 与外部 MCP 自动连接，不再使用用户配对码。WebSocket 首帧用于协议握手，Figma 文件上下文可以晚于握手注册。内部 Agent 的 MCP 使用自动注入的短期任务凭据，任务结束即失效，并固定目标文件、页面和设计 ID；这不属于用户操作流程。带有失效任务凭据的请求不会回退成外部 MCP 权限。
 
-Runtime 检测同一执行环境下的 `codex --version`，区分未安装、可启动和启动检查失败。状态随连接与定期检测更新，设置页可手动重新检测。前端分别呈现服务、CLI 和画布状态，不能仅根据 WebSocket 建立就声称模型已连接。
+Runtime 检测同一执行环境下三个 CLI 的 `--version`，并在支持时检查登录状态，区分未安装、可启动和启动检查失败。状态随连接与定期检测更新，设置页可手动重新检测。前端分别呈现服务、CLI 和画布状态，不能仅根据 WebSocket 建立就声称模型已连接。
 
 Figma sandbox 跨嵌套 iframe 传递消息，以每个 UI 实例的随机 channelId 对应响应，避免依赖不稳定的 `event.source`。文件上下文和主题恢复独立处理；公共插件无法读取私有 fileKey 时使用文档内稳定标识。
 
@@ -65,9 +71,9 @@ Figma sandbox 跨嵌套 iframe 传递消息，以每个 UI 实例的随机 chann
 
 ## 永久删除与附件生命周期
 
-`HistoryStore.deletePermanently` 先校验整批目标、运行状态与显式确认，再落盘删除意图。随后逐条通过 Codex app-server 的 `thread/delete` 清理官方会话数据，标记该步骤成功，清理 `.local/tasks/<sessionId>` 后移除项目历史。删除失败不会伪装成功；保留待完成记录用于重试。Codex 已不存在的明确错误视为已完成；其他错误（含旧版不支持接口）继续上报。原有软删除只用于旧数据迁移，不自动永久清除。
+`HistoryStore.deletePermanently` 先校验整批目标、运行状态与显式确认，再落盘删除意图。随后按 session.engine 调用原生清理（缺少 engine 的旧会话视为 Codex），标记该步骤成功，清理 `.local/tasks/<sessionId>` 后移除项目历史。删除失败不会伪装成功；保留待完成记录用于重试。Codex 已不存在的明确错误视为已完成；其他错误（含旧版不支持接口）继续上报。原有软删除只用于旧数据迁移，不自动永久清除。
 
-附件使用限额 Base64 随发起任务请求传输，服务端保存到会话 / run 独立目录。历史只存元数据，通过有记录匹配的附件端点读取；不会向客户端开放任意路径。图片转为 `localImage`，普通文件路径作为用户材料引用交给 Codex。永久删除清理整个任务目录，Figma 画布产物仍保留。
+附件使用限额 Base64 随发起任务请求传输，服务端保存到会话 / run 独立目录。历史只存元数据，通过有记录匹配的附件端点读取；不会向客户端开放任意路径。图片在各适配器分别转换为 Codex `localImage`、Claude image block 或 Cursor ACP image block，普通文件路径作为用户材料引用交给 CLI。永久删除清理整个任务目录，Figma 画布产物仍保留。
 
 ## 在线技能索引与缓存
 
@@ -101,7 +107,7 @@ Codex 0.155.1 通过 `mcpServer/elicitation/request` 发出 MCP 调用授权。R
 
 结果卡片定位使用会话 ID，由 Runtime 按会话保存的 `fileKey` 和 `pageId` 找到当前有效的插件连接。插件重开会产生新的 `instanceId`，不能把历史连接编号当成永久文档标识。优先使用原连接；原连接失效时仅在原文件、原页面存在唯一连接时恢复。定位回执成功后更新会话绑定。文件未打开、当前页不符或多个连接有歧义时给出明确提示，不跳到其他文档。
 
-续聊用同一个 `threadId` 调用 `thread/resume`，CLI 保留历史上下文。固定规则和选定技能正文在新会话建立时作为开发者指令传入；项目保存其内容摘要，相同内容不再附加到后续消息。规则、技能版本或选定技能内容变化时，通过 `thread/inject_items` 追加一次明确的开发者规则更新；旧会话没有摘要时补发一次。更新失败不写入新摘要，也不冒充更新成功。
+Codex 续聊用同一个 `threadId` 调用 `thread/resume`，CLI 保留历史上下文。固定规则和选定技能正文在新会话建立时作为开发者指令传入；项目保存其内容摘要，相同内容不再附加到后续消息。规则、技能版本或选定技能内容变化时，通过 `thread/inject_items` 追加一次明确的开发者规则更新；旧会话没有摘要时补发一次。更新失败不写入新摘要，也不冒充更新成功。
 
 每轮用户输入只附当前任务模式、输出效果、目标和 designId 等动态信息。Skills 仍按当前任务读取并记录真实版本与缓存事件；“不重复追加正文”不等于跳过来源版本核实。长会话可能由 CLI 压缩，额外技能仍可以按需重新读取。
 

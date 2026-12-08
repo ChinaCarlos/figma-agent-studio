@@ -1,3 +1,4 @@
+import { ENGINE_NAMES } from "../../../shared/src/engines";
 import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -203,6 +204,9 @@ export function ConversationHistory({
         >
           <MessageSquare size={14} />
           <span>{s.title}</span>
+          <small className="history-engine">
+            {ENGINE_NAMES[s.engine ?? "codex"]}
+          </small>
           {running && (
             <LoaderCircle size={12} className="spin" aria-label={t("运行中")} />
           )}
@@ -540,7 +544,7 @@ export function ConversationHistory({
                 <>
                   <p id="history-dialog-description">
                     {t(
-                      "将永久删除所选对话、对应的 Codex 会话记录，以及上传附件、执行记录和本地任务文件。删除后无法恢复。Figma 中已生成的图层会保留。",
+                      "将删除所选对话、对应 CLI 的本地会话记录、上传附件和任务文件。此操作无法撤销，不会删除已生成的 Figma 图层或服务商云端数据。",
                     )}
                   </p>
                   <ul className="history-delete-list">

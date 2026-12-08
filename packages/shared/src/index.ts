@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const PROTOCOL_VERSION = 1;
 const key = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
@@ -164,6 +164,7 @@ export type AgentEvent = {
   data: any;
 };
 export type Run = {
+  engine?: import("./engines.js").EngineId;
   id: string;
   prompt: string;
   mode: "design" | "plan";
@@ -183,6 +184,11 @@ export type Attachment = {
   kind: "image" | "file";
 };
 export type Session = {
+  engine?: import("./engines.js").EngineId;
+  parentSessionId?: string;
+  handoffContext?: string;
+  inheritedAttachments?: { runId: string; attachment: Attachment }[];
+  nativeDeletedAt?: string;
   id: string;
   title: string;
   threadId?: string;
@@ -199,7 +205,7 @@ export type Session = {
 export type SessionGroup = { id: string; name: string; createdAt: string };
 export type DeletedSession = Pick<
   Session,
-  "id" | "title" | "groupId" | "deletedAt"
+  "id" | "title" | "groupId" | "deletedAt" | "engine"
 >;
 export type CodexStatus = {
   status: "checking" | "available" | "missing" | "error";
@@ -207,10 +213,13 @@ export type CodexStatus = {
   message?: string;
 };
 export type StudioState = {
+  mcpInstallation?: import("./mcp-installation.js").McpInstallation;
   sessions: Session[];
   groups: SessionGroup[];
   deletedSessions: DeletedSession[];
   codex: CodexStatus;
+  engines?: import("./engines.js").EngineStatus[];
+  engineSettings?: import("./engines.js").EngineSettings;
   targets: Target[];
   version: string;
   model?: string;

@@ -10,7 +10,6 @@ import {
   uploadsSchema,
   decodeUploads,
   saveUploads,
-  turnInput,
   taskDirectory,
   attachmentPath,
 } from "./attachments.js";
@@ -18,18 +17,16 @@ import { historyCommandSchema } from "../../shared/src/history.js";
 import { join, resolve, dirname, extname } from "node:path";
 import { WebSocketServer, WebSocket } from "ws";
 import { encode, decode } from "msgpackr";
-import { z } from "zod";
+import { z } from "zod/v3";
 import { Bridge } from "./bridge.js";
 import { HistoryStore } from "./history.js";
-import { detectCodex } from "./codex-status.js";
-import { CodexAgent, normalizeEvent } from "./agent.js";
+import { createHandoff } from "./handoff.js";
+import { EngineRegistry } from "./engines/registry.js";
+import { publicError } from "./engines/common.js";
+import type { AgentEngine, ApprovalAnswer } from "./engines/types.js";
+import { engineIdSchema, ENGINE_NAMES } from "../../shared/src/engines.js";
 import { instructions, turnInstructions } from "./instructions.js";
-import { resumeDesignThread } from "./thread-context.js";
-import { ModelCatalogCache, readModelCatalog } from "./models.js";
-import {
-  modelSelectionSchema,
-  resolveModelSelection,
-} from "../../shared/src/models.js";
+import { modelSelectionSchema } from "../../shared/src/models.js";
 import {
   outputStyleSchema,
   outputStyleLabels,
@@ -39,7 +36,6 @@ import { searchDesignPatterns } from "./design-patterns.js";
 import { SkillLibrary, type SkillSession } from "./skills.js";
 import { PRODUCT_VERSION } from "../../shared/src/product.js";
 import { skillCommandSchema } from "../../shared/src/skills.js";
-import { isMcpToolApproval, approvalResponse } from "./approvals.js";
 import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
 import {
   READ_TOOLS,
@@ -67,22 +63,7 @@ mkdirSync(local, { recursive: true, mode: 0o700 });
 const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
 const skillLibrary = new SkillLibrary(join(local, "skills"));
-const modelCatalog = new ModelCatalogCache(async () => {
-  const agent = new CodexAgent({
-    root,
-    cwd: root,
-    port: config.runtimePort,
-    token: "",
-    maintenance: true,
-    requestTimeoutMs: 20000,
-  });
-  try {
-    await agent.start();
-    return await readModelCatalog(agent, root);
-  } finally {
-    agent.stop();
-  }
-});
+const engineRegistry = new EngineRegistry(root, local, config.runtimePort);
 const sessions = history.sessions;
 for (const session of sessions)
   for (const run of session.runs)
@@ -92,22 +73,12 @@ for (const session of sessions)
     }
 const peers = new Map<WebSocket, { target?: Target; ready: boolean }>();
 let codex: CodexStatus = { status: "checking" };
-let checkedAt = 0;
-let checking: Promise<CodexStatus> | undefined;
 async function refreshCodex(force = false) {
-  if (checking) return checking;
-  if (!force && Date.now() - checkedAt < 15000) return codex;
-  checking = detectCodex()
-    .then((result) => {
-      codex = result;
-      checkedAt = Date.now();
-      broadcast({ type: "codex.status", codex });
-      return result;
-    })
-    .finally(() => {
-      checking = undefined;
-    });
-  return checking;
+  const engines = await engineRegistry.statuses(force);
+  codex = engines.find((engine) => engine.id === "codex")!;
+  broadcast({ type: "codex.status", codex });
+  broadcast({ type: "engines.status", engines });
+  return codex;
 }
 const scopes = new Map<
   string,
@@ -115,14 +86,14 @@ const scopes = new Map<
 >();
 const approvals = new Map<
   string,
-  { id: number | string; method: string; params: any }
+  { resolve: (answer: ApprovalAnswer) => void }
 >();
 let active:
   | {
       session: Session;
       run: Run;
-      agent: CodexAgent;
-      turnId?: string;
+      agent: AgentEngine;
+      finishing?: boolean;
       token: string;
     }
   | undefined;
@@ -138,6 +109,21 @@ function state(): StudioState {
   return {
     ...history.view(),
     codex,
+    engines: engineRegistry.view(),
+    engineSettings: engineRegistry.settings,
+    mcpInstallation: {
+      name: "figma_studio",
+      server: {
+        command: process.execPath,
+        args: [join(root, "dist/mcp/index.js")],
+        env: { FIGMA_STUDIO_PORT: String(config.runtimePort) },
+      },
+      clients: {
+        codex: engineRegistry.binary("codex"),
+        "claude-code": engineRegistry.binary("claude-code"),
+      },
+      shell: process.platform === "win32" ? "powershell" : "posix",
+    },
     targets: bridge.list(),
     version: PRODUCT_VERSION,
     activeRunId: active?.run.id,
@@ -170,15 +156,18 @@ function event(session: Session, run: Run, kind: string, data: any) {
   broadcast({ type: "event", sessionId: session.id, event: e });
   save();
 }
-function finish(status: Run["status"], message?: string) {
-  if (!active) return;
+async function finish(status: Run["status"], message?: string) {
+  if (!active || active.finishing) return;
   const current = active;
-  active = undefined;
+  current.finishing = true;
+  scopes.delete(current.token);
+  for (const approval of approvals.values())
+    approval.resolve({ accept: false });
+  approvals.clear();
+  await current.agent.stop().catch(() => {});
   current.run.status = status;
   if (message) current.run.error = message;
-  scopes.delete(current.token);
-  approvals.clear();
-  current.agent.stop();
+  if (active === current) active = undefined;
   event(current.session, current.run, "run.finished", { status, message });
   broadcastState();
 }
@@ -231,11 +220,10 @@ const runSchema = z.object({
   outputStyle: outputStyleSchema.default("visual"),
   instanceId: z.string().optional(),
   modelSelection: modelSelectionSchema.default({}),
+  engine: engineIdSchema.optional(),
 });
 async function startRun(input: z.infer<typeof runSchema>) {
-  const status = await refreshCodex();
-  if (status.status !== "available")
-    throw new Error(status.message || "Codex CLI 尚未就绪。");
+  await refreshCodex();
   if (active) throw new Error("已有任务正在执行，请等待完成或停止当前任务。");
   let session = input.sessionId
     ? sessions.find((s) => s.id === input.sessionId && !s.deletedAt)
@@ -243,6 +231,14 @@ async function startRun(input: z.infer<typeof runSchema>) {
   if (input.sessionId && !session) throw new Error("Session not found");
   if (session?.deletionPending || (session && history.deleting.has(session.id)))
     throw new Error("该对话等待完成删除，请重试删除或新建对话。");
+  const engine = input.engine ?? session?.engine ?? "codex";
+  if (session && (session.engine ?? "codex") !== engine)
+    throw new Error("切换助手需要创建关联对话，不能复用其他 CLI 的会话。");
+  const status = engineRegistry.view().find((value) => value.id === engine);
+  if (status?.status !== "available" || status.auth === "required")
+    throw new Error(
+      status?.message || "所选助手尚未就绪，请检查安装和登录状态。",
+    );
   const uploads = decodeUploads(input.attachments);
   if (!input.prompt && !uploads.length)
     throw new Error("请输入消息或添加附件。");
@@ -265,6 +261,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
     session = {
       id: randomUUID(),
       designId: randomUUID(),
+      engine,
       title: (input.prompt || uploads[0]?.attachment.name || "附件对话").slice(
         0,
         32,
@@ -278,6 +275,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
   const run: Run = {
     id: randomUUID(),
     prompt: input.prompt,
+    engine,
     mode: input.mode,
     outputStyle: input.outputStyle,
     status: "running",
@@ -291,73 +289,50 @@ async function startRun(input: z.infer<typeof runSchema>) {
   mkdirSync(cwd, { recursive: true, mode: 0o700 });
   const token = randomBytes(24).toString("base64url");
   scopes.set(token, { session, run, skills: skillLibrary.session() });
-  const agent = new CodexAgent({
+  const agent = engineRegistry.create(engine, {
     root,
+    local,
     cwd,
     port: config.runtimePort,
     token,
-    mode: input.mode,
+    session,
+    run,
+    emit: (kind, data) => {
+      if (active === current && !current.finishing)
+        event(current.session, run, kind, data);
+    },
+    configured: (selection) => {
+      if (active === current && !current.finishing) {
+        run.cliModel = selection;
+        broadcastState();
+      }
+    },
+    remember: (id, hash) => {
+      if (active === current && !current.finishing) {
+        current.session.threadId = id;
+        if (hash) current.session.instructionHash = hash;
+        save();
+      }
+    },
+    approve: (method, params) =>
+      new Promise((resolve) => {
+        if (active !== current || current.finishing) {
+          resolve({ accept: false });
+          return;
+        }
+        const key = randomUUID();
+        approvals.set(key, { resolve });
+        event(current.session, run, "approval", { key, method, params });
+      }),
   });
   active = { session, run, agent, token };
   const current = active;
-  event(session, run, "status", { message: "正在连接本地 Codex…" });
+  event(session, run, "status", {
+    message: `正在连接本地 ${ENGINE_NAMES[engine]}…`,
+  });
   broadcastState();
-  agent.onExit = (error) => {
-    if (active === current) finish("failed", error.message);
-  };
-  agent.onEvent = (method, p) => {
-    if (active !== current) return;
-    if (method === "turn/started") current.turnId = p.turn?.id;
-    if (method === "turn/completed") {
-      const status = p.turn?.status;
-      finish(
-        status === "completed"
-          ? "completed"
-          : status === "interrupted"
-            ? "interrupted"
-            : "failed",
-        p.turn?.error?.message,
-      );
-      return;
-    }
-    const normalized = normalizeEvent(method, p);
-    if (normalized)
-      event(current.session, run, normalized.kind, normalized.data);
-  };
-  agent.onRequest = (id, method, params) => {
-    if (active !== current) {
-      agent.reject(id, "Task no longer active");
-      return;
-    }
-    if (
-      [
-        "item/commandExecution/requestApproval",
-        "item/fileChange/requestApproval",
-        "item/tool/requestUserInput",
-      ].includes(method) ||
-      isMcpToolApproval(method, params)
-    ) {
-      const key = randomUUID();
-      approvals.set(key, { id, method, params });
-      event(current.session, run, "approval", { key, method, params });
-    } else {
-      event(current.session, run, "status", {
-        message: `当前版本暂不支持此助手交互：${method}。请求未获授权。`,
-      });
-      agent.reject(id, `Unsupported interactive request: ${method}`);
-    }
-  };
   void (async () => {
     try {
-      await agent.start();
-      if (active !== current) return;
-      const cliModel = resolveModelSelection(
-        await readModelCatalog(agent, cwd),
-        input.modelSelection,
-      );
-      if (active !== current) return;
-      run.cliModel = cliModel;
-      broadcastState();
       event(current.session, run, "status", {
         message: `正在读取「${outputStyleLabels[input.outputStyle]}」所需的 Skills…`,
       });
@@ -378,41 +353,23 @@ async function startRun(input: z.infer<typeof runSchema>) {
             });
           }
         },
-        () => active === current,
+        () => active === current && !current.finishing,
       );
-      if (active !== current) return;
+      if (active !== current || current.finishing) return;
       if (workflow.warnings.length)
         event(current.session, run, "status", {
           message: `部分 Skills 未能加载：${workflow.warnings.join("；")}`,
         });
       const developerInstructions = `${instructions()}\n\n${workflow.context}`;
-      const threadContext = await resumeDesignThread(
-        agent,
-        current.session,
-        cwd,
-        developerInstructions,
-        cliModel,
-      );
-      if (active !== current) return;
-      Object.assign(current.session, threadContext);
-      save();
-      event(current.session, run, "status", {
-        message: "设计助手已就绪，正在处理需求。",
+      const text = `${current.session.handoffContext && !current.session.threadId ? current.session.handoffContext + "\n\n" : ""}${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}`;
+      await agent.run({
+        text,
+        instructions: developerInstructions,
+        selection: input.modelSelection,
       });
-      const text = `${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}`;
-      const responseTurn = await agent.call("turn/start", {
-        ...cliModel,
-        threadId: current.session.threadId,
-        input: turnInput(text, local, current.session.id, run),
-        summary: "auto",
-      });
-      if (active === current) current.turnId = responseTurn.turn.id;
+      if (active === current) await finish("completed");
     } catch (error) {
-      if (active === current)
-        finish(
-          "failed",
-          error instanceof Error ? error.message : String(error),
-        );
+      if (active === current) await finish("failed", publicError(error));
     }
   })();
   return { sessionId: session.id, runId: run.id };
@@ -603,7 +560,46 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/api/diagnostics" && req.method === "POST") {
       await refreshCodex(true);
-      reply(req, res, 200, { ok: true, data: { codex } });
+      reply(req, res, 200, {
+        ok: true,
+        data: {
+          codex,
+          engines: engineRegistry.view(),
+          engineSettings: engineRegistry.settings,
+        },
+      });
+      return;
+    }
+    if (path === "/api/engines" && req.method === "POST") {
+      if (active) throw Error("任务运行中，暂时不能修改 CLI 路径。");
+      engineRegistry.configure(await body(req));
+      await refreshCodex(true);
+      broadcastState();
+      reply(req, res, 200, {
+        ok: true,
+        data: {
+          engines: engineRegistry.view(),
+          engineSettings: engineRegistry.settings,
+        },
+      });
+      return;
+    }
+    if (path === "/api/session/handoff" && req.method === "POST") {
+      if (active) throw Error("请先完成或停止当前任务。");
+      const input = z
+        .object({ sessionId: z.string(), engine: engineIdSchema })
+        .parse(await body(req));
+      const source = sessions.find(
+        (s) => s.id === input.sessionId && !s.deletedAt && !s.deletionPending,
+      );
+      if (!source) throw Error("Session not found");
+      const next = await createHandoff(local, source, input.engine);
+      sessions.unshift(next);
+      broadcastState();
+      reply(req, res, 200, {
+        ok: true,
+        data: { sessionId: next.id, state: state() },
+      });
       return;
     }
     if (path === "/api/state") {
@@ -614,13 +610,19 @@ const server = createServer(async (req, res) => {
       path === "/api/models" &&
       (req.method === "GET" || req.method === "POST")
     ) {
-      const status = await refreshCodex();
-      if (status.status !== "available")
-        throw new Error("Codex CLI 尚未就绪。");
-      reply(req, res, 200, {
-        ok: true,
-        data: await modelCatalog.get(req.method === "POST"),
-      });
+      await refreshCodex();
+      const engine = engineIdSchema.parse(
+        new URL(req.url!, "http://127.0.0.1").searchParams.get("engine") ||
+          "codex",
+      );
+      try {
+        reply(req, res, 200, {
+          ok: true,
+          data: await engineRegistry.models(engine, req.method === "POST"),
+        });
+      } finally {
+        broadcast({ type: "engines.status", engines: engineRegistry.view() });
+      }
       return;
     }
     if (path === "/api/skills" && req.method === "GET") {
@@ -696,29 +698,12 @@ const server = createServer(async (req, res) => {
           await history.deletePermanently(
             command,
             active?.session.id,
-            async (threadId) => {
-              const agent = new CodexAgent({
-                root,
-                cwd: local,
-                port: config.runtimePort,
-                token: "",
-                maintenance: true,
-              });
-              try {
-                await agent.start();
-                try {
-                  await agent.call("thread/delete", { threadId });
-                } catch (error) {
-                  // Native deletion is not idempotent; a known missing rollout is already gone.
-                  const message =
-                    error instanceof Error ? error.message : String(error);
-                  if (message !== `no rollout found for thread id ${threadId}`)
-                    throw error;
-                }
-              } finally {
-                agent.stop();
-              }
-            },
+            async (threadId, session) =>
+              engineRegistry.deleteNative(
+                session.engine ?? "codex",
+                threadId,
+                taskDirectory(local, session.id),
+              ),
             async (id) => {
               await rm(taskDirectory(local, id), {
                 recursive: true,
@@ -747,14 +732,7 @@ const server = createServer(async (req, res) => {
       if (active) {
         const current = active;
         bridge.cancel(current.run.id);
-        if (current.turnId && current.session.threadId)
-          void current.agent
-            .call("turn/interrupt", {
-              threadId: current.session.threadId,
-              turnId: current.turnId,
-            })
-            .catch(() => {});
-        finish("interrupted", "任务已停止，已经写入的图层保留。");
+        await finish("interrupted", "任务已停止，已经写入的图层保留。");
       }
       reply(req, res, 200, { ok: true });
       return;
@@ -763,8 +741,11 @@ const server = createServer(async (req, res) => {
       const input = await body(req);
       const request = approvals.get(input.key);
       if (!active || !request) throw new Error("This request has expired");
-      const response = approvalResponse(request, input);
-      active.agent.respond(request.id, response);
+      request.resolve({
+        accept: input.accept === true,
+        answers: input.answers,
+        optionId: input.optionId,
+      });
       approvals.delete(input.key);
       event(active.session, active.run, "approval.resolved", {
         key: input.key,
@@ -914,8 +895,8 @@ server.on("error", (error) => {
   console.error(error.message);
   process.exitCode = 1;
 });
-process.on("SIGTERM", () => {
-  if (active) finish("interrupted", "服务停止");
+process.on("SIGTERM", async () => {
+  if (active) await finish("interrupted", "服务停止");
   server.close();
   for (const ws of peers.keys()) ws.close();
 });

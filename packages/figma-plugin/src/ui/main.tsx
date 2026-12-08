@@ -42,6 +42,16 @@ import { usePluginWindow } from "./usePluginWindow";
 import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
+import { McpInstallation } from "./McpInstallation";
+import { EngineSettingsPanel } from "./EngineSettings";
+import {
+  ENGINE_NAMES,
+  engineIdSchema,
+  enginePreferencesSchema,
+  savedEnginePreferences,
+  type EngineId,
+  type EnginePreferences,
+} from "../../../shared/src/engines";
 import { ModelControls } from "./ModelControls";
 import {
   modelSelectionSchema,
@@ -146,23 +156,72 @@ function App() {
     }
   });
   const styleChanged = useRef(false);
-  const modelChanged = useRef(false);
-  const [modelSelection, setModelSelection] = useState<ModelSelection>(() => {
+  const enginesChanged = useRef(false);
+  const [enginePreferences, setEnginePreferences] = useState<EnginePreferences>(
+    () => {
+      try {
+        const saved = localStorage.getItem("studio-engines");
+        return saved
+          ? savedEnginePreferences(JSON.parse(saved))
+          : {
+              defaultEngine: "codex",
+              selections: {
+                codex: savedModelSelection(
+                  JSON.parse(
+                    localStorage.getItem("studio-model-selection") || "{}",
+                  ),
+                ),
+              },
+            };
+      } catch {
+        return savedEnginePreferences(undefined);
+      }
+    },
+  );
+  const [switchEngine, setSwitchEngine] = useState<EngineId>();
+  const [switching, setSwitching] = useState(false);
+  const [switchPresent, setSwitchPresent] = useState(false);
+  function saveEnginePreferences(value: EnginePreferences) {
+    enginesChanged.current = true;
+    setEnginePreferences(value);
     try {
-      return savedModelSelection(
-        JSON.parse(localStorage.getItem("studio-model-selection") || "{}"),
-      );
-    } catch {
-      return {};
-    }
-  });
-  function changeModelSelection(value: ModelSelection) {
-    modelChanged.current = true;
-    setModelSelection(value);
-    try {
-      localStorage.setItem("studio-model-selection", JSON.stringify(value));
+      localStorage.setItem("studio-engines", JSON.stringify(value));
     } catch {}
-    post({ type: "studio.save-model-selection", selection: value });
+    post({ type: "studio.save-engines", preferences: value });
+  }
+  function changeModelSelection(value: ModelSelection) {
+    saveEnginePreferences({
+      ...enginePreferences,
+      selections: { ...enginePreferences.selections, [engine]: value },
+    });
+  }
+  function chooseEngine(value: string) {
+    const next = engineIdSchema.parse(value);
+    if (next === engine) return;
+    if (session?.runs.length) setSwitchEngine(next);
+    else if (session) setSwitchEngine(next);
+    else saveEnginePreferences({ ...enginePreferences, defaultEngine: next });
+  }
+  async function handoff() {
+    if (!switchEngine || !session) return;
+    setSwitching(true);
+    try {
+      const result = await api("/api/session/handoff", {
+        sessionId: session.id,
+        engine: switchEngine,
+      });
+      setState(result.state);
+      setSelected(result.sessionId);
+      saveEnginePreferences({
+        ...enginePreferences,
+        defaultEngine: switchEngine,
+      });
+      setSwitchEngine(undefined);
+    } catch (error) {
+      report(error);
+    } finally {
+      setSwitching(false);
+    }
   }
   function changeOutputStyle(value: OutputStyle) {
     styleChanged.current = true;
@@ -187,8 +246,8 @@ function App() {
   const settingsActive = settings || settingsPresent;
   const settingsTabs = [
     { id: "general", label: t("通用") },
-    { id: "appearance", label: t("外观") },
-    { id: "connection", label: t("连接") },
+    { id: "engines", label: t("AI 助手") },
+    { id: "mcp", label: t("MCP 配置") },
     { id: "skills", label: t("Skills") },
   ] as const;
   const [settingsTab, setSettingsTab] =
@@ -207,7 +266,7 @@ function App() {
   useEffect(() => setSidebar(false), [compact]);
   const sidebarRef = useRef<HTMLElement>(null);
   useFocusTrap(
-    sidebar && compact && !settingsActive && !historyModal,
+    sidebar && compact && !settingsActive && !historyModal && !switchPresent,
     sidebarRef,
     () => setSidebar(false),
   );
@@ -238,6 +297,13 @@ function App() {
     textArea = useRef<HTMLTextAreaElement>(null);
   targetRef.current = target;
   const session = state.sessions.find((s) => s.id === selected);
+  const engine = session
+    ? (session.engine ?? "codex")
+    : enginePreferences.defaultEngine;
+  const modelSelection = enginePreferences.selections[engine] ?? {};
+  const engineStatus =
+    state.engines?.find((e) => e.id === engine) ??
+    (engine === "codex" ? { ...state.codex, auth: "unknown" } : undefined);
   useEffect(() => {
     if (selected && !state.sessions.some((s) => s.id === selected)) {
       setSelected(null);
@@ -259,29 +325,31 @@ function App() {
           t.pageId === selectedTarget.pageId,
       ),
     );
-  const cliReady = connected && state.codex?.status === "available";
+  const cliInstalled = connected && engineStatus?.status === "available";
+  const cliReady =
+    cliInstalled && engineStatus?.auth !== "required" && !engineStatus?.message;
   const connectionLabel = !connected
     ? t("服务未连接")
-    : state.codex?.status === "missing"
+    : engineStatus?.status === "missing"
       ? t("未安装 CLI")
-      : state.codex?.status === "error"
-        ? t("CLI 异常")
-        : !cliReady
-          ? t("检查 CLI 中")
-          : t("助手就绪");
+      : engineStatus?.auth === "required"
+        ? t("需要登录")
+        : engineStatus?.message
+          ? t("模型检查失败")
+          : engineStatus?.status === "error"
+            ? t("CLI 异常")
+            : !cliReady
+              ? t("检查 CLI 中")
+              : t("助手就绪");
   const connectionHint = !connected
     ? t("未连接到本地服务，启动后会自动重连。")
-    : state.codex?.status === "missing"
-      ? t("未安装 Codex CLI，请先安装后重新检测。")
-      : state.codex?.status === "error"
-        ? state.codex.message
-        : !cliReady
-          ? t("正在检查 Codex CLI…")
-          : embedded && !target
-            ? contextError || t("正在读取 Figma 画布信息…")
-            : !canGenerate
-              ? t("在 Figma 中打开插件后，画布会自动连接。")
-              : "";
+    : !cliReady
+      ? engineStatus?.message || t("请在设置的 AI 助手中检查安装与登录状态。")
+      : embedded && !target
+        ? contextError || t("正在读取 Figma 画布信息…")
+        : !canGenerate
+          ? t("在 Figma 中打开插件后，画布会自动连接。")
+          : "";
   const effectiveMode = canGenerate ? mode : "plan";
   const running = Boolean(state.activeRunId);
   const activeSession = state.sessions.find((s) =>
@@ -348,13 +416,13 @@ function App() {
         }
       }
       if (m.type === "studio.context-error") setContextError(m.message);
-      if (m.type === "studio.model-selection" && !modelChanged.current) {
-        const restored = modelSelectionSchema.safeParse(m.selection);
+      if (m.type === "studio.engines" && !enginesChanged.current) {
+        const restored = enginePreferencesSchema.safeParse(m.preferences);
         if (restored.success) {
-          setModelSelection(restored.data);
+          setEnginePreferences(restored.data);
           try {
             localStorage.setItem(
-              "studio-model-selection",
+              "studio-engines",
               JSON.stringify(restored.data),
             );
           } catch {}
@@ -425,6 +493,8 @@ function App() {
         if (m.type === "state") setState(m.state);
         if (m.type === "skills.state")
           setState((previous) => ({ ...previous, skillLibrary: m.skills }));
+        if (m.type === "engines.status")
+          setState((previous) => ({ ...previous, engines: m.engines }));
         if (m.type === "codex.status")
           setState((previous) => ({ ...previous, codex: m.codex }));
         if (m.type === "event")
@@ -490,7 +560,7 @@ function App() {
     setError("");
     try {
       const result = await api("/api/diagnostics", {});
-      setState((previous) => ({ ...previous, codex: result.codex }));
+      setState((previous) => ({ ...previous, ...result }));
     } catch {
       setError(t("未连接到本地服务，请先在项目目录运行 pnpm start。"));
     } finally {
@@ -509,7 +579,7 @@ function App() {
     )
       return;
     if (!cliReady) {
-      setSettingsTab("connection");
+      setSettingsTab(connected ? "engines" : "mcp");
       setSettings(true);
       return;
     }
@@ -522,6 +592,7 @@ function App() {
         mode: effectiveMode,
         outputStyle,
         modelSelection,
+        engine,
         sessionId: selected ?? undefined,
         instanceId: selectedTarget?.instanceId,
       });
@@ -594,7 +665,12 @@ function App() {
         role={compact ? "dialog" : undefined}
         aria-modal={compact && sidebar ? true : undefined}
         aria-label={t("对话列表")}
-        inert={settingsActive || historyModal || (compact && !sidebar)}
+        inert={
+          settingsActive ||
+          switchPresent ||
+          historyModal ||
+          (compact && !sidebar)
+        }
       >
         <div className="brand">
           <Logo />
@@ -651,7 +727,14 @@ function App() {
           <div className="version">{PRODUCT_NAME}</div>
         </div>
       </aside>
-      <main inert={settingsActive || historyModal || (sidebar && compact)}>
+      <main
+        inert={
+          settingsActive ||
+          switchPresent ||
+          historyModal ||
+          (sidebar && compact)
+        }
+      >
         <header>
           <div className="header-title">
             <button
@@ -669,7 +752,7 @@ function App() {
             <button
               className="local-tag"
               onClick={() => {
-                setSettingsTab("connection");
+                setSettingsTab("mcp");
                 setSettings(true);
               }}
               aria-label={t("查看连接状态")}
@@ -773,6 +856,13 @@ function App() {
             </div>
           ) : (
             <div className="messages">
+              {session.parentSessionId && (
+                <p className="handoff-notice">
+                  {t(
+                    "关联对话：已携带最近摘要、附件和当前设计，原对话保持独立。",
+                  )}
+                </p>
+              )}
               {session.runs.map((run) => (
                 <RunView
                   key={run.id}
@@ -942,11 +1032,30 @@ function App() {
                 </div>
               </div>
               <div className="composer-actions">
+                <div className="engine-choice">
+                  <Select
+                    compact
+                    label={t("AI 助手")}
+                    value={engine}
+                    disabled={running || sending || switching}
+                    onChange={chooseEngine}
+                    options={engineIdSchema.options.map((id) => ({
+                      value: id,
+                      label: ENGINE_NAMES[id],
+                      description: t("使用本地 {0} CLI", ENGINE_NAMES[id]),
+                    }))}
+                  />
+                </div>
                 <ModelControls
-                  ready={cliReady}
+                  engine={engine}
+                  ready={cliInstalled}
                   busy={running || sending}
                   selection={modelSelection}
-                  activeModel={activeRun?.cliModel}
+                  activeModel={
+                    activeSession?.id === session?.id
+                      ? activeRun?.cliModel
+                      : undefined
+                  }
                   onChange={changeModelSelection}
                   api={api}
                 />
@@ -1004,7 +1113,10 @@ function App() {
           </div>
         </div>
       </main>
-      <aside className="inspector" inert={settingsActive || historyModal}>
+      <aside
+        className="inspector"
+        inert={settingsActive || switchPresent || historyModal}
+      >
         <div className="inspector-title">{t("设计上下文")}</div>
         <div className="context-card">
           <div className="card-icon">
@@ -1085,6 +1197,7 @@ function App() {
           className="settings-tabs"
           style={
             {
+              "--settings-tab-count": settingsTabs.length,
               "--settings-tab-index": settingsTabs.findIndex(
                 (tab) => tab.id === settingsTab,
               ),
@@ -1178,24 +1291,7 @@ function App() {
               <p>{t("右下角可拖拽调整，选中缩放柄后可用方向键微调。")}</p>
             </fieldset>
           )}
-        </div>
-        <div
-          className="settings-panel"
-          role="tabpanel"
-          id="settings-appearance-panel"
-          aria-labelledby="settings-appearance-tab"
-          tabIndex={0}
-          hidden={settingsTab !== "appearance"}
-        >
-          <div className="settings-intro">
-            <span className="settings-symbol" aria-hidden="true">
-              <Palette size={21} />
-            </span>
-            <div>
-              <h3>{t("选择你的配色")}</h3>
-              <p>{t("主题即时生效，随时可以切换。")}</p>
-            </div>
-          </div>
+          <p className="settings-note">{t("主题即时生效，随时可以切换。")}</p>
           <fieldset className="theme-picker">
             <legend>{t("界面主题")}</legend>
             {THEMES.map((palette) => (
@@ -1224,18 +1320,18 @@ function App() {
         <div
           className="settings-panel"
           role="tabpanel"
-          id="settings-connection-panel"
-          aria-labelledby="settings-connection-tab"
+          id="settings-mcp-panel"
+          aria-labelledby="settings-mcp-tab"
           tabIndex={0}
-          hidden={settingsTab !== "connection"}
+          hidden={settingsTab !== "mcp"}
         >
           <div className="settings-intro">
             <span className="settings-symbol" aria-hidden="true">
               <Plug size={21} />
             </span>
             <div>
-              <h3>{t("连接与运行环境")}</h3>
-              <p>{t("查看本地服务、Codex CLI 与 Figma 的连接情况。")}</p>
+              <h3>{t("MCP 配置")}</h3>
+              <p>{t("查看本地服务与 Figma 的连接情况。")}</p>
             </div>
           </div>
           <label>
@@ -1246,20 +1342,6 @@ function App() {
             <div>
               <span>{t("本地服务")}</span>
               <strong>{connected ? t("已连接") : t("未连接")}</strong>
-            </div>
-            <div>
-              <span>Codex CLI</span>
-              <strong>
-                {!connected
-                  ? t("等待服务检测")
-                  : state.codex?.status === "available"
-                    ? state.codex.version
-                    : state.codex?.status === "missing"
-                      ? t("未安装")
-                      : state.codex?.status === "error"
-                        ? t("启动检查失败")
-                        : t("检测中")}
-              </strong>
             </div>
             <div>
               <span>Figma Bridge · MCP</span>
@@ -1273,23 +1355,11 @@ function App() {
             </div>
           </div>
           {connectionHint && <p className="settings-note">{connectionHint}</p>}
-          {(!connected || !cliReady) && (
+          {!connected && (
             <div className="setup-help">
-              {!connected ? (
-                <>
-                  {t("在项目目录启动本地服务：")}
-                  <code>pnpm start</code>
-                  {t("启动后会自动连接。")}
-                </>
-              ) : state.codex?.status === "missing" ? (
-                <>
-                  {t("安装 Codex CLI：")}
-                  <code>npm install -g @openai/codex</code>
-                  {t("安装并完成模型配置后，点击重新检测。")}
-                </>
-              ) : (
-                <>{state.codex?.message || t("正在检测 Codex CLI…")}</>
-              )}
+              {t("在项目目录启动本地服务：")}
+              <code>pnpm start</code>
+              {t("启动后会自动连接。")}
             </div>
           )}
           {!embedded && state.targets.length > 0 && (
@@ -1316,16 +1386,41 @@ function App() {
               <ArrowUpRight size={15} />
             </button>
           </div>
-          <p className="settings-note">
-            {t(
-              "启动本地服务后自动连接。CLI 就绪表示已安装且可启动；模型响应以实际任务结果为准。",
-            )}
-          </p>
+          <McpInstallation
+            info={state.mcpInstallation}
+            defaultEngine={engine}
+          />
           {error && (
             <p role="alert" className="settings-error">
               {error}
             </p>
           )}
+        </div>
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-engines-panel"
+          aria-labelledby="settings-engines-tab"
+          tabIndex={0}
+          hidden={settingsTab !== "engines"}
+        >
+          <EngineSettingsPanel
+            statuses={state.engines ?? []}
+            settings={state.engineSettings ?? { binaries: {} }}
+            defaultEngine={enginePreferences.defaultEngine}
+            busy={running || sending}
+            connected={connected}
+            onDefault={(value) =>
+              saveEnginePreferences({
+                ...enginePreferences,
+                defaultEngine: value,
+              })
+            }
+            api={api}
+            onUpdate={(result) =>
+              setState((previous) => ({ ...previous, ...result }))
+            }
+          />
         </div>
         <div
           className="settings-panel"
@@ -1340,6 +1435,36 @@ function App() {
             connected={connected}
             api={api}
           />
+        </div>
+      </Modal>
+      <Modal
+        open={Boolean(switchEngine)}
+        onClose={() => setSwitchEngine(undefined)}
+        onPresenceChange={setSwitchPresent}
+        busy={switching}
+        className="history-modal engine-handoff"
+        label={t("切换 AI 助手")}
+      >
+        <h2>{t("用 {0} 继续", ENGINE_NAMES[switchEngine ?? engine])}</h2>
+        <p>
+          {t(
+            "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，三个 CLI 的原生历史不互通。",
+          )}
+        </p>
+        <div className="dialog-actions">
+          <button
+            disabled={switching}
+            onClick={() => setSwitchEngine(undefined)}
+          >
+            {t("取消")}
+          </button>
+          <button
+            className="primary-button"
+            disabled={switching || running}
+            onClick={() => void handoff()}
+          >
+            {switching ? t("处理中…") : t("创建关联对话")}
+          </button>
         </div>
       </Modal>
     </div>
@@ -1396,7 +1521,12 @@ function RunView({
       if (event.kind === "tool.progress")
         toolProgress.set(d.itemId, d.message ?? "");
       if (event.kind === "activity") {
-        activities.set(d.itemId, d);
+        activities.set(d.itemId, {
+          ...activities.get(d.itemId),
+          ...Object.fromEntries(
+            Object.entries(d).filter(([, value]) => value !== undefined),
+          ),
+        });
         if (d.output) outputs.set(d.itemId, d.output);
       }
       if (event.kind === "plan") plan = d.plan ?? [];
@@ -1444,6 +1574,7 @@ function RunView({
         <div className="assistant-heading">
           <Logo busy={busy} />
           <strong>{t(PRODUCT_LABEL)}</strong>
+          <span>{ENGINE_NAMES[run.engine ?? "codex"]}</span>
           <span>{run.mode === "plan" ? t("需求与方案") : t("设计与生成")}</span>
           {run.outputStyle && (
             <span>{t(outputStyleLabels[run.outputStyle])}</span>
@@ -1527,11 +1658,25 @@ function RunView({
                     <Check size={13} />
                   )}
                   <span>
-                    {a.type === "mcpToolCall"
-                      ? `${["search_design_skills", "read_design_skill", "search_ui_ux_pro_max"].includes(a.tool) ? "Skills" : "Figma"} · ${a.tool}`
-                      : a.type === "commandExecution"
-                        ? t("命令 \u00B7 {0}", a.command)
-                        : t("更新本地文件")}
+                    {a.type === "agentToolCall"
+                      ? t("工具 · {0}", a.tool)
+                      : a.type === "mcpToolCall"
+                        ? `${
+                            [
+                              "search_design_skills",
+                              "read_design_skill",
+                              "search_ui_ux_pro_max",
+                            ].includes(
+                              String(a.tool)
+                                .replace(/^mcp__figma_studio__/, "")
+                                .replace(/^figma_studio: /, ""),
+                            )
+                              ? "Skills"
+                              : "Figma"
+                          } · ${a.tool}`
+                        : a.type === "commandExecution"
+                          ? t("命令 \u00B7 {0}", a.command ?? a.tool ?? "")
+                          : t("更新本地文件")}
                   </span>
                   <small>
                     {a.status === "inProgress"
@@ -1549,7 +1694,11 @@ function RunView({
                 {derived.outputs.get(a.itemId) && (
                   <details className="command-log">
                     <summary>
-                      {t("查看命令输出")}
+                      {t(
+                        a.type === "commandExecution"
+                          ? "查看命令输出"
+                          : "查看工具输出",
+                      )}
                       {typeof a.exitCode === "number"
                         ? t(" \u00B7 退出码 {0}", a.exitCode)
                         : ""}
@@ -1673,9 +1822,44 @@ function Approval({ data, approve }: { data: any; approve: (v: any) => void }) {
           />
         </label>
       ))}
+      {data.method.startsWith("agent/") && (
+        <>
+          <p>{data.params.message}</p>
+          {data.params.input && (
+            <details>
+              <summary>{t("查看操作参数")}</summary>
+              <pre>{JSON.stringify(data.params.input, null, 2)}</pre>
+            </details>
+          )}
+        </>
+      )}
       {data.params.command && <pre>{data.params.command}</pre>}
       <div>
-        {data.method.includes("requestUserInput") ? (
+        {data.params.options ? (
+          <>
+            {data.params.options
+              .filter(
+                (o: any) => !["allow_always", "reject_always"].includes(o.kind),
+              )
+              .map((o: any) => (
+                <button
+                  key={o.optionId}
+                  onClick={() =>
+                    approve({ key: data.key, optionId: o.optionId })
+                  }
+                >
+                  {o.name === "Allow once"
+                    ? t("允许本次")
+                    : o.name === "Reject"
+                      ? t("拒绝")
+                      : o.name}
+                </button>
+              ))}
+            <button onClick={() => approve({ key: data.key, accept: false })}>
+              {t("取消")}
+            </button>
+          </>
+        ) : data.method.includes("requestUserInput") ? (
           <button onClick={() => approve({ key: data.key, answers })}>
             {t("提交回答")}
           </button>

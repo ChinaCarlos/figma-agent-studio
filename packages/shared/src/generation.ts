@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 export const outputStyleSchema = z.enum(["wireframe", "visual"]);
 export type OutputStyle = z.infer<typeof outputStyleSchema>;

@@ -2735,5 +2735,341 @@
     "ja": "Codex CLI に既定のモデルがありません。先に CLI を設定してください。",
     "ru": "В Codex CLI нет модели по умолчанию. Настройте CLI.",
     "fr": "Codex CLI n’a pas de modèle par défaut. Configurez d’abord le CLI."
+  },
+  "AI 助手": {
+    "en": "AI assistant",
+    "zh-TW": "AI 助手",
+    "ja": "AI アシスタント",
+    "ru": "ИИ-ассистент",
+    "fr": "Assistant IA"
+  },
+  "通过所选 CLI 切换，下一轮生效并保留会话上下文。": {
+    "en": "Switch through the selected CLI; applies next turn and keeps this conversation.",
+    "zh-TW": "透過所選 CLI 切換，下一輪生效並保留對話上下文。",
+    "ja": "選択した CLI で切り替えます。次の送信から適用され、会話は維持されます。",
+    "ru": "Переключение через выбранный CLI со следующего сообщения, с сохранением контекста.",
+    "fr": "Changement via le CLI sélectionné au prochain message, en conservant le contexte."
+  },
+  "{0} 模型": {
+    "en": "{0} model",
+    "zh-TW": "{0} 模型",
+    "ja": "{0} モデル",
+    "ru": "Модель {0}",
+    "fr": "Modèle {0}"
+  },
+  "需要登录": {
+    "en": "Sign-in required",
+    "zh-TW": "需要登入",
+    "ja": "ログインが必要",
+    "ru": "Требуется вход",
+    "fr": "Connexion requise"
+  },
+  "请在设置的 AI 助手中检查安装与登录状态。": {
+    "en": "Check installation and sign-in under Settings → AI assistant.",
+    "zh-TW": "請在設定的 AI 助手中檢查安裝與登入狀態。",
+    "ja": "設定の AI アシスタントでインストールとログイン状態を確認してください。",
+    "ru": "Проверьте установку и вход в разделе настроек ИИ-ассистента.",
+    "fr": "Vérifiez l’installation et la connexion dans Paramètres → Assistant IA."
+  },
+  "使用本地 {0} CLI": {
+    "en": "Use local {0} CLI",
+    "zh-TW": "使用本機 {0} CLI",
+    "ja": "ローカルの {0} CLI を使用",
+    "ru": "Использовать локальный CLI {0}",
+    "fr": "Utiliser le CLI local {0}"
+  },
+  "查看本地服务与 Figma 的连接情况。": {
+    "en": "Check the local service and Figma connection.",
+    "zh-TW": "查看本機服務與 Figma 的連線狀態。",
+    "ja": "ローカルサービスと Figma の接続を確認します。",
+    "ru": "Проверьте локальный сервис и подключение Figma.",
+    "fr": "Vérifiez le service local et la connexion Figma."
+  },
+  "切换 AI 助手": {
+    "en": "Switch AI assistant",
+    "zh-TW": "切換 AI 助手",
+    "ja": "AI アシスタントを切り替え",
+    "ru": "Сменить ИИ-ассистента",
+    "fr": "Changer d’assistant IA"
+  },
+  "用 {0} 继续": {
+    "en": "Continue with {0}",
+    "zh-TW": "用 {0} 繼續",
+    "ja": "{0} で続ける",
+    "ru": "Продолжить с {0}",
+    "fr": "Continuer avec {0}"
+  },
+  "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，三个 CLI 的原生历史不互通。": {
+    "en": "Creates a linked chat with recent conversation excerpts, attachments and the current design. The original stays; native CLI histories are separate.",
+    "zh-TW": "將建立關聯對話，攜帶最近的對話摘要、附件與目前設計。原對話保留，三個 CLI 的原生歷史不互通。",
+    "ja": "最近の会話の要約、添付ファイル、現在のデザインを引き継ぐ関連チャットを作成します。元のチャットは残り、CLI 固有の履歴は共有されません。",
+    "ru": "Будет создан связанный чат с недавними выдержками, вложениями и текущим дизайном. Исходный чат сохраняется; истории CLI раздельные.",
+    "fr": "Crée une discussion liée avec les échanges récents, les pièces jointes et le design actuel. L’original reste ; les historiques des CLI sont distincts."
+  },
+  "创建关联对话": {
+    "en": "Create linked chat",
+    "zh-TW": "建立關聯對話",
+    "ja": "関連チャットを作成",
+    "ru": "Создать связанный чат",
+    "fr": "Créer une discussion liée"
+  },
+  "本地 AI 助手": {
+    "en": "Local AI assistants",
+    "zh-TW": "本機 AI 助手",
+    "ja": "ローカル AI アシスタント",
+    "ru": "Локальные ИИ-ассистенты",
+    "fr": "Assistants IA locaux"
+  },
+  "复用各 CLI 的登录与配置，无需填写 API Key。": {
+    "en": "Uses each CLI’s existing sign-in and configuration. No API key entry needed.",
+    "zh-TW": "使用各 CLI 的登入與設定，無需填寫 API Key。",
+    "ja": "各 CLI のログインと設定を使用します。API キーの入力は不要です。",
+    "ru": "Используются вход и настройки каждого CLI. Ввод API-ключа не нужен.",
+    "fr": "Utilise la connexion et la configuration de chaque CLI. Aucune clé API à saisir."
+  },
+  "新对话默认助手": {
+    "en": "Default for new chats",
+    "zh-TW": "新對話預設助手",
+    "ja": "新規チャットの既定アシスタント",
+    "ru": "Ассистент для новых чатов",
+    "fr": "Assistant des nouvelles discussions"
+  },
+  "可启动": {
+    "en": "CLI available",
+    "zh-TW": "可啟動",
+    "ja": "起動可能",
+    "ru": "CLI доступен",
+    "fr": "CLI disponible"
+  },
+  "安装说明": {
+    "en": "Installation guide",
+    "zh-TW": "安裝說明",
+    "ja": "インストール手順",
+    "ru": "Инструкция по установке",
+    "fr": "Guide d’installation"
+  },
+  "可启动仅表示 CLI 可执行；模型和工具是否可用，以实际调用为准。登录请在本机终端完成。": {
+    "en": "Available means the CLI can start; model and tool access is verified by actual calls. Sign in using your local terminal.",
+    "zh-TW": "可啟動僅表示 CLI 可執行；模型與工具是否可用，以實際呼叫為準。請在本機終端完成登入。",
+    "ja": "起動可能は CLI の実行可否を示します。モデルとツールの利用可否は実際の呼び出しで確認します。ログインは端末で行ってください。",
+    "ru": "Доступность означает возможность запуска CLI; доступ к моделям и инструментам проверяется вызовом. Войдите через локальный терминал.",
+    "fr": "Disponible signifie que le CLI démarre ; l’accès aux modèles et outils est vérifié lors des appels. Connectez-vous dans votre terminal local."
+  },
+  "高级：CLI 可执行文件路径": {
+    "en": "Advanced: CLI executable paths",
+    "zh-TW": "進階：CLI 執行檔路徑",
+    "ja": "詳細設定：CLI 実行ファイルのパス",
+    "ru": "Дополнительно: пути к CLI",
+    "fr": "Avancé : chemins des exécutables CLI"
+  },
+  "留空自动查找；填写可执行文件路径，不附加命令参数。": {
+    "en": "Leave blank to auto-detect, or enter an executable path without arguments.",
+    "zh-TW": "留空自動尋找；填寫執行檔路徑，不附加命令參數。",
+    "ja": "空欄で自動検出。指定する場合は引数を付けずに実行ファイルのパスを入力してください。",
+    "ru": "Оставьте пустым для автоопределения или укажите путь без аргументов.",
+    "fr": "Laissez vide pour détecter automatiquement ou saisissez un chemin sans arguments."
+  },
+  "{0} 可执行文件路径": {
+    "en": "{0} executable path",
+    "zh-TW": "{0} 執行檔路徑",
+    "ja": "{0} 実行ファイルのパス",
+    "ru": "Путь к исполняемому файлу {0}",
+    "fr": "Chemin de l’exécutable {0}"
+  },
+  "保存并检测": {
+    "en": "Save and check",
+    "zh-TW": "儲存並檢測",
+    "ja": "保存して確認",
+    "ru": "Сохранить и проверить",
+    "fr": "Enregistrer et vérifier"
+  },
+  "将删除所选对话、对应 CLI 的本地会话记录、上传附件和任务文件。此操作无法撤销，不会删除已生成的 Figma 图层或服务商云端数据。": {
+    "en": "Deletes selected chats, their local CLI session records, attachments and task files. This cannot be undone. Figma layers and provider cloud data are kept.",
+    "zh-TW": "將刪除所選對話、對應 CLI 的本機對話記錄、上傳附件與任務檔案。此操作無法復原，不會刪除已產生的 Figma 圖層或服務商雲端資料。",
+    "ja": "選択したチャット、対応する CLI のローカル履歴、添付ファイル、タスクファイルを削除します。取り消しはできません。Figma レイヤーとプロバイダーのクラウドデータは残ります。",
+    "ru": "Удаляются выбранные чаты, локальные записи CLI, вложения и файлы задач. Отменить нельзя. Слои Figma и облачные данные провайдера сохраняются.",
+    "fr": "Supprime les discussions sélectionnées, leurs historiques CLI locaux, pièces jointes et fichiers de tâche. Action irréversible. Les calques Figma et données cloud du fournisseur sont conservés."
+  },
+  "模型检查失败": {
+    "en": "Model check failed",
+    "zh-TW": "模型檢查失敗",
+    "ja": "モデル確認失敗",
+    "ru": "Проверка модели не удалась",
+    "fr": "Échec du contrôle du modèle"
+  },
+  "工具 · {0}": {
+    "en": "Tool · {0}",
+    "zh-TW": "工具 · {0}",
+    "ja": "ツール · {0}",
+    "ru": "Инструмент · {0}",
+    "fr": "Outil · {0}"
+  },
+  "查看工具输出": {
+    "en": "View tool output",
+    "zh-TW": "查看工具輸出",
+    "ja": "ツールの出力を表示",
+    "ru": "Вывод инструмента",
+    "fr": "Voir la sortie de l’outil"
+  },
+  "关联对话：已携带最近摘要、附件和当前设计，原对话保持独立。": {
+    "en": "Linked chat: recent excerpts, attachments and the design are carried over. The original chat stays separate.",
+    "zh-TW": "關聯對話：已攜帶最近摘要、附件與目前設計，原對話保持獨立。",
+    "ja": "関連チャット：最近の要約、添付ファイル、デザインを引き継ぎました。元のチャットは独立して残ります。",
+    "ru": "Связанный чат: перенесены недавние выдержки, вложения и дизайн. Исходный чат остаётся отдельно.",
+    "fr": "Discussion liée : échanges récents, pièces jointes et design repris. La discussion d’origine reste distincte."
+  },
+  "正在连接本地 {0}…": {
+    "en": "Connecting to local {0}…",
+    "zh-TW": "正在連線本機 {0}…",
+    "ja": "ローカルの {0} に接続中…",
+    "ru": "Подключение к локальному {0}…",
+    "fr": "Connexion à {0} en local…"
+  },
+  "MCP 配置": {
+    "en": "MCP settings",
+    "zh-TW": "MCP 設定",
+    "ja": "MCP 設定",
+    "ru": "Настройки MCP",
+    "fr": "Paramètres MCP"
+  },
+  "安装 MCP Server": {
+    "en": "Install MCP server",
+    "zh-TW": "安裝 MCP Server",
+    "ja": "MCP サーバーを導入",
+    "ru": "Установка MCP-сервера",
+    "fr": "Installer le serveur MCP"
+  },
+  "插件内的 AI 助手已自动接入。以下说明用于在外部客户端使用这套 Figma MCP。": {
+    "en": "The plugin’s assistants connect automatically. Use these instructions for external clients.",
+    "zh-TW": "外掛內的 AI 助手已自動接入。以下說明用於在外部用戶端使用這套 Figma MCP。",
+    "ja": "プラグイン内のアシスタントは自動接続します。外部クライアントでは以下の手順を使用してください。",
+    "ru": "Ассистенты плагина подключаются автоматически. Эти инструкции — для внешних клиентов.",
+    "fr": "Les assistants du plugin se connectent automatiquement. Ces instructions concernent les clients externes."
+  },
+  "启动本地服务，并在 Figma 中打开本插件。": {
+    "en": "Start the local service and open this plugin in Figma.",
+    "zh-TW": "啟動本機服務，並在 Figma 中開啟此外掛。",
+    "ja": "ローカルサービスを起動し、Figma でプラグインを開きます。",
+    "ru": "Запустите локальный сервис и откройте плагин в Figma.",
+    "fr": "Démarrez le service local et ouvrez ce plugin dans Figma."
+  },
+  "选择客户端，复制命令或配置，按下方说明安装。": {
+    "en": "Choose a client, copy its command or configuration, and follow the instructions below.",
+    "zh-TW": "選擇用戶端，複製命令或設定，依下方說明安裝。",
+    "ja": "クライアントを選び、コマンドまたは設定をコピーして以下の手順で導入します。",
+    "ru": "Выберите клиент, скопируйте команду или конфигурацию и следуйте инструкциям ниже.",
+    "fr": "Choisissez un client, copiez sa commande ou sa configuration et suivez les instructions ci-dessous."
+  },
+  "重新打开客户端，在 MCP 工具列表检查 figma_studio。": {
+    "en": "Reopen the client and check for figma_studio in its MCP tools.",
+    "zh-TW": "重新開啟用戶端，在 MCP 工具清單檢查 figma_studio。",
+    "ja": "クライアントを再起動し、MCP ツール一覧の figma_studio を確認します。",
+    "ru": "Перезапустите клиент и проверьте figma_studio в списке MCP-инструментов.",
+    "fr": "Rouvrez le client et vérifiez figma_studio dans ses outils MCP."
+  },
+  "安装到": {
+    "en": "Client",
+    "zh-TW": "安裝至",
+    "ja": "導入先",
+    "ru": "Клиент",
+    "fr": "Client"
+  },
+  "MCP 客户端": {
+    "en": "MCP client",
+    "zh-TW": "MCP 用戶端",
+    "ja": "MCP クライアント",
+    "ru": "MCP-клиент",
+    "fr": "Client MCP"
+  },
+  "将 JSON 合并到 ~/.cursor/mcp.json，保留已有服务器配置。": {
+    "en": "Merge the JSON into ~/.cursor/mcp.json, keeping existing server entries.",
+    "zh-TW": "將 JSON 合併到 ~/.cursor/mcp.json，保留既有伺服器設定。",
+    "ja": "既存のサーバー設定を残し、JSON を ~/.cursor/mcp.json に統合してください。",
+    "ru": "Добавьте JSON в ~/.cursor/mcp.json, сохранив остальные серверы.",
+    "fr": "Fusionnez le JSON dans ~/.cursor/mcp.json en conservant les serveurs existants."
+  },
+  "在本机终端执行以下安装命令；已有同名服务器时，只更新该条配置。": {
+    "en": "Run this command in your local terminal. If the server name already exists, update only that entry.",
+    "zh-TW": "在本機終端執行以下安裝命令；已有同名伺服器時，僅更新該筆設定。",
+    "ja": "端末で以下を実行します。同名のサーバーがある場合は、その設定のみ更新してください。",
+    "ru": "Выполните команду в локальном терминале. Если имя уже существует, обновите только эту запись.",
+    "fr": "Exécutez cette commande dans votre terminal local. Si ce nom existe déjà, mettez à jour uniquement cette entrée."
+  },
+  "MCP 配置 JSON": {
+    "en": "MCP configuration JSON",
+    "zh-TW": "MCP 設定 JSON",
+    "ja": "MCP 設定 JSON",
+    "ru": "JSON конфигурации MCP",
+    "fr": "Configuration JSON MCP"
+  },
+  "MCP 安装命令": {
+    "en": "MCP installation command",
+    "zh-TW": "MCP 安裝命令",
+    "ja": "MCP 導入コマンド",
+    "ru": "Команда установки MCP",
+    "fr": "Commande d’installation MCP"
+  },
+  "复制配置": {
+    "en": "Copy configuration",
+    "zh-TW": "複製設定",
+    "ja": "設定をコピー",
+    "ru": "Копировать конфигурацию",
+    "fr": "Copier la configuration"
+  },
+  "复制安装命令": {
+    "en": "Copy install command",
+    "zh-TW": "複製安裝命令",
+    "ja": "導入コマンドをコピー",
+    "ru": "Копировать команду",
+    "fr": "Copier la commande"
+  },
+  "复制安装提示词": {
+    "en": "Copy setup prompt",
+    "zh-TW": "複製安裝提示詞",
+    "ja": "設定用プロンプトをコピー",
+    "ru": "Копировать запрос настройки",
+    "fr": "Copier le prompt de configuration"
+  },
+  "已复制": {
+    "en": "Copied",
+    "zh-TW": "已複製",
+    "ja": "コピーしました",
+    "ru": "Скопировано",
+    "fr": "Copié"
+  },
+  "安装提示词可粘贴给对应 AI 助手，让它检查并配置 MCP。路径来自当前设备；无需 API Key。": {
+    "en": "Paste the setup prompt into your AI assistant to check and configure MCP. Paths refer to this device; no API key is needed.",
+    "zh-TW": "安裝提示詞可貼給對應 AI 助手，讓它檢查並設定 MCP。路徑來自目前裝置；無需 API Key。",
+    "ja": "設定用プロンプトを AI アシスタントに貼り付けて MCP の確認と設定を依頼できます。パスはこの端末のものです。API キーは不要です。",
+    "ru": "Вставьте запрос в ИИ-ассистента для проверки и настройки MCP. Пути относятся к этому устройству; API-ключ не нужен.",
+    "fr": "Collez le prompt dans votre assistant IA pour vérifier et configurer MCP. Les chemins sont ceux de cet appareil ; aucune clé API n’est nécessaire."
+  },
+  "连接本地服务后显示当前设备的安装命令。": {
+    "en": "Connect to the local service to get installation commands for this device.",
+    "zh-TW": "連線本機服務後顯示目前裝置的安裝命令。",
+    "ja": "ローカルサービスに接続すると、この端末用の導入コマンドを表示します。",
+    "ru": "Подключитесь к локальному сервису, чтобы получить команды для этого устройства.",
+    "fr": "Connectez le service local pour afficher les commandes propres à cet appareil."
+  },
+  "自动复制不可用，请选中下方内容手动复制。": {
+    "en": "Automatic copy is unavailable. Select the text below and copy it manually.",
+    "zh-TW": "自動複製無法使用，請選取下方內容手動複製。",
+    "ja": "自動コピーを利用できません。下のテキストを選択して手動でコピーしてください。",
+    "ru": "Автокопирование недоступно. Выделите текст ниже и скопируйте вручную.",
+    "fr": "La copie automatique est indisponible. Sélectionnez le texte ci-dessous et copiez-le manuellement."
+  },
+  "待复制内容": {
+    "en": "Text to copy",
+    "zh-TW": "待複製內容",
+    "ja": "コピーするテキスト",
+    "ru": "Текст для копирования",
+    "fr": "Texte à copier"
+  },
+  "关闭复制内容": {
+    "en": "Close copy text",
+    "zh-TW": "關閉複製內容",
+    "ja": "コピーテキストを閉じる",
+    "ru": "Закрыть текст для копирования",
+    "fr": "Fermer le texte à copier"
   }
 }

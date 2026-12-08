@@ -2197,3 +2197,211 @@ html[data-theme="light"] .sidebar {
     padding: 18px;
   }
 }
+
+.engine-choice {
+  min-width: 74px;
+  max-width: 108px;
+  flex-shrink: 0;
+}
+.engine-choice .select-trigger.compact {
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent-ink);
+}
+.engine-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.engine-card {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  min-width: 0;
+}
+.engine-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.engine-card small {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.engine-card .engine-ok {
+  color: #16834a;
+  font-size: 11px;
+}
+.engine-card .engine-error {
+  color: #dc2626;
+  font-size: 11px;
+}
+.engine-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 9px;
+  font-size: 11px;
+}
+.engine-help a {
+  color: var(--accent-ink);
+}
+.engine-help code {
+  color: var(--muted);
+  user-select: text;
+}
+.engine-paths {
+  margin: 14px 0;
+}
+.engine-paths summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+.engine-paths label {
+  margin: 10px 0;
+}
+.engine-paths input {
+  width: 100%;
+}
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+@media (max-width: 480px) {
+  .composer-actions {
+    width: 100%;
+    gap: 3px;
+  }
+  .composer-actions .model-controls {
+    flex: 1;
+  }
+  .composer-actions .model-choice {
+    max-width: 120px;
+  }
+  .engine-choice {
+    max-width: 86px;
+  }
+  .settings-tabs button {
+    font-size: 10px;
+    padding-inline: 2px;
+  }
+}
+
+.handoff-notice {
+  margin: 0 0 14px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.engine-handoff > p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 14px 0;
+}
+.history-engine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-left: auto;
+  padding: 2px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.history-item.selected .history-engine {
+  background: var(--surface);
+}
+
+.mcp-installation {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 18px;
+}
+.mcp-install-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--accent-ink);
+}
+.mcp-install-heading h3 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+.mcp-installation > p,
+.mcp-install-steps {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.mcp-install-steps {
+  padding-left: 19px;
+  margin: 12px 0;
+}
+.mcp-install-code {
+  margin: 10px 0;
+  padding: 12px;
+  max-height: 190px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.mcp-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mcp-install-actions button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.mcp-installation > .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mcp-manual-copy {
+  position: relative;
+  margin-top: 12px;
+}
+.mcp-manual-copy p {
+  font-size: 12px;
+}
+.mcp-manual-copy textarea {
+  width: 100%;
+  min-height: 140px;
+  font-size: 11px;
+  user-select: text;
+}
+.mcp-manual-copy > button {
+  float: right;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Brain, RefreshCw } from "lucide-react";
+import { ENGINE_NAMES, type EngineId } from "../../../shared/src/engines";
 import { Select } from "./Select";
 import { t, serviceText } from "./i18n";
 import {
@@ -21,6 +22,7 @@ const effortLabels: Record<ReasoningEffort, string> = {
 };
 
 export function ModelControls({
+  engine = "codex",
   ready,
   busy,
   selection,
@@ -28,6 +30,7 @@ export function ModelControls({
   onChange,
   api,
 }: {
+  engine?: EngineId;
   ready: boolean;
   busy: boolean;
   selection: ModelSelection;
@@ -47,7 +50,7 @@ export function ModelControls({
     setError("");
     try {
       const result = await apiRef.current(
-        "/api/models",
+        `/api/models?engine=${engine}`,
         force ? {} : undefined,
       );
       if (request.current === id) setCatalog(result);
@@ -59,12 +62,14 @@ export function ModelControls({
     }
   }
   useEffect(() => {
+    setCatalog(undefined);
+    setError("");
     if (ready) void refresh();
     else setLoading(false);
     return () => {
       request.current++;
     };
-  }, [ready]);
+  }, [ready, engine]);
   const current = activeModel ?? selection;
   const modelId = current.model ?? catalog?.defaultModel;
   const model = catalog?.models.find((item) => item.model === modelId);
@@ -74,7 +79,7 @@ export function ModelControls({
   const disabled = !ready || busy || loading || !catalog;
   const modelOptions = [
     {
-      value: "default",
+      value: "__cli_default__",
       label: t("跟随 CLI 配置"),
       description: catalog?.defaultModel,
     },
@@ -119,13 +124,13 @@ export function ModelControls({
         title={
           busy
             ? t("任务执行中，完成或停止后可切换。")
-            : t("通过 Codex CLI 切换，下一轮生效并保留会话上下文。")
+            : t("通过所选 CLI 切换，下一轮生效并保留会话上下文。")
         }
       >
         <Select
           compact
-          label={t("Codex 模型")}
-          value={current.model ?? "default"}
+          label={t("{0} 模型", ENGINE_NAMES[engine])}
+          value={current.model ?? "__cli_default__"}
           valueLabel={
             model?.displayName ??
             modelId ??
@@ -134,7 +139,7 @@ export function ModelControls({
           options={modelOptions}
           disabled={disabled}
           onChange={(value) => {
-            const id = value === "default" ? undefined : value;
+            const id = value === "__cli_default__" ? undefined : value;
             const next = catalog?.models.find(
               (item) => item.model === (id ?? catalog.defaultModel),
             );
@@ -148,24 +153,26 @@ export function ModelControls({
           }}
         />
       </div>
-      <div className="effort-choice" title={t("推理强度")}>
-        <Select
-          compact
-          label={t("推理强度")}
-          value={current.effort ?? "default"}
-          valueLabel={effort ? t(effortLabels[effort]) : t("默认")}
-          icon={<Brain size={12} aria-hidden="true" />}
-          options={effortOptions}
-          disabled={disabled || !model}
-          onChange={(value) =>
-            onChange({
-              ...selection,
-              effort:
-                value === "default" ? undefined : (value as ReasoningEffort),
-            })
-          }
-        />
-      </div>
+      {Boolean(model?.efforts.length) && (
+        <div className="effort-choice" title={t("推理强度")}>
+          <Select
+            compact
+            label={t("推理强度")}
+            value={current.effort ?? "default"}
+            valueLabel={effort ? t(effortLabels[effort]) : t("默认")}
+            icon={<Brain size={12} aria-hidden="true" />}
+            options={effortOptions}
+            disabled={disabled || !model}
+            onChange={(value) =>
+              onChange({
+                ...selection,
+                effort:
+                  value === "default" ? undefined : (value as ReasoningEffort),
+              })
+            }
+          />
+        </div>
+      )}
       <button
         type="button"
         className={`icon-button model-refresh ${error ? "has-error" : ""}`}

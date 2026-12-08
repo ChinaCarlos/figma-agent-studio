@@ -8,6 +8,8 @@ import { managedDesignToolConfig } from "./approvals.js";
 
 export class CodexAgent {
   private proc?: ChildProcessWithoutNullStreams;
+  private closed?: Promise<void>;
+  private stopping?: Promise<void>;
   private id = 0;
   private requests = new Map<
     number,
@@ -28,6 +30,7 @@ export class CodexAgent {
       cwd: string;
       port: number;
       token: string;
+      binary?: string;
       maintenance?: boolean;
       requestTimeoutMs?: number;
       mode?: "design" | "plan";
@@ -59,15 +62,24 @@ export class CodexAgent {
         "-c",
         `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TASK_TOKEN","FIGMA_STUDIO_PORT"]${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
       );
-    this.proc = spawn(process.env.CODEX_BIN || "codex", args, {
-      cwd: this.options.cwd,
-      env: {
-        ...process.env,
-        FIGMA_STUDIO_TASK_TOKEN: this.options.token,
-        FIGMA_STUDIO_PORT: String(this.options.port),
+    this.proc = spawn(
+      this.options.binary || process.env.CODEX_BIN || "codex",
+      args,
+      {
+        cwd: this.options.cwd,
+        env: {
+          ...process.env,
+          FIGMA_STUDIO_TASK_TOKEN: this.options.token,
+          FIGMA_STUDIO_PORT: String(this.options.port),
+        },
+        stdio: ["pipe", "pipe", "pipe"],
+        detached: process.platform !== "win32",
       },
-      stdio: ["pipe", "pipe", "pipe"],
-    });
+    );
+    this.proc.stdin.on("error", () => {});
+    this.closed = new Promise((resolve) =>
+      this.proc!.once("close", () => resolve()),
+    );
     this.proc.stderr.on("data", (chunk) => {
       this.stderr = (this.stderr + chunk.toString()).slice(-3000);
     });
@@ -144,12 +156,26 @@ export class CodexAgent {
     if (!this.proc?.stdin.writable) throw new Error("Codex is not connected");
     this.proc.stdin.write(JSON.stringify(message) + "\n");
   }
-  stop() {
-    this.onExit = () => {};
-    this.proc?.stdin.end();
+  stop(): Promise<void> {
+    if (this.stopping) return this.stopping;
     const proc = this.proc;
-    const timer = setTimeout(() => proc?.kill("SIGTERM"), 500);
-    timer.unref();
+    if (!proc) return Promise.resolve();
+    this.stopping = (async () => {
+      const signal = (value: NodeJS.Signals) => {
+        try {
+          if (process.platform !== "win32" && proc.pid)
+            process.kill(-proc.pid, value);
+          else proc.kill(value);
+        } catch {}
+      };
+      proc.stdin.end();
+      signal("SIGTERM");
+      const timer = setTimeout(() => signal("SIGKILL"), 1500);
+      await this.closed;
+      clearTimeout(timer);
+      this.proc = undefined;
+    })();
+    return this.stopping;
   }
 }
 

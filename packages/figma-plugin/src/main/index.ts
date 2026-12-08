@@ -1,4 +1,5 @@
 import { isLocale } from "../../../shared/src/locales";
+import { enginePreferencesSchema } from "../../../shared/src/engines";
 import { modelSelectionSchema } from "../../../shared/src/models";
 import { assertManagedEdit } from "./managed-edits";
 import { isThemeId } from "../../../shared/src/themes";
@@ -29,6 +30,7 @@ void figma.clientStorage
 const instanceId = `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const storageKey = "figma-agent-studio.connection";
 const outputStyleKey = "figma-agent-studio.output-style";
+const enginePreferencesKey = "figma-agent-studio.engines";
 const modelSelectionKey = "figma-agent-studio.model-selection";
 let channelId = "";
 function postToUI(message: Record<string, unknown>) {
@@ -90,17 +92,36 @@ figma.ui.onmessage = async (message: any) => {
         .catch(() => undefined),
     });
     // Keep the theme while discarding credentials from earlier versions.
+    const engines = await figma.clientStorage
+      .getAsync(enginePreferencesKey)
+      .catch(() => undefined);
+    const legacy = await figma.clientStorage
+      .getAsync(modelSelectionKey)
+      .catch(() => undefined);
+    const legacySelection = modelSelectionSchema.safeParse(legacy);
     postToUI({
-      type: "studio.model-selection",
-      selection: await figma.clientStorage
-        .getAsync(modelSelectionKey)
-        .catch(() => undefined),
+      type: "studio.engines",
+      preferences: engines ?? {
+        defaultEngine: "codex",
+        selections: {
+          codex: legacySelection.success ? legacySelection.data : {},
+        },
+      },
     });
     if (saved?.token)
       await figma.clientStorage.setAsync(storageKey, { theme: saved.theme });
     return;
   }
   if (message.channelId !== channelId) return;
+  if (message.type === "studio.save-engines") {
+    const preferences = enginePreferencesSchema.safeParse(message.preferences);
+    if (preferences.success)
+      await figma.clientStorage.setAsync(
+        enginePreferencesKey,
+        preferences.data,
+      );
+    return;
+  }
   if (message.type === "studio.save-model-selection") {
     const selection = modelSelectionSchema.safeParse(message.selection);
     if (selection.success)

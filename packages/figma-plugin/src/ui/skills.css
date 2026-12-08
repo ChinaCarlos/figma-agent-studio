@@ -1,6 +1,6 @@
 .settings-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--settings-tab-count, 4), minmax(0, 1fr));
   flex-shrink: 0;
   gap: 4px;
   margin: 18px 0 20px;
@@ -632,7 +632,10 @@
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc((100% - 20px) / 4);
+  width: calc(
+    (100% - 8px - (var(--settings-tab-count, 4) - 1) * 4px) /
+      var(--settings-tab-count, 4)
+  );
   border-radius: 7px;
   background: var(--surface);
   box-shadow: 0 1px 5px #19102412;

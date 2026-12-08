@@ -37,18 +37,19 @@ export class HistoryStore {
       groups: this.groups,
       deletedSessions: this.sessions
         .filter((s) => s.deletedAt)
-        .map(({ id, title, groupId, deletedAt }) => ({
+        .map(({ id, title, groupId, deletedAt, engine }) => ({
           id,
           title,
           groupId,
           deletedAt,
+          ...(engine ? { engine } : {}),
         })),
     };
   }
   async deletePermanently(
     input: unknown,
     activeSessionId: string | undefined,
-    removeThread: (threadId: string) => Promise<void>,
+    removeThread: (threadId: string, session: Session) => Promise<void>,
     removeWorkspace: (sessionId: string) => Promise<void>,
   ) {
     const command = historyCommandSchema.parse(input);
@@ -87,9 +88,17 @@ export class HistoryStore {
     try {
       for (const session of selected as Session[]) {
         try {
-          if (session.threadId && !session.codexDeletedAt) {
-            await removeThread(session.threadId);
-            session.codexDeletedAt = new Date().toISOString();
+          if (
+            session.threadId &&
+            !session.nativeDeletedAt &&
+            !(session.engine === undefined || session.engine === "codex"
+              ? session.codexDeletedAt
+              : false)
+          ) {
+            await removeThread(session.threadId, session);
+            session.nativeDeletedAt = new Date().toISOString();
+            if (!session.engine || session.engine === "codex")
+              session.codexDeletedAt = session.nativeDeletedAt;
             this.save();
           }
           await removeWorkspace(session.id);

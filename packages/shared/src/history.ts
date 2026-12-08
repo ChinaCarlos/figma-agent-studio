@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 const ids = z
   .array(z.string().min(1))
   .min(1)
