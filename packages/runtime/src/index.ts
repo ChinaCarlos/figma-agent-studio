@@ -226,10 +226,11 @@ async function startRun(input: z.infer<typeof runSchema>) {
     throw new Error("请输入消息或添加附件。");
   const target =
     input.mode === "design"
-      ? bridge.select(
-          undefined,
-          input.instanceId ?? session?.target?.instanceId,
-        )
+      ? input.instanceId
+        ? bridge.select(undefined, input.instanceId)
+        : session?.target
+          ? bridge.resolveSessionTarget(session.target)
+          : bridge.select()
       : undefined;
   if (
     session?.target &&
@@ -724,16 +725,31 @@ const server = createServer(async (req, res) => {
     if (path === "/api/focus" && req.method === "POST") {
       const input = z
         .object({
-          instanceId: z.string(),
+          sessionId: z.string().optional(),
+          instanceId: z.string().optional(),
           nodeIds: z.array(z.string()).min(1).max(50),
         })
+        .refine((value) => Boolean(value.sessionId || value.instanceId))
         .parse(await body(req));
+      const session = input.sessionId
+        ? sessions.find((s) => s.id === input.sessionId && !s.deletedAt)
+        : undefined;
+      if (input.sessionId && !session?.target)
+        throw new Error("未找到该会话绑定的 Figma 文件，请刷新对话后重试。");
+      const target = session?.target
+        ? bridge.resolveSessionTarget(session.target)
+        : bridge.select(undefined, input.instanceId);
       await bridge.request(
-        bridge.select(undefined, input.instanceId),
+        target,
         "scroll_and_zoom_into_view",
         input.nodeIds,
         {},
       );
+      if (session && session.target?.instanceId !== target.instanceId) {
+        session.target = target;
+        save();
+        broadcastState();
+      }
       reply(req, res, 200, { ok: true });
       return;
     }

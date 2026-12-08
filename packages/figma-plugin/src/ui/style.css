@@ -848,17 +848,19 @@ h1 > span {
 .result-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 20px 0;
+  max-width: 560px;
+  gap: 8px;
+  margin: 12px 0;
 }
 .result-card {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 8px;
+  min-width: 0;
   text-align: left;
   border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 13px;
+  border-radius: 8px;
+  padding: 8px 10px;
   background: var(--surface);
 }
 .result-card:hover {
@@ -868,25 +870,34 @@ h1 > span {
 .result-icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 43px;
+  width: 28px;
+  height: 28px;
   background: var(--accent-soft);
   color: var(--accent);
-  border-radius: 7px;
+  border-radius: 6px;
   flex-shrink: 0;
+}
+.result-copy {
+  min-width: 0;
 }
 .result-card strong {
   display: block;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 18px;
   font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .result-card span {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 14px;
   color: var(--muted);
 }
 .result-card > svg {
+  flex-shrink: 0;
   margin-left: auto;
   color: var(--accent);
 }

@@ -495,9 +495,10 @@ function App() {
   }
   async function focus(nodeIds: string[]) {
     if (!session?.target) return;
+    setError("");
     try {
       await api("/api/focus", {
-        instanceId: session.target.instanceId,
+        sessionId: session.id,
         nodeIds,
       });
     } catch (e) {
@@ -747,7 +748,7 @@ function App() {
         <div className="composer-area">
           {error && (
             <div className="error-banner" role="alert">
-              <span>{error}</span>
+              <span>{serviceText(error)}</span>
               <button
                 className="icon-button"
                 aria-label={t("关闭提示")}
@@ -1355,16 +1356,34 @@ function RunView({
           )}
         </div>
         {derived.loadedSkills.length > 0 && (
-          <div className="loaded-skills" aria-label={t("本次已读取的技能")}>
-            {derived.loadedSkills.map((skill) => (
-              <span
-                key={skill.id}
-                title={`${skill.repository} · ${skill.revision}`}
-              >
-                {skill.name} · {skill.cacheHit ? t("本地缓存") : t("已下载")}
-              </span>
-            ))}
-          </div>
+          <details className="loaded-skills">
+            <summary>
+              <Layers size={12} aria-hidden="true" />
+              <span>{t("已读取 {0} 个技能", derived.loadedSkills.length)}</span>
+              <ChevronDown
+                size={12}
+                className="loaded-skills-chevron"
+                aria-hidden="true"
+              />
+            </summary>
+            <ul
+              className="loaded-skills-list"
+              aria-label={t("本次已读取的技能")}
+              tabIndex={0}
+            >
+              {derived.loadedSkills.map((skill) => (
+                <li
+                  key={skill.id}
+                  title={`${skill.repository} · ${skill.revision}`}
+                >
+                  <span className="loaded-skill-name">{skill.name}</span>
+                  <span className="loaded-skill-source">
+                    {skill.cacheHit ? t("本地缓存") : t("已下载")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
         <details className="thought-card" open={busy ? true : undefined}>
           <summary>
@@ -1489,16 +1508,17 @@ function RunView({
               <button
                 key={s.id}
                 className="result-card"
+                title={s.title}
                 onClick={() => focus([s.id])}
               >
                 <div className="result-icon">
-                  <FileText size={19} />
+                  <FileText size={15} aria-hidden="true" />
                 </div>
-                <div>
+                <div className="result-copy">
                   <strong>{s.title}</strong>
                   <span>{t("Figma 可编辑画板")}</span>
                 </div>
-                <ArrowUpRight size={16} />
+                <ArrowUpRight size={14} aria-hidden="true" />
               </button>
             ))}
           </div>

@@ -81,6 +81,41 @@ test("page switches and ambiguous file routing fail explicitly", async () => {
   bridge.add({ ...target, instanceId: "b", fileKey: "file-b" }, () => {});
   assert.throws(() => bridge.select(), /Multiple/);
 });
+
+test("historical results resolve the live plugin after its instance ID changes", () => {
+  const bridge = new Bridge();
+  const reconnected = { ...target, instanceId: "new-instance" };
+  bridge.add(reconnected, () => {});
+  assert.deepEqual(bridge.resolveSessionTarget(target), reconnected);
+  bridge.add(
+    { ...target, instanceId: "other-file", fileKey: "file-b" },
+    () => {},
+  );
+  assert.deepEqual(bridge.resolveSessionTarget(target), reconnected);
+});
+
+test("historical result focus never falls back to a different file or page", () => {
+  const bridge = new Bridge();
+  bridge.add({ ...target, fileKey: "different-file" }, () => {});
+  assert.throws(() => bridge.resolveSessionTarget(target), /Figma 文件/);
+  bridge.remove(target.instanceId);
+  bridge.add({ ...target, pageId: "different-page" }, () => {});
+  assert.throws(() => bridge.resolveSessionTarget(target), /Figma 页面/);
+  bridge.remove(target.instanceId);
+  assert.throws(() => bridge.resolveSessionTarget(target), /Figma 文件/);
+});
+
+test("ambiguous reconnections require a choice while an original live peer remains deterministic", () => {
+  const bridge = new Bridge();
+  bridge.add({ ...target, instanceId: "new-a" }, () => {});
+  bridge.add({ ...target, instanceId: "new-b" }, () => {});
+  assert.throws(() => bridge.resolveSessionTarget(target), /多个插件连接/);
+  bridge.add(target, () => {});
+  assert.equal(
+    bridge.resolveSessionTarget(target).instanceId,
+    target.instanceId,
+  );
+});
 test("cancel rejects in-flight writes and sends cancellation to plugin", async () => {
   const bridge = new Bridge();
   const messages: any[] = [];

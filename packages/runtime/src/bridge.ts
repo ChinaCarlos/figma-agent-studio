@@ -54,6 +54,22 @@ export class Bridge {
       );
     return matches[0];
   }
+  resolveSessionTarget(bound: Target) {
+    const matches = this.list().filter(
+      (target) =>
+        target.fileKey === bound.fileKey && target.pageId === bound.pageId,
+    );
+    const original = matches.find(
+      (target) => target.instanceId === bound.instanceId,
+    );
+    if (original) return original;
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1)
+      throw new Error("该会话对应的页面有多个插件连接，请只保留一个后重试。");
+    if (this.list().some((target) => target.fileKey === bound.fileKey))
+      throw new Error(`请切回会话对应的 Figma 页面“${bound.pageName}”后重试。`);
+    throw new Error(`请在 Figma 文件“${bound.fileName}”中运行插件后重试。`);
+  }
   async request(
     target: Target,
     tool: string,

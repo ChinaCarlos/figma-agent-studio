@@ -776,6 +776,41 @@
     "ru": "Навыки этого запроса",
     "fr": "Skills utilisés ce tour"
   },
+  "该会话对应的页面有多个插件连接，请只保留一个后重试。": {
+    "en": "Multiple plugins are connected to this conversation's page. Keep one connection and try again.",
+    "zh-TW": "此對話對應的頁面有多個外掛連線，請只保留一個後重試。",
+    "ja": "この会話のページに複数のプラグインが接続されています。接続を1つにして再試行してください。",
+    "ru": "К странице этого диалога подключено несколько плагинов. Оставьте одно подключение и повторите попытку.",
+    "fr": "Plusieurs plugins sont connectés à la page de cette conversation. Gardez une seule connexion et réessayez."
+  },
+  "请切回会话对应的 Figma 页面“{0}”后重试。": {
+    "en": "Switch back to the Figma page “{0}” for this conversation and try again.",
+    "zh-TW": "請切回對話對應的 Figma 頁面「{0}」後重試。",
+    "ja": "この会話の Figma ページ「{0}」に戻って再試行してください。",
+    "ru": "Вернитесь на страницу Figma «{0}» этого диалога и повторите попытку.",
+    "fr": "Revenez à la page Figma « {0} » de cette conversation et réessayez."
+  },
+  "请在 Figma 文件“{0}”中运行插件后重试。": {
+    "en": "Run the plugin in the Figma file “{0}” and try again.",
+    "zh-TW": "請在 Figma 檔案「{0}」中執行外掛後重試。",
+    "ja": "Figma ファイル「{0}」でプラグインを起動して再試行してください。",
+    "ru": "Запустите плагин в файле Figma «{0}» и повторите попытку.",
+    "fr": "Lancez le plugin dans le fichier Figma « {0} » et réessayez."
+  },
+  "未找到该会话绑定的 Figma 文件，请刷新对话后重试。": {
+    "en": "The Figma file linked to this conversation could not be found. Refresh the conversation and try again.",
+    "zh-TW": "找不到此對話綁定的 Figma 檔案，請重新整理對話後重試。",
+    "ja": "この会話に紐付く Figma ファイルが見つかりません。会話を再読み込みして再試行してください。",
+    "ru": "Не найден файл Figma, связанный с этим диалогом. Обновите диалог и повторите попытку.",
+    "fr": "Le fichier Figma lié à cette conversation est introuvable. Actualisez la conversation et réessayez."
+  },
+  "已读取 {0} 个技能": {
+    "en": "Skills loaded: {0}",
+    "zh-TW": "已讀取 {0} 個技能",
+    "ja": "読み込んだスキル：{0}",
+    "ru": "Прочитано навыков: {0}",
+    "fr": "Skills chargés : {0}"
+  },
   "本地缓存": {
     "en": "Cached locally",
     "zh-TW": "本機快取",
