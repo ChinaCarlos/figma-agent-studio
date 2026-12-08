@@ -1772,10 +1772,64 @@ h1 > span {
 .composer-toolbar {
   margin-top: 8px;
   gap: 6px;
+  flex-wrap: wrap;
 }
 .composer-options {
   gap: 6px;
   align-items: center;
+}
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+}
+.model-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.model-controls .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.model-choice {
+  min-width: 0;
+  max-width: 160px;
+}
+.effort-choice {
+  flex: none;
+}
+.model-controls .select-trigger.compact {
+  max-width: 100%;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.model-controls .select-trigger:hover:not(:disabled),
+.model-controls .select-trigger[data-state="open"] {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.model-controls .model-refresh {
+  width: 22px;
+  height: 28px;
+  flex: none;
+  color: var(--muted);
+}
+.model-controls .model-refresh.has-error {
+  color: #dc2626;
+}
+.composer-actions .send-button {
+  flex: none;
 }
 .composer-options .model-label {
   display: flex;

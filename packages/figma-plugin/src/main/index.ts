@@ -1,4 +1,5 @@
 import { isLocale } from "../../../shared/src/locales";
+import { modelSelectionSchema } from "../../../shared/src/models";
 import { assertManagedEdit } from "./managed-edits";
 import { isThemeId } from "../../../shared/src/themes";
 import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
@@ -28,6 +29,7 @@ void figma.clientStorage
 const instanceId = `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const storageKey = "figma-agent-studio.connection";
 const outputStyleKey = "figma-agent-studio.output-style";
+const modelSelectionKey = "figma-agent-studio.model-selection";
 let channelId = "";
 function postToUI(message: Record<string, unknown>) {
   figma.ui.postMessage({ ...message, channelId });
@@ -88,11 +90,23 @@ figma.ui.onmessage = async (message: any) => {
         .catch(() => undefined),
     });
     // Keep the theme while discarding credentials from earlier versions.
+    postToUI({
+      type: "studio.model-selection",
+      selection: await figma.clientStorage
+        .getAsync(modelSelectionKey)
+        .catch(() => undefined),
+    });
     if (saved?.token)
       await figma.clientStorage.setAsync(storageKey, { theme: saved.theme });
     return;
   }
   if (message.channelId !== channelId) return;
+  if (message.type === "studio.save-model-selection") {
+    const selection = modelSelectionSchema.safeParse(message.selection);
+    if (selection.success)
+      await figma.clientStorage.setAsync(modelSelectionKey, selection.data);
+    return;
+  }
   if (message.type === "studio.save-language" && isLocale(message.language)) {
     await figma.clientStorage.setAsync(
       "figma-agent-studio.language",

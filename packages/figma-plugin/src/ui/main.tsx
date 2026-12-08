@@ -42,6 +42,12 @@ import { usePluginWindow } from "./usePluginWindow";
 import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
+import { ModelControls } from "./ModelControls";
+import {
+  modelSelectionSchema,
+  savedModelSelection,
+  type ModelSelection,
+} from "../../../shared/src/models";
 import { Modal } from "./Modal";
 import {
   THEMES,
@@ -140,6 +146,24 @@ function App() {
     }
   });
   const styleChanged = useRef(false);
+  const modelChanged = useRef(false);
+  const [modelSelection, setModelSelection] = useState<ModelSelection>(() => {
+    try {
+      return savedModelSelection(
+        JSON.parse(localStorage.getItem("studio-model-selection") || "{}"),
+      );
+    } catch {
+      return {};
+    }
+  });
+  function changeModelSelection(value: ModelSelection) {
+    modelChanged.current = true;
+    setModelSelection(value);
+    try {
+      localStorage.setItem("studio-model-selection", JSON.stringify(value));
+    } catch {}
+    post({ type: "studio.save-model-selection", selection: value });
+  }
   function changeOutputStyle(value: OutputStyle) {
     styleChanged.current = true;
     setOutputStyle(value);
@@ -324,6 +348,18 @@ function App() {
         }
       }
       if (m.type === "studio.context-error") setContextError(m.message);
+      if (m.type === "studio.model-selection" && !modelChanged.current) {
+        const restored = modelSelectionSchema.safeParse(m.selection);
+        if (restored.success) {
+          setModelSelection(restored.data);
+          try {
+            localStorage.setItem(
+              "studio-model-selection",
+              JSON.stringify(restored.data),
+            );
+          } catch {}
+        }
+      }
       if (m.type === "studio.output-style" && !styleChanged.current)
         setOutputStyle(savedOutputStyle(m.outputStyle));
       if (
@@ -485,6 +521,7 @@ function App() {
         attachments: attachments.uploads(),
         mode: effectiveMode,
         outputStyle,
+        modelSelection,
         sessionId: selected ?? undefined,
         instanceId: selectedTarget?.instanceId,
       });
@@ -903,44 +940,50 @@ function App() {
                     ]}
                   />
                 </div>
-                <span className="model-label">
-                  <Sparkles size={10} aria-hidden="true" />
-                  {t("Codex \u00B7 生成效果")}
-                </span>
               </div>
-              {running ? (
-                <button
-                  className="send-button stop"
-                  aria-label={t("停止任务")}
-                  onClick={() => void api("/api/stop", {}).catch(report)}
-                >
-                  <Square
-                    size={11}
-                    fill="currentColor"
-                    strokeWidth={0}
-                    aria-hidden="true"
-                  />
-                </button>
-              ) : (
-                <button
-                  className="send-button"
-                  aria-label={t("发送消息")}
-                  disabled={
-                    (!input.trim() && !attachments.items.length) ||
-                    attachments.reading ||
-                    sending ||
-                    !cliReady ||
-                    Boolean(session?.deletionPending)
-                  }
-                  onClick={() => void submit()}
-                >
-                  {sending ? (
-                    <LoaderCircle size={18} className="spin" />
-                  ) : (
-                    <ArrowUp size={20} />
-                  )}
-                </button>
-              )}
+              <div className="composer-actions">
+                <ModelControls
+                  ready={cliReady}
+                  busy={running || sending}
+                  selection={modelSelection}
+                  activeModel={activeRun?.cliModel}
+                  onChange={changeModelSelection}
+                  api={api}
+                />
+                {running ? (
+                  <button
+                    className="send-button stop"
+                    aria-label={t("停止任务")}
+                    onClick={() => void api("/api/stop", {}).catch(report)}
+                  >
+                    <Square
+                      size={11}
+                      fill="currentColor"
+                      strokeWidth={0}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ) : (
+                  <button
+                    className="send-button"
+                    aria-label={t("发送消息")}
+                    disabled={
+                      (!input.trim() && !attachments.items.length) ||
+                      attachments.reading ||
+                      sending ||
+                      !cliReady ||
+                      Boolean(session?.deletionPending)
+                    }
+                    onClick={() => void submit()}
+                  >
+                    {sending ? (
+                      <LoaderCircle size={18} className="spin" />
+                    ) : (
+                      <ArrowUp size={20} />
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
           <div

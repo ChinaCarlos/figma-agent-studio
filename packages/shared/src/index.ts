@@ -168,6 +168,7 @@ export type Run = {
   prompt: string;
   mode: "design" | "plan";
   outputStyle?: import("./generation.js").OutputStyle;
+  cliModel?: import("./models.js").ModelSelection;
   status: "running" | "completed" | "failed" | "interrupted";
   events: AgentEvent[];
   startedAt: string;

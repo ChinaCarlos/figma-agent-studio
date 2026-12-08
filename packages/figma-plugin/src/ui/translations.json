@@ -2546,5 +2546,194 @@
     "ja": "ローカルファイルがありません。削除して再度アップロードしてください。",
     "ru": "Локальные файлы отсутствуют. Удалите пакет и загрузите заново.",
     "fr": "Des fichiers locaux manquent. Désinstallez puis importez à nouveau."
+  },
+  "无推理": {
+    "en": "None",
+    "zh-TW": "無推理",
+    "ja": "なし",
+    "ru": "Нет",
+    "fr": "Aucun"
+  },
+  "最低": {
+    "en": "Minimal",
+    "zh-TW": "最低",
+    "ja": "最小",
+    "ru": "Минимум",
+    "fr": "Minimal"
+  },
+  "低": {
+    "en": "Low",
+    "zh-TW": "低",
+    "ja": "低",
+    "ru": "Низкая",
+    "fr": "Faible"
+  },
+  "中": {
+    "en": "Medium",
+    "zh-TW": "中",
+    "ja": "中",
+    "ru": "Средняя",
+    "fr": "Moyen"
+  },
+  "高": {
+    "en": "High",
+    "zh-TW": "高",
+    "ja": "高",
+    "ru": "Высокая",
+    "fr": "Élevé"
+  },
+  "特高": {
+    "en": "Extra high",
+    "zh-TW": "特高",
+    "ja": "特高",
+    "ru": "Очень высокая",
+    "fr": "Très élevé"
+  },
+  "最大": {
+    "en": "Max",
+    "zh-TW": "最大",
+    "ja": "最大",
+    "ru": "Максимум",
+    "fr": "Maximum"
+  },
+  "极高": {
+    "en": "Ultra",
+    "zh-TW": "極高",
+    "ja": "ウルトラ",
+    "ru": "Ультра",
+    "fr": "Ultra"
+  },
+  "跟随 CLI 配置": {
+    "en": "Follow CLI settings",
+    "zh-TW": "跟隨 CLI 設定",
+    "ja": "CLI 設定に従う",
+    "ru": "Настройки CLI",
+    "fr": "Suivre les réglages CLI"
+  },
+  "来自 CLI 配置": {
+    "en": "From CLI settings",
+    "zh-TW": "來自 CLI 設定",
+    "ja": "CLI 設定から取得",
+    "ru": "Из настроек CLI",
+    "fr": "Depuis les réglages CLI"
+  },
+  "默认强度": {
+    "en": "Default effort",
+    "zh-TW": "預設強度",
+    "ja": "既定の推論強度",
+    "ru": "По умолчанию",
+    "fr": "Intensité par défaut"
+  },
+  "默认": {
+    "en": "Default",
+    "zh-TW": "預設",
+    "ja": "既定",
+    "ru": "По умолчанию",
+    "fr": "Par défaut"
+  },
+  "优先使用 CLI 配置，否则使用模型默认值。": {
+    "en": "Use CLI settings when supported; otherwise use the model default.",
+    "zh-TW": "優先使用 CLI 設定，否則使用模型預設值。",
+    "ja": "対応する CLI 設定、またはモデルの既定値を使用します。",
+    "ru": "Используются совместимые настройки CLI или значение модели по умолчанию.",
+    "fr": "Utiliser les réglages CLI compatibles, sinon la valeur par défaut du modèle."
+  },
+  "模型与推理强度": {
+    "en": "Model and reasoning effort",
+    "zh-TW": "模型與推理強度",
+    "ja": "モデルと推論強度",
+    "ru": "Модель и глубина рассуждений",
+    "fr": "Modèle et intensité du raisonnement"
+  },
+  "任务执行中，完成或停止后可切换。": {
+    "en": "Switch after the task finishes or stops.",
+    "zh-TW": "任務執行中，完成或停止後可切換。",
+    "ja": "タスクの完了または停止後に切り替えられます。",
+    "ru": "Переключение доступно после завершения или остановки задачи.",
+    "fr": "Changer après la fin ou l’arrêt de la tâche."
+  },
+  "通过 Codex CLI 切换，下一轮生效并保留会话上下文。": {
+    "en": "Switch through Codex CLI for the next turn, keeping chat context.",
+    "zh-TW": "透過 Codex CLI 切換，下一輪生效並保留對話上下文。",
+    "ja": "Codex CLI で切り替え、文脈を保持したまま次のターンに適用します。",
+    "ru": "Переключение через Codex CLI со следующего хода с сохранением контекста.",
+    "fr": "Changer via Codex CLI au prochain tour en conservant le contexte."
+  },
+  "Codex 模型": {
+    "en": "Codex model",
+    "zh-TW": "Codex 模型",
+    "ja": "Codex モデル",
+    "ru": "Модель Codex",
+    "fr": "Modèle Codex"
+  },
+  "读取模型…": {
+    "en": "Loading models…",
+    "zh-TW": "讀取模型…",
+    "ja": "モデルを取得中…",
+    "ru": "Загрузка моделей…",
+    "fr": "Chargement des modèles…"
+  },
+  "CLI 默认": {
+    "en": "CLI default",
+    "zh-TW": "CLI 預設",
+    "ja": "CLI の既定",
+    "ru": "По умолчанию CLI",
+    "fr": "Défaut CLI"
+  },
+  "推理强度": {
+    "en": "Reasoning effort",
+    "zh-TW": "推理強度",
+    "ja": "推論強度",
+    "ru": "Глубина рассуждений",
+    "fr": "Intensité du raisonnement"
+  },
+  "重试读取模型": {
+    "en": "Retry loading models",
+    "zh-TW": "重試讀取模型",
+    "ja": "モデル取得を再試行",
+    "ru": "Повторить загрузку моделей",
+    "fr": "Réessayer le chargement"
+  },
+  "刷新 CLI 模型与配置": {
+    "en": "Refresh CLI models and settings",
+    "zh-TW": "重新整理 CLI 模型與設定",
+    "ja": "CLI のモデルと設定を更新",
+    "ru": "Обновить модели и настройки CLI",
+    "fr": "Actualiser les modèles et réglages CLI"
+  },
+  "所选模型已不可用，请刷新模型列表并重新选择。": {
+    "en": "This model is unavailable. Refresh the list and select again.",
+    "zh-TW": "所選模型已無法使用，請重新整理模型列表並重新選擇。",
+    "ja": "このモデルは利用できません。一覧を更新して再選択してください。",
+    "ru": "Модель недоступна. Обновите список и выберите снова.",
+    "fr": "Ce modèle est indisponible. Actualisez la liste et choisissez à nouveau."
+  },
+  "当前模型不支持所选推理强度，请重新选择。": {
+    "en": "This model does not support the selected effort. Choose another level.",
+    "zh-TW": "目前模型不支援所選推理強度，請重新選擇。",
+    "ja": "このモデルは選択した推論強度に対応していません。再選択してください。",
+    "ru": "Модель не поддерживает выбранную глубину. Выберите другой уровень.",
+    "fr": "Ce modèle ne prend pas en charge cette intensité. Choisissez un autre niveau."
+  },
+  "Codex CLI 返回了无效的模型列表。": {
+    "en": "Codex CLI returned an invalid model list.",
+    "zh-TW": "Codex CLI 傳回無效的模型列表。",
+    "ja": "Codex CLI が無効なモデル一覧を返しました。",
+    "ru": "Codex CLI вернул некорректный список моделей.",
+    "fr": "Codex CLI a renvoyé une liste de modèles invalide."
+  },
+  "Codex CLI 模型分页异常，请更新 CLI 后重试。": {
+    "en": "Invalid Codex CLI model pagination. Update CLI and retry.",
+    "zh-TW": "Codex CLI 模型分頁異常，請更新 CLI 後重試。",
+    "ja": "Codex CLI のページ分割が無効です。CLI を更新して再試行してください。",
+    "ru": "Ошибка пагинации Codex CLI. Обновите CLI и повторите.",
+    "fr": "Pagination Codex CLI invalide. Mettez à jour le CLI et réessayez."
+  },
+  "Codex CLI 未提供默认模型，请先配置 CLI。": {
+    "en": "Codex CLI has no default model. Configure CLI first.",
+    "zh-TW": "Codex CLI 未提供預設模型，請先設定 CLI。",
+    "ja": "Codex CLI に既定のモデルがありません。先に CLI を設定してください。",
+    "ru": "В Codex CLI нет модели по умолчанию. Настройте CLI.",
+    "fr": "Codex CLI n’a pas de modèle par défaut. Configurez d’abord le CLI."
   }
 }

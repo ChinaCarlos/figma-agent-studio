@@ -25,6 +25,11 @@ import { detectCodex } from "./codex-status.js";
 import { CodexAgent, normalizeEvent } from "./agent.js";
 import { instructions, turnInstructions } from "./instructions.js";
 import { resumeDesignThread } from "./thread-context.js";
+import { ModelCatalogCache, readModelCatalog } from "./models.js";
+import {
+  modelSelectionSchema,
+  resolveModelSelection,
+} from "../../shared/src/models.js";
 import {
   outputStyleSchema,
   outputStyleLabels,
@@ -62,6 +67,22 @@ mkdirSync(local, { recursive: true, mode: 0o700 });
 const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
 const skillLibrary = new SkillLibrary(join(local, "skills"));
+const modelCatalog = new ModelCatalogCache(async () => {
+  const agent = new CodexAgent({
+    root,
+    cwd: root,
+    port: config.runtimePort,
+    token: "",
+    maintenance: true,
+    requestTimeoutMs: 20000,
+  });
+  try {
+    await agent.start();
+    return await readModelCatalog(agent, root);
+  } finally {
+    agent.stop();
+  }
+});
 const sessions = history.sessions;
 for (const session of sessions)
   for (const run of session.runs)
@@ -209,6 +230,7 @@ const runSchema = z.object({
   mode: z.enum(["design", "plan"]),
   outputStyle: outputStyleSchema.default("visual"),
   instanceId: z.string().optional(),
+  modelSelection: modelSelectionSchema.default({}),
 });
 async function startRun(input: z.infer<typeof runSchema>) {
   const status = await refreshCodex();
@@ -329,6 +351,13 @@ async function startRun(input: z.infer<typeof runSchema>) {
     try {
       await agent.start();
       if (active !== current) return;
+      const cliModel = resolveModelSelection(
+        await readModelCatalog(agent, cwd),
+        input.modelSelection,
+      );
+      if (active !== current) return;
+      run.cliModel = cliModel;
+      broadcastState();
       event(current.session, run, "status", {
         message: `正在读取「${outputStyleLabels[input.outputStyle]}」所需的 Skills…`,
       });
@@ -362,6 +391,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
         current.session,
         cwd,
         developerInstructions,
+        cliModel,
       );
       if (active !== current) return;
       Object.assign(current.session, threadContext);
@@ -371,6 +401,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
       });
       const text = `${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}`;
       const responseTurn = await agent.call("turn/start", {
+        ...cliModel,
         threadId: current.session.threadId,
         input: turnInput(text, local, current.session.id, run),
         summary: "auto",
@@ -577,6 +608,19 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/api/state") {
       reply(req, res, 200, { ok: true, data: state() });
+      return;
+    }
+    if (
+      path === "/api/models" &&
+      (req.method === "GET" || req.method === "POST")
+    ) {
+      const status = await refreshCodex();
+      if (status.status !== "available")
+        throw new Error("Codex CLI 尚未就绪。");
+      reply(req, res, 200, {
+        ok: true,
+        data: await modelCatalog.get(req.method === "POST"),
+      });
       return;
     }
     if (path === "/api/skills" && req.method === "GET") {

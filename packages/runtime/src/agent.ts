@@ -29,6 +29,7 @@ export class CodexAgent {
       port: number;
       token: string;
       maintenance?: boolean;
+      requestTimeoutMs?: number;
       mode?: "design" | "plan";
     },
   ) {}
@@ -58,7 +59,6 @@ export class CodexAgent {
         "-c",
         `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TASK_TOKEN","FIGMA_STUDIO_PORT"]${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
       );
-    args.push("-c", 'model_reasoning_effort="medium"');
     this.proc = spawn(process.env.CODEX_BIN || "codex", args, {
       cwd: this.options.cwd,
       env: {
@@ -120,7 +120,7 @@ export class CodexAgent {
       const timer = setTimeout(() => {
         this.requests.delete(id);
         reject(new Error(`Codex ${method} timed out`));
-      }, 90000);
+      }, this.options.requestTimeoutMs ?? 90000);
       this.requests.set(id, { resolve, reject, timer });
       try {
         this.write({ id, method, params });

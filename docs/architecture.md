@@ -33,6 +33,10 @@ flowchart LR
 
 首次使用 `thread/start`，后续使用持久化的 thread ID 执行 `thread/resume`。stdout 按 JSONL 解析通知和双向请求。最终 assistant item 覆盖同 ID 的增量文本。原始推理内容不会进入 UI；只转发公开摘要。
 
+模型入口通过本地 `/api/models` 调用 CLI 的 `model/list` 和 `config/read`，读取公开目录与有效配置。读取用 maintenance 子进程，不启动推理、不加载 MCP；成功目录缓存 5 分钟，并合并并发刷新。返回浏览器的内容只有模型 ID、名称、支持的推理强度及默认值，不包含 provider 配置或鉴权信息。自定义 provider 的默认模型即使不在 CLI 目录里也保留原 ID，不虚构它支持的强度。
+
+每轮使用实际任务子进程重新读取有效配置并校验选择，通过 `thread/start` / `thread/resume` 的 `model`、`config.model_reasoning_effort` 以及 `turn/start` 的 `model` / `effort` 显式传递，防止恢复旧会话时沿用错误参数。移除原先强制 medium 的启动参数。沿用用户 CLI 的 provider、代理和认证，不增加任何供应商 HTTP 调用，也不写全局 `config.toml`。本轮参数保存在 Run.cliModel，旧记录保持兼容。
+
 当前只实现 app-server 适配器。公司代理是否允许这种调用方式必须由真实请求验证，不把普通 CLI 成功当作 app-server 已验证。exec 兼容适配器在路线图中列出。
 
 ## 本地通信和任务范围

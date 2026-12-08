@@ -11,6 +11,7 @@ export function Select({
   disabled,
   icon,
   compact = false,
+  valueLabel,
 }: {
   label: string;
   value: string;
@@ -19,6 +20,7 @@ export function Select({
   disabled?: boolean;
   icon?: ReactNode;
   compact?: boolean;
+  valueLabel?: string;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [container, setContainer] = useState<HTMLElement>();
@@ -42,7 +44,7 @@ export function Select({
         aria-label={label}
       >
         {icon}
-        <Primitive.Value />
+        <Primitive.Value>{valueLabel}</Primitive.Value>
         <Primitive.Icon>
           <ChevronDown size={14} aria-hidden="true" />
         </Primitive.Icon>

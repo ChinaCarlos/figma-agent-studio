@@ -1,16 +1,22 @@
 import { createHash } from "node:crypto";
+import type { ModelSelection } from "../../shared/src/models.js";
 
 export async function resumeDesignThread(
   agent: { call: (method: string, params: any) => Promise<any> },
   session: { threadId?: string; instructionHash?: string },
   cwd: string,
   developerInstructions: string,
+  selection?: ModelSelection,
 ) {
   const hash = createHash("sha256").update(developerInstructions).digest("hex");
   const config = {
     cwd,
     sandbox: "workspace-write",
     approvalPolicy: "on-request",
+    ...(selection?.model ? { model: selection.model } : {}),
+    ...(selection?.effort
+      ? { config: { model_reasoning_effort: selection.effort } }
+      : {}),
   };
   const response = session.threadId
     ? await agent.call("thread/resume", {
