@@ -1,4 +1,24 @@
 export const DEFAULT_WINDOW_SIZE = { width: 480, height: 760 };
+export const MINI_WINDOW_SIZE = { width: 400, height: 52 };
+export type WindowMode = "full" | "mini";
+export type PluginWindowState = {
+  width: number;
+  height: number;
+  mode: WindowMode;
+};
+
+// Width and height always describe the full window, never the mini strip.
+export function savedWindowState(value: unknown): PluginWindowState {
+  const saved = value as Partial<PluginWindowState> | null | undefined;
+  return {
+    ...clampWindowSize(saved?.width, saved?.height),
+    mode: saved?.mode === "mini" ? "mini" : "full",
+  };
+}
+
+export function visibleWindowSize(state: PluginWindowState) {
+  return state.mode === "mini" ? MINI_WINDOW_SIZE : state;
+}
 export const WINDOW_LIMITS = {
   minWidth: 360,
   maxWidth: 1600,

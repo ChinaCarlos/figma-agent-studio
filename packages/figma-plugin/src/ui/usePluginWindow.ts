@@ -1,7 +1,30 @@
-import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import { clampWindowSize as clampSize } from "../../../shared/src/window-size";
-export function usePluginWindow(embedded: boolean, post: (value: any) => void) {
+import { readPluginMessage } from "../../../shared/src/plugin-channel";
+export function usePluginWindow(
+  embedded: boolean,
+  post: (value: any) => void,
+  channelId: string,
+) {
+  const [mini, setMini] = useState(() => {
+    if (embedded) return false;
+    try {
+      return localStorage.getItem("studio-window-mode") === "mini";
+    } catch {
+      return false;
+    }
+  });
+  const modeChanged = useRef(false);
+  useEffect(() => {
+    if (!embedded) return;
+    const receive = (event: MessageEvent) => {
+      const message = readPluginMessage(event.data, channelId);
+      if (message?.type === "studio.window-state" && !modeChanged.current)
+        setMini(message.mode === "mini");
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [embedded, channelId]);
   const [size, setSize] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -31,11 +54,12 @@ export function usePluginWindow(embedded: boolean, post: (value: any) => void) {
     };
   }, []);
   function resize(width: number, height: number, persist = true) {
+    if (mini) return;
     const next = clampSize(width, height);
     if (embedded) post({ type: "studio.resize", ...next, persist });
   }
   function start(event: React.PointerEvent<HTMLButtonElement>) {
-    if (!embedded || event.button !== 0) return;
+    if (!embedded || mini || event.button !== 0) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.screenX, y: event.screenY, ...size, last: size };
@@ -79,7 +103,23 @@ export function usePluginWindow(embedded: boolean, post: (value: any) => void) {
       );
     }
   }
+  function changeMini(value: boolean) {
+    modeChanged.current = true;
+    cancelAnimationFrame(animation.current);
+    drag.current = null;
+    setResizing(false);
+    setMini(value);
+    const mode = value ? "mini" : "full";
+    if (embedded) post({ type: "studio.window-mode", mode, ...size });
+    else {
+      try {
+        localStorage.setItem("studio-window-mode", mode);
+      } catch {}
+    }
+  }
   return {
+    mini,
+    changeMini,
     size,
     resizing,
     resize,

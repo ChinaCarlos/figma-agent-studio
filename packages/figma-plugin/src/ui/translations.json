@@ -3071,5 +3071,19 @@
     "ja": "コピーテキストを閉じる",
     "ru": "Закрыть текст для копирования",
     "fr": "Fermer le texte à copier"
+  },
+  "切换到 mini 模式": {
+    "en": "Switch to mini mode",
+    "zh-TW": "切換至 mini 模式",
+    "ja": "ミニモードに切り替え",
+    "ru": "Включить мини-режим",
+    "fr": "Passer en mode mini"
+  },
+  "恢复完整模式": {
+    "en": "Restore full view",
+    "zh-TW": "恢復完整模式",
+    "ja": "通常表示に戻す",
+    "ru": "Вернуть полный вид",
+    "fr": "Rétablir la vue complète"
   }
 }

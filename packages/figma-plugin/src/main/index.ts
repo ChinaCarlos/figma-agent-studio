@@ -7,6 +7,8 @@ import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
 import {
   DEFAULT_WINDOW_SIZE,
   clampWindowSize,
+  savedWindowState,
+  visibleWindowSize,
 } from "../../../shared/src/window-size";
 import {
   applyDesign,
@@ -18,12 +20,25 @@ import {
 figma.showUI(__html__, { ...DEFAULT_WINDOW_SIZE, themeColors: true });
 const windowStorageKey = "figma-agent-studio.window";
 let windowChanged = false;
-void figma.clientStorage
+let windowState = savedWindowState(undefined);
+let windowSaves = Promise.resolve();
+function applyWindowState() {
+  const size = visibleWindowSize(windowState);
+  figma.ui.resize(size.width, size.height);
+}
+function saveWindowState() {
+  const snapshot = { ...windowState };
+  windowSaves = windowSaves
+    .catch(() => {})
+    .then(() => figma.clientStorage.setAsync(windowStorageKey, snapshot));
+  return windowSaves.catch(() => {});
+}
+const windowReady = figma.clientStorage
   .getAsync(windowStorageKey)
   .then((saved) => {
     if (saved && !windowChanged) {
-      const size = clampWindowSize(saved.width, saved.height);
-      figma.ui.resize(size.width, size.height);
+      windowState = savedWindowState(saved);
+      applyWindowState();
     }
   })
   .catch(() => {});
@@ -69,6 +84,8 @@ figma.ui.onmessage = async (message: any) => {
       return;
     channelId = message.channelId;
     postContext();
+    await windowReady;
+    postToUI({ type: "studio.window-state", ...windowState });
     const saved = await figma.clientStorage
       .getAsync(storageKey)
       .catch(() => undefined);
@@ -113,6 +130,21 @@ figma.ui.onmessage = async (message: any) => {
     return;
   }
   if (message.channelId !== channelId) return;
+  if (message.type === "studio.window-mode") {
+    if (message.mode !== "full" && message.mode !== "mini") return;
+    windowChanged = true;
+    if (windowState.mode === "full" && message.mode === "mini") {
+      windowState = {
+        ...windowState,
+        ...clampWindowSize(message.width, message.height),
+      };
+    }
+    windowState = { ...windowState, mode: message.mode };
+    applyWindowState();
+    postToUI({ type: "studio.window-state", ...windowState });
+    await saveWindowState();
+    return;
+  }
   if (message.type === "studio.save-engines") {
     const preferences = enginePreferencesSchema.safeParse(message.preferences);
     if (preferences.success)
@@ -164,11 +196,13 @@ figma.ui.onmessage = async (message: any) => {
     return;
   }
   if (message.type === "studio.resize") {
+    // Ignore late drag events while minimized; they must not replace full size.
+    if (windowState.mode === "mini") return;
     windowChanged = true;
     const size = clampWindowSize(message.width, message.height);
-    figma.ui.resize(size.width, size.height);
-    if (message.persist !== false)
-      await figma.clientStorage.setAsync(windowStorageKey, size);
+    windowState = { ...size, mode: "full" };
+    applyWindowState();
+    if (message.persist !== false) await saveWindowState();
     return;
   }
   if (message.type !== "bridge.request") return;

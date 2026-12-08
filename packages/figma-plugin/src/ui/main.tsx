@@ -11,6 +11,8 @@ import {
   ChevronDown,
   Maximize2,
   Minimize2,
+  PanelTopClose,
+  PanelTopOpen,
   MoveDownRight,
   Palette,
   FileText,
@@ -39,6 +41,7 @@ import type {
 } from "../../../shared/src/index";
 import "./style.css";
 import { usePluginWindow } from "./usePluginWindow";
+import { MINI_WINDOW_SIZE } from "../../../shared/src/window-size";
 import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
@@ -261,7 +264,8 @@ function App() {
   const attachments = useAttachments(report);
   const [dragging, setDragging] = useState(false);
   const [historyModal, setHistoryModal] = useState(false);
-  const pluginWindow = usePluginWindow(embedded, post);
+  const pluginWindow = usePluginWindow(embedded, post, channelId);
+  const mini = pluginWindow.mini;
   const compact = pluginWindow.size.width < 900;
   useEffect(() => setSidebar(false), [compact]);
   const sidebarRef = useRef<HTMLElement>(null);
@@ -650,6 +654,13 @@ function App() {
     <div
       className={`app ${sidebar ? "sidebar-open" : ""} ${pluginWindow.resizing ? "resizing" : ""}`}
       data-layout={compact ? "compact" : "wide"}
+      data-window-mode={mini ? "mini" : "full"}
+      style={
+        {
+          "--mini-width": `${MINI_WINDOW_SIZE.width}px`,
+          "--mini-height": `${MINI_WINDOW_SIZE.height}px`,
+        } as React.CSSProperties
+      }
     >
       {sidebar && compact && (
         <button
@@ -752,14 +763,31 @@ function App() {
             <button
               className="local-tag"
               onClick={() => {
+                if (mini) {
+                  pluginWindow.changeMini(false);
+                  if (running) return;
+                }
                 setSettingsTab("mcp");
                 setSettings(true);
               }}
-              aria-label={t("查看连接状态")}
+              aria-label={
+                mini && running ? t("恢复完整模式") : t("查看连接状态")
+              }
             >
-              <span className="status-part">
+              <span className="status-part" aria-live="polite">
                 <span className={`dot ${cliReady ? "online" : ""}`} />
-                {connectionLabel}
+                <span
+                  className="status-label"
+                  title={
+                    mini && connected && activeRun
+                      ? progressLabel(activeRun)
+                      : connectionHint || connectionLabel
+                  }
+                >
+                  {mini && connected && activeRun
+                    ? progressLabel(activeRun)
+                    : connectionLabel}
+                </span>
               </span>
               <span className="status-separator" />
               <span className="status-part">
@@ -767,7 +795,7 @@ function App() {
                 Bridge {canGenerate ? t("已连接") : t("未连接")}
               </span>
             </button>
-            {embedded && (
+            {embedded && !mini && (
               <button
                 className="icon-button"
                 aria-label={compact ? t("切换宽屏布局") : t("切换紧凑布局")}
@@ -781,12 +809,26 @@ function App() {
                 {compact ? <Maximize2 size={17} /> : <Minimize2 size={17} />}
               </button>
             )}
+            {!mini && (
+              <button
+                className="icon-button"
+                aria-label={t("连接与设置")}
+                onClick={() => setSettings(true)}
+              >
+                <Settings2 size={17} />
+              </button>
+            )}
             <button
-              className="icon-button"
-              aria-label={t("连接与设置")}
-              onClick={() => setSettings(true)}
+              className="icon-button window-mode-toggle"
+              aria-label={mini ? t("恢复完整模式") : t("切换到 mini 模式")}
+              title={mini ? t("恢复完整模式") : t("切换到 mini 模式")}
+              aria-pressed={mini}
+              onClick={() => {
+                setSidebar(false);
+                pluginWindow.changeMini(!mini);
+              }}
             >
-              <Settings2 size={17} />
+              {mini ? <PanelTopOpen size={17} /> : <PanelTopClose size={17} />}
             </button>
           </div>
         </header>
@@ -1160,7 +1202,7 @@ function App() {
           </p>
         </div>
       </aside>
-      {embedded && (
+      {embedded && !mini && (
         <button
           className="resize-handle"
           disabled={settings || historyModal || (sidebar && compact)}

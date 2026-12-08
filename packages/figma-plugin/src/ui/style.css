@@ -1516,6 +1516,15 @@ h1 > span {
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  min-width: 0;
+}
+.status-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-part .dot {
+  flex-shrink: 0;
 }
 .status-separator {
   width: 1px;
@@ -2404,4 +2413,141 @@ html[data-theme="light"] .sidebar {
 }
 .mcp-manual-copy > button {
   float: right;
+}
+
+/* Keep the workspace mounted so minimizing preserves drafts and connections. */
+.app[data-window-mode="mini"] {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, var(--mini-width));
+  height: var(--mini-height);
+}
+[data-window-mode="mini"] > .sidebar,
+[data-window-mode="mini"] > .inspector,
+[data-window-mode="mini"] > .drawer-scrim,
+[data-window-mode="mini"] main > :not(header),
+[data-window-mode="mini"] .mobile-menu {
+  display: none;
+}
+[data-window-mode="mini"] header {
+  min-height: var(--mini-height);
+  padding: 6px 10px;
+  border-bottom: 0;
+}
+[data-window-mode="mini"] .header-title {
+  flex: 0 1 auto;
+  gap: 8px;
+}
+[data-window-mode="mini"] .header-subtitle {
+  display: none;
+}
+[data-window-mode="mini"] .header-right {
+  flex: 1;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.local-tag {
+  min-width: 0;
+}
+.status-part:last-child {
+  flex-shrink: 0;
+}
+[data-window-mode="mini"] .local-tag {
+  font-size: 11px;
+  padding: 5px 7px;
+  min-height: 28px;
+  gap: 5px;
+}
+[data-window-mode="mini"] .window-mode-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+}
+@media (max-width: 600px) {
+  [data-window-mode="full"] .header-right .icon-button {
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+  }
+  [data-window-mode="mini"] .header-subtitle {
+    display: none;
+  }
+  [data-window-mode="mini"] header {
+    padding-inline: 10px;
+  }
+}
+
+/* A consistent, compact control scale throughout the settings dialog. */
+.settings-modal :is(.primary-button, .settings-foot > button) {
+  min-height: 34px;
+  padding: 7px 11px;
+  gap: 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.settings-modal .icon-button {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 7px;
+}
+.settings-modal
+  :is(.primary-button, .settings-foot > button, .icon-button)
+  svg {
+  width: 14px;
+  height: 14px;
+}
+.settings-modal .settings-tabs button {
+  min-height: 30px;
+  padding: 6px 4px;
+  font-size: 12px;
+}
+.settings-modal .select-trigger {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 20px;
+  border-radius: 7px;
+}
+.settings-modal .select-option {
+  min-height: 34px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+.settings-modal .size-picker button {
+  min-height: 36px;
+  padding: 7px 9px;
+  gap: 5px;
+  font-size: 12px;
+}
+.settings-modal .theme-picker button {
+  min-height: 72px;
+  padding: 8px;
+  gap: 4px;
+}
+.settings-modal .theme-swatch,
+.settings-modal .theme-picker i {
+  height: 12px;
+}
+.settings-modal
+  :is(
+    .skill-actions,
+    .skill-entry,
+    .skill-remove-confirm,
+    .skill-source-types,
+    .mcp-install-actions
+  )
+  button {
+  min-height: 30px;
+  padding: 5px 8px;
+  gap: 4px;
+  font-size: 11px;
+  line-height: 18px;
+}
+.settings-modal
+  :is(.skill-actions, .skill-entry, .skill-remove-confirm, .mcp-install-actions)
+  button
+  svg {
+  width: 13px;
+  height: 13px;
 }
