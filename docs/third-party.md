@@ -27,3 +27,5 @@
 本项目的 `search_ui_ux_pro_max` 使用自行实现的只读 CSV 检索适配，不复制或自动执行上游 Python 搜索脚本，不宣称排序或设计系统生成与上游完全一致。返回候选结果与版本供模型判断相关性；无法匹配时明确报告。
 
 下拉选择使用 Radix UI React Select（MIT），用于一致的键盘导航、焦点和弹层行为；弹窗使用 Radix UI React Presence（MIT）管理退出动画完成后的卸载。
+
+自定义 API 助手使用 `@napi-rs/keyring` 2.1.2（MIT）访问操作系统凭据服务。该依赖只在本地 Runtime 使用，插件包不包含密钥或原生凭据模块。

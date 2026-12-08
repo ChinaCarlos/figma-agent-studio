@@ -1,4 +1,4 @@
-import { ENGINE_NAMES, type EngineId } from "./engines.js";
+import { ENGINE_NAMES, type CliEngineId } from "./engines.js";
 
 export type McpInstallation = {
   name: "figma_studio";
@@ -11,7 +11,7 @@ export type McpInstallation = {
   shell: "posix" | "powershell";
 };
 
-export function installSnippet(info: McpInstallation, engine: EngineId) {
+export function installSnippet(info: McpInstallation, engine: CliEngineId) {
   if (engine === "cursor")
     return JSON.stringify(
       { mcpServers: { [info.name]: info.server } },
@@ -56,7 +56,7 @@ export function installSnippet(info: McpInstallation, engine: EngineId) {
   return (info.shell === "powershell" ? "& " : "") + args.map(quote).join(" ");
 }
 
-export function installationPrompt(info: McpInstallation, engine: EngineId) {
+export function installationPrompt(info: McpInstallation, engine: CliEngineId) {
   return `Configure the local Figma Agent Studio MCP server for ${ENGINE_NAMES[engine]} on this computer.
 Preserve all other MCP entries. Add or update only the server named ${info.name}. Do not change authentication, model settings, or approval policies. Do not install unrelated packages.
 First verify that the Node executable and MCP script below exist. ${engine === "cursor" ? "Merge the following JSON into ~/.cursor/mcp.json (or the user's configured Cursor MCP file); do not replace the entire file." : "Use the CLI's supported MCP configuration commands. The following command adds a user-level stdio server; if that name already exists, update just that entry instead of creating a duplicate."}

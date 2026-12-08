@@ -1,6 +1,6 @@
 # Figma Agent Studio
 
-中文名称为“原型设计助手”，面向运营、产品和设计人员，在 Figma 中用对话完成设计：输入想法，由本地 Codex、Claude Code 或 Cursor CLI 结合设计 Skills 生成可编辑页面、弹窗与流程标注，再通过对话继续修改。
+中文名称为“原型设计助手”，面向运营、产品和设计人员，在 Figma 中用对话完成设计：输入想法，由本地 Codex、Claude Code、Cursor CLI 或自定义 API 助手结合设计 Skills 生成可编辑页面、弹窗与流程标注，再通过对话继续修改。
 
 这是一个独立的新项目。参考 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit) 的 MCP 与插件执行架构，复用其基础工具代码；设计规则来自 [designer-skills](https://github.com/ChinaCarlos/designer-skills)。来源和许可证见 [第三方说明](docs/third-party.md)。
 
@@ -15,7 +15,7 @@
 
 ## 启动
 
-需要 Node.js 22+、pnpm 10、Git，并安装、登录至少一种受支持的 CLI：Codex、Claude Code 或 Cursor Agent。各引擎沿用本机已有认证、代理和模型配置，不增加供应商 API Key 输入框。
+需要 Node.js 22+、pnpm 10、Git。模型可选择已安装并登录的 Codex、Claude Code、Cursor Agent CLI，也可在设置中添加兼容 OpenAI Chat Completions 的 API 助手。CLI 沿用本机认证与代理；自定义助手使用单独保存的配置和密钥。
 
 ```bash
 pnpm install
@@ -25,16 +25,17 @@ pnpm start
 
 本地服务默认地址为 `http://127.0.0.1:21998`。打开此地址可以预览 React 聊天界面；浏览器不直接拥有 Figma 画布权限。
 
-网页和 Figma 插件启动后自动连接本地服务，无需填写配对码。模型认证继续由所选本地 CLI 处理。
+网页和 Figma 插件启动后自动连接本地服务，无需填写配对码。CLI 的模型认证由对应 CLI 处理；API 助手的请求由本地 Runtime 发起。
 
 “通用”集中设置语言、插件窗口大小与主题；外观不再单列。
 
 顶部统一显示当前助手与 Figma Bridge 状态。“MCP 配置”查看本地服务和画布；“AI 助手”设置集中展示三个 CLI 的安装、登录和模型检查状态，支持重新检测、选择新对话默认引擎与填写高级可执行文件路径。“可启动”不等于模型一定可用，实际模型检查失败或需要登录会明确显示。
 
+“AI 助手”还支持添加、编辑和删除多个自定义 API 助手。名称由用户填写，最多 6 个字符；填写 Base URL、API Key 和模型后可测试真实回复、流式输出及工具调用。密钥保存在本机系统密钥库，配置保存在 `.local/api-assistants.json`。详细用法、图片支持与上下文限制见 [自定义 API 助手](docs/custom-api-assistants.md)。
+
 输入框右下方依次选择引擎、模型与推理强度。三种引擎的选择分别保存到浏览器本地缓存 / Figma clientStorage；CLI 路径保存在主机 `.local/engines.json`。模型列表来自各 CLI 原生协议，Cursor 将强度编码为模型变体，不展示不受支持的独立强度控件。运行时暂时锁定切换，停止后可修改。
 
-已有对话切换引擎，会先确认并创建关联对话，复制最近对话摘要和附件，沿用目标设计；保留原对话，不复用其他引擎的原生会话 ID。同一引擎续聊使用其原生上下文。更多实现与版本限制见 [多引擎说明](docs/multi-engine.md)。
-
+已有对话切换助手，会先确认并创建关联对话，复制最近对话摘要和附件，沿用目标设计；保留原对话，不复用其他引擎的原生会话 ID。CLI 续聊使用原生上下文；API 助手由本地 Runtime 管理有界对话历史。更多实现与版本限制见 [多引擎说明](docs/multi-engine.md)。
 
 ## 在 Figma 使用
 

@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Check, Terminal, X } from "lucide-react";
 import {
   ENGINE_NAMES,
-  engineIdSchema,
+  cliEngineIdSchema,
   type EngineId,
+  type CliEngineId,
+  isCustomEngine,
 } from "../../../shared/src/engines";
 import {
   installSnippet,
@@ -42,7 +44,9 @@ export function McpInstallation({
   info?: Installation;
   defaultEngine: EngineId;
 }) {
-  const [client, setClient] = useState<EngineId>(defaultEngine);
+  const [client, setClient] = useState<CliEngineId>(
+    isCustomEngine(defaultEngine) ? "codex" : defaultEngine,
+  );
   const [copied, setCopied] = useState<"config" | "prompt">();
   const [manual, setManual] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -92,11 +96,11 @@ export function McpInstallation({
           label={t("MCP 客户端")}
           value={client}
           onChange={(value) => {
-            setClient(value as EngineId);
+            setClient(value as CliEngineId);
             setCopied(undefined);
             setManual("");
           }}
-          options={engineIdSchema.options.map((id) => ({
+          options={cliEngineIdSchema.options.map((id) => ({
             value: id,
             label: ENGINE_NAMES[id],
           }))}

@@ -4,7 +4,10 @@ import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import {
   ENGINE_NAMES,
-  engineIdSchema,
+  cliEngineIdSchema,
+  isCustomEngine,
+  engineName,
+  type CliEngineId,
   engineSettingsSchema,
   type EngineId,
   type EngineSettings,
@@ -13,24 +16,26 @@ import {
 import { CodexEngine, codexModels } from "./codex.js";
 import { ClaudeEngine, claudeModels, deleteClaudeSession } from "./claude.js";
 import { CursorEngine, cursorModels } from "./cursor.js";
+import { ApiAssistantStore } from "../api-assistants.js";
+import { ApiEngine } from "./api.js";
 import { CodexAgent } from "../agent.js";
 import { ModelCatalogCache } from "../models.js";
 import { publicError } from "./common.js";
 import type { AgentEngine, EngineContext } from "./types.js";
 
 const execute = promisify(execFile);
-const defaults: Record<EngineId, string> = {
+const defaults: Record<CliEngineId, string> = {
   codex: "codex",
   "claude-code": "claude",
   cursor: "cursor-agent",
 };
-const envKeys: Record<EngineId, string> = {
+const envKeys: Record<CliEngineId, string> = {
   codex: "CODEX_BIN",
   "claude-code": "CLAUDE_BIN",
   cursor: "CURSOR_BIN",
 };
 export async function detectEngine(
-  id: EngineId,
+  id: CliEngineId,
   binary: string,
 ): Promise<EngineStatus> {
   const base = { id, name: ENGINE_NAMES[id], binary, auth: "unknown" as const };
@@ -83,6 +88,7 @@ export async function detectEngine(
   }
 }
 export class EngineRegistry {
+  readonly apiAssistants: ApiAssistantStore;
   settings: EngineSettings = { binaries: {} };
   private values: EngineStatus[] = [];
   private checkedAt = 0;
@@ -94,13 +100,14 @@ export class EngineRegistry {
     private local: string,
     private port: number,
   ) {
+    this.apiAssistants = new ApiAssistantStore(local);
     try {
       this.settings = engineSettingsSchema.parse(
         JSON.parse(readFileSync(join(local, "engines.json"), "utf8")),
       );
     } catch {}
   }
-  binary(id: EngineId) {
+  binary(id: CliEngineId) {
     return (
       this.settings.binaries[id] || process.env[envKeys[id]] || defaults[id]
     );
@@ -108,9 +115,9 @@ export class EngineRegistry {
   async statuses(force = false) {
     if (this.pending) return this.pending;
     if (!force && this.values.length && Date.now() - this.checkedAt < 15000)
-      return this.values;
+      return this.view();
     this.pending = Promise.all(
-      engineIdSchema.options.map((id) => detectEngine(id, this.binary(id))),
+      cliEngineIdSchema.options.map((id) => detectEngine(id, this.binary(id))),
     )
       .then((result) => {
         this.values = result.map((status) => {
@@ -126,15 +133,27 @@ export class EngineRegistry {
             : status;
         });
         this.checkedAt = Date.now();
-        return this.values;
+        return this.view();
       })
       .finally(() => {
         this.pending = undefined;
       });
     return this.pending;
   }
-  view() {
-    return this.values;
+  view(): EngineStatus[] {
+    return [
+      ...this.values,
+      ...this.apiAssistants.list().map((p): EngineStatus => ({
+        id: p.id,
+        name: p.name,
+        status: "available",
+        auth: "unknown",
+        binary: "",
+      })),
+    ];
+  }
+  name(id: EngineId) {
+    return engineName(id, this.apiAssistants.list());
   }
   configure(input: unknown) {
     const value = engineSettingsSchema.parse(input);
@@ -154,6 +173,14 @@ export class EngineRegistry {
     this.checkedAt = 0;
   }
   async models(id: EngineId, force = false) {
+    if (isCustomEngine(id)) {
+      const p = this.apiAssistants.find(id);
+      if (!p) throw Error("自定义助手已被删除，请选择其他助手。");
+      return {
+        models: [{ model: p.model, displayName: p.model, efforts: [] }],
+        defaultModel: p.model,
+      };
+    }
     if (!this.catalogs.has(id))
       this.catalogs.set(
         id,
@@ -191,6 +218,7 @@ export class EngineRegistry {
     }
   }
   create(id: EngineId, context: Omit<EngineContext, "binary">): AgentEngine {
+    if (isCustomEngine(id)) return new ApiEngine(context, this.apiAssistants);
     const full = { ...context, binary: this.binary(id) };
     return id === "codex"
       ? new CodexEngine(full)
@@ -199,6 +227,7 @@ export class EngineRegistry {
         : new CursorEngine(full);
   }
   async deleteNative(id: EngineId, threadId: string, cwd: string) {
+    if (isCustomEngine(id)) return; // API history is managed in the task directory.
     if (id === "cursor") return; // ACP history belongs to this task directory and is removed with it.
     if (id === "claude-code") return deleteClaudeSession(threadId, cwd);
     const agent = new CodexAgent({

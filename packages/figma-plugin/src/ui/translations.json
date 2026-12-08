@@ -1,4 +1,53 @@
 {
+  "助手配置正在保存或删除，请稍后重试。": {
+    "en": "Assistant settings are being saved or deleted. Please try again shortly.",
+    "zh-TW": "助手設定正在儲存或刪除，請稍後重試。",
+    "ja": "アシスタント設定を保存または削除中です。しばらくしてから再試行してください。",
+    "ru": "Настройки ассистента сохраняются или удаляются. Повторите попытку чуть позже.",
+    "fr": "Les paramètres de l’assistant sont en cours d’enregistrement ou de suppression. Réessayez dans un instant."
+  },
+  "{0}（已删除）": {
+    "en": "{0} (deleted)",
+    "zh-TW": "{0}（已刪除）",
+    "ja": "{0}（削除済み）",
+    "ru": "{0} (удалён)",
+    "fr": "{0} (supprimé)"
+  },
+  "此对话的助手已删除，请切换其他助手或新建对话。": {
+    "en": "This chat’s assistant was deleted. Switch assistants or start a new chat.",
+    "zh-TW": "此對話的助手已刪除，請切換其他助手或新增對話。",
+    "ja": "このチャットのアシスタントは削除されました。別のアシスタントに切り替えるか、新しいチャットを開始してください。",
+    "ru": "Ассистент этого чата удалён. Выберите другого ассистента или создайте новый чат.",
+    "fr": "L’assistant de cette conversation a été supprimé. Changez d’assistant ou créez une conversation."
+  },
+  "编辑": {
+    "en": "Edit",
+    "zh-TW": "編輯",
+    "ja": "編集",
+    "ru": "Изменить",
+    "fr": "Modifier"
+  },
+  "删除": {
+    "en": "Delete",
+    "zh-TW": "刪除",
+    "ja": "削除",
+    "ru": "Удалить",
+    "fr": "Supprimer"
+  },
+  "确认删除": {
+    "en": "Confirm deletion",
+    "zh-TW": "確認刪除",
+    "ja": "削除を確認",
+    "ru": "Подтвердить удаление",
+    "fr": "Confirmer la suppression"
+  },
+  "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，不同助手的原生历史不互通。": {
+    "en": "Create a linked chat with recent summaries, attachments and the current design. The original chat stays; native history is not shared between assistants.",
+    "zh-TW": "將建立關聯對話，攜帶近期摘要、附件和目前設計。原對話保留，不同助手的原生歷史不互通。",
+    "ja": "最近の要約、添付、デザインを引き継ぐ会話を作成します。元の会話は保持され、履歴は助手間で直接共有されません。",
+    "ru": "Создаётся связанный чат с недавними сводками, вложениями и дизайном. Исходный чат сохраняется; история между помощниками не передаётся.",
+    "fr": "Un chat lié reprendra les résumés récents, pièces jointes et design. Le chat initial reste ; les historiques natifs ne sont pas partagés entre assistants."
+  },
   "服务未连接": {
     "en": "Service offline",
     "zh-TW": "服務未連線",
@@ -3085,5 +3134,362 @@
     "ja": "通常表示に戻す",
     "ru": "Вернуть полный вид",
     "fr": "Rétablir la vue complète"
+  },
+  "自定义 API 助手": {
+    "en": "Custom API assistants",
+    "zh-TW": "自訂 API 助手",
+    "ja": "カスタム API アシスタント",
+    "ru": "Свои API-помощники",
+    "fr": "Assistants API personnalisés"
+  },
+  "连接你自己的模型服务，无需安装 CLI。": {
+    "en": "Connect your model service without installing a CLI.",
+    "zh-TW": "連接自己的模型服務，無需安裝 CLI。",
+    "ja": "CLI をインストールせずにモデルに接続できます。",
+    "ru": "Подключите свой сервис моделей без установки CLI.",
+    "fr": "Connectez votre service de modèles sans installer de CLI."
+  },
+  "添加助手": {
+    "en": "Add assistant",
+    "zh-TW": "新增助手",
+    "ja": "アシスタントを追加",
+    "ru": "Добавить помощника",
+    "fr": "Ajouter un assistant"
+  },
+  "工具可用": {
+    "en": "Tools ready",
+    "zh-TW": "工具可用",
+    "ja": "ツール利用可",
+    "ru": "Инструменты доступны",
+    "fr": "Outils disponibles"
+  },
+  "对话可用": {
+    "en": "Chat ready",
+    "zh-TW": "對話可用",
+    "ja": "チャット利用可",
+    "ru": "Чат доступен",
+    "fr": "Chat disponible"
+  },
+  "测试失败": {
+    "en": "Test failed",
+    "zh-TW": "測試失敗",
+    "ja": "テスト失敗",
+    "ru": "Тест не пройден",
+    "fr": "Échec du test"
+  },
+  "未测试": {
+    "en": "Not tested",
+    "zh-TW": "尚未測試",
+    "ja": "未テスト",
+    "ru": "Не проверено",
+    "fr": "Non testé"
+  },
+  "密钥已保存": {
+    "en": "Key saved",
+    "zh-TW": "金鑰已儲存",
+    "ja": "キー保存済み",
+    "ru": "Ключ сохранён",
+    "fr": "Clé enregistrée"
+  },
+  "文本输入": {
+    "en": "Text input",
+    "zh-TW": "文字輸入",
+    "ja": "テキスト入力",
+    "ru": "Текстовый ввод",
+    "fr": "Entrée texte"
+  },
+  "图片输入已启用": {
+    "en": "Image input enabled",
+    "zh-TW": "已啟用圖片輸入",
+    "ja": "画像入力が有効",
+    "ru": "Изображения включены",
+    "fr": "Images activées"
+  },
+  "测试连接": {
+    "en": "Test connection",
+    "zh-TW": "測試連線",
+    "ja": "接続をテスト",
+    "ru": "Проверить соединение",
+    "fr": "Tester la connexion"
+  },
+  "编辑助手 {0}": {
+    "en": "Edit assistant {0}",
+    "zh-TW": "編輯助手 {0}",
+    "ja": "{0} を編集",
+    "ru": "Изменить {0}",
+    "fr": "Modifier {0}"
+  },
+  "删除助手 {0}": {
+    "en": "Delete assistant {0}",
+    "zh-TW": "刪除助手 {0}",
+    "ja": "{0} を削除",
+    "ru": "Удалить {0}",
+    "fr": "Supprimer {0}"
+  },
+  "删除助手确认": {
+    "en": "Confirm assistant deletion",
+    "zh-TW": "確認刪除助手",
+    "ja": "削除の確認",
+    "ru": "Подтверждение удаления",
+    "fr": "Confirmer la suppression"
+  },
+  "删除「{0}」及其本地密钥？已有对话会保留。": {
+    "en": "Delete “{0}” and its local key? Existing chats will be kept.",
+    "zh-TW": "刪除「{0}」及本機金鑰？既有對話會保留。",
+    "ja": "「{0}」とローカルキーを削除しますか？既存の会話は保持されます。",
+    "ru": "Удалить «{0}» и его локальный ключ? Чаты сохранятся.",
+    "fr": "Supprimer « {0} » et sa clé locale ? Les chats seront conservés."
+  },
+  "添加自定义助手": {
+    "en": "Add custom assistant",
+    "zh-TW": "新增自訂助手",
+    "ja": "カスタムアシスタントを追加",
+    "ru": "Добавить своего помощника",
+    "fr": "Ajouter un assistant personnalisé"
+  },
+  "编辑自定义助手": {
+    "en": "Edit custom assistant",
+    "zh-TW": "編輯自訂助手",
+    "ja": "カスタムアシスタントを編集",
+    "ru": "Изменить помощника",
+    "fr": "Modifier l’assistant personnalisé"
+  },
+  "助手名称": {
+    "en": "Assistant name",
+    "zh-TW": "助手名稱",
+    "ja": "アシスタント名",
+    "ru": "Имя помощника",
+    "fr": "Nom de l’assistant"
+  },
+  "最多 6 个字符": {
+    "en": "Up to 6 characters",
+    "zh-TW": "最多 6 個字元",
+    "ja": "最大6文字",
+    "ru": "Не более 6 символов",
+    "fr": "6 caractères maximum"
+  },
+  "接口协议": {
+    "en": "API protocol",
+    "zh-TW": "API 協定",
+    "ja": "API プロトコル",
+    "ru": "Протокол API",
+    "fr": "Protocole API"
+  },
+  "兼容 DeepSeek 等模型服务": {
+    "en": "Compatible with DeepSeek and similar services",
+    "zh-TW": "相容 DeepSeek 等模型服務",
+    "ja": "DeepSeek などに対応",
+    "ru": "Совместимо с DeepSeek и аналогами",
+    "fr": "Compatible avec DeepSeek et services similaires"
+  },
+  "留空保留已保存的密钥": {
+    "en": "Leave blank to keep the saved key",
+    "zh-TW": "留空以保留已儲存的金鑰",
+    "ja": "空欄なら保存済みキーを保持",
+    "ru": "Оставьте пустым, чтобы сохранить ключ",
+    "fr": "Laisser vide pour conserver la clé"
+  },
+  "仅保存到本机系统密钥库": {
+    "en": "Stored only in this computer’s credential store",
+    "zh-TW": "僅儲存在本機系統金鑰庫",
+    "ja": "この端末の資格情報ストアにのみ保存",
+    "ru": "Хранится только в хранилище ОС",
+    "fr": "Conservée uniquement dans le coffre du système"
+  },
+  "模型名称": {
+    "en": "Model name",
+    "zh-TW": "模型名稱",
+    "ja": "モデル名",
+    "ru": "Имя модели",
+    "fr": "Nom du modèle"
+  },
+  "读取模型列表": {
+    "en": "Fetch models",
+    "zh-TW": "讀取模型清單",
+    "ja": "モデル一覧を取得",
+    "ru": "Получить модели",
+    "fr": "Charger les modèles"
+  },
+  "可用模型": {
+    "en": "Available models",
+    "zh-TW": "可用模型",
+    "ja": "利用可能なモデル",
+    "ru": "Доступные модели",
+    "fr": "Modèles disponibles"
+  },
+  "高级配置": {
+    "en": "Advanced options",
+    "zh-TW": "進階設定",
+    "ja": "詳細設定",
+    "ru": "Дополнительные настройки",
+    "fr": "Options avancées"
+  },
+  "超时秒数": {
+    "en": "Timeout (seconds)",
+    "zh-TW": "逾時秒數",
+    "ja": "タイムアウト（秒）",
+    "ru": "Тайм-аут (секунды)",
+    "fr": "Délai (secondes)"
+  },
+  "最大输出 Token": {
+    "en": "Max output tokens",
+    "zh-TW": "最大輸出 Token",
+    "ja": "最大出力トークン数",
+    "ru": "Макс. токенов вывода",
+    "fr": "Jetons de sortie maximum"
+  },
+  "Temperature（可选）": {
+    "en": "Temperature (optional)",
+    "zh-TW": "Temperature（選填）",
+    "ja": "Temperature（任意）",
+    "ru": "Temperature (необязательно)",
+    "fr": "Température (facultatif)"
+  },
+  "模型支持图片输入": {
+    "en": "Model supports image input",
+    "zh-TW": "模型支援圖片輸入",
+    "ja": "モデルが画像入力に対応",
+    "ru": "Модель поддерживает изображения",
+    "fr": "Le modèle accepte les images"
+  },
+  "关闭 DeepSeek 思考模式（其他服务勿勾选）": {
+    "en": "Disable DeepSeek thinking (DeepSeek only)",
+    "zh-TW": "關閉 DeepSeek 思考模式（僅適用 DeepSeek）",
+    "ja": "DeepSeek の思考モードを無効化（DeepSeek のみ）",
+    "ru": "Отключить thinking (только DeepSeek)",
+    "fr": "Désactiver thinking (DeepSeek uniquement)"
+  },
+  "附加设计偏好（可选）": {
+    "en": "Additional design preferences (optional)",
+    "zh-TW": "附加設計偏好（選填）",
+    "ja": "追加のデザイン設定（任意）",
+    "ru": "Пожелания к дизайну (необязательно)",
+    "fr": "Préférences de design (facultatif)"
+  },
+  "测试会进行少量真实 API 调用。工具测试通过后可生成到 Figma；图片能力需由你确认。": {
+    "en": "Testing makes a few real API calls. Figma generation requires the tool test to pass; confirm image support separately.",
+    "zh-TW": "測試會進行少量真實 API 呼叫。工具測試通過後可生成到 Figma；圖片能力需另行確認。",
+    "ja": "テストは少数の実 API 呼び出しを行います。Figma 生成にはツールテストの合格が必要です。画像対応は別途確認してください。",
+    "ru": "Тест выполняет несколько реальных API-запросов. Для Figma нужен успешный тест инструментов; изображения проверяются отдельно.",
+    "fr": "Le test effectue quelques appels API réels. La génération Figma nécessite le test des outils ; confirmez séparément les images."
+  },
+  "保存助手": {
+    "en": "Save assistant",
+    "zh-TW": "儲存助手",
+    "ja": "アシスタントを保存",
+    "ru": "Сохранить помощника",
+    "fr": "Enregistrer l’assistant"
+  },
+  "真实回复": {
+    "en": "Model response",
+    "zh-TW": "真實回覆",
+    "ja": "モデル応答",
+    "ru": "Ответ модели",
+    "fr": "Réponse du modèle"
+  },
+  "流式输出": {
+    "en": "Streaming",
+    "zh-TW": "串流輸出",
+    "ja": "ストリーミング",
+    "ru": "Потоковый вывод",
+    "fr": "Diffusion continue"
+  },
+  "工具调用": {
+    "en": "Tool calls",
+    "zh-TW": "工具呼叫",
+    "ja": "ツール呼び出し",
+    "ru": "Вызовы инструментов",
+    "fr": "Appels d’outils"
+  },
+  "测试耗时 {0} 秒": {
+    "en": "Test took {0}s",
+    "zh-TW": "測試耗時 {0} 秒",
+    "ja": "テスト時間 {0} 秒",
+    "ru": "Тест занял {0} с",
+    "fr": "Test en {0} s"
+  },
+  "正在验证回复、流式输出和工具调用…": {
+    "en": "Checking response, streaming and tool calls…",
+    "zh-TW": "正在驗證回覆、串流及工具呼叫…",
+    "ja": "応答、ストリーム、ツールを確認中…",
+    "ru": "Проверка ответа, потока и инструментов…",
+    "fr": "Vérification de la réponse, du flux et des outils…"
+  },
+  "读取到 {0} 个模型；也可以手动输入。": {
+    "en": "Found {0} models. You can also enter one manually.",
+    "zh-TW": "已讀取 {0} 個模型；也可手動輸入。",
+    "ja": "{0} 個のモデルを取得。手入力も可能です。",
+    "ru": "Найдено моделей: {0}. Можно ввести вручную.",
+    "fr": "{0} modèles trouvés. La saisie manuelle reste possible."
+  },
+  "助手已保存，API Key 已存入系统密钥库。": {
+    "en": "Assistant saved. The API key is in the system credential store.",
+    "zh-TW": "助手已儲存，API Key 已存入系統金鑰庫。",
+    "ja": "保存しました。API キーはシステムの資格情報ストアにあります。",
+    "ru": "Помощник сохранён. Ключ находится в хранилище ОС.",
+    "fr": "Assistant enregistré. La clé est dans le coffre du système."
+  },
+  "助手配置和密钥已删除，已有对话保留。": {
+    "en": "Assistant and key deleted. Existing chats were kept.",
+    "zh-TW": "已刪除助手設定和金鑰，既有對話保留。",
+    "ja": "設定とキーを削除しました。既存の会話は保持されます。",
+    "ru": "Настройки и ключ удалены. Чаты сохранены.",
+    "fr": "Configuration et clé supprimées. Les chats sont conservés."
+  },
+  "请填写有效的名称、API 根地址和模型名称；名称最多 6 个字符。": {
+    "en": "Enter a valid name, API base URL and model. Names allow up to 6 characters.",
+    "zh-TW": "請填寫有效名稱、API 根網址和模型；名稱最多 6 個字元。",
+    "ja": "有効な名前（最大6文字）、API ベースURL、モデル名を入力してください。",
+    "ru": "Введите имя (до 6 символов), базовый URL API и модель.",
+    "fr": "Saisissez un nom (6 caractères max.), une URL de base et un modèle valides."
+  },
+  "使用本地 CLI，或添加你自己的 API 助手。": {
+    "en": "Use a local CLI or add your own API assistant.",
+    "zh-TW": "使用本機 CLI，或新增自己的 API 助手。",
+    "ja": "ローカル CLI または独自の API アシスタントを利用します。",
+    "ru": "Используйте локальный CLI или свой API.",
+    "fr": "Utilisez un CLI local ou votre propre assistant API."
+  },
+  "跟随助手配置": {
+    "en": "Use assistant configuration",
+    "zh-TW": "依照助手設定",
+    "ja": "アシスタント設定を使用",
+    "ru": "Настройки помощника",
+    "fr": "Configuration de l’assistant"
+  },
+  "使用该自定义助手保存的模型配置。": {
+    "en": "Use this assistant’s saved model configuration.",
+    "zh-TW": "使用此助手已儲存的模型設定。",
+    "ja": "保存済みのモデル設定を使用します。",
+    "ru": "Используется сохранённая модель помощника.",
+    "fr": "Utilise le modèle enregistré de cet assistant."
+  },
+  "刷新助手模型配置": {
+    "en": "Refresh assistant model",
+    "zh-TW": "重新整理助手模型設定",
+    "ja": "モデル設定を更新",
+    "ru": "Обновить модель помощника",
+    "fr": "Actualiser le modèle"
+  },
+  "默认模型": {
+    "en": "Default model",
+    "zh-TW": "預設模型",
+    "ja": "既定のモデル",
+    "ru": "Модель по умолчанию",
+    "fr": "Modèle par défaut"
+  },
+  "助手配置已删除": {
+    "en": "Assistant configuration deleted",
+    "zh-TW": "助手設定已刪除",
+    "ja": "設定が削除されました",
+    "ru": "Настройки помощника удалены",
+    "fr": "Configuration supprimée"
+  },
+  "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，不同助手 的原生历史不互通。": {
+    "en": "Creates a linked chat with recent conversation excerpts, attachments and the current design. The original stays; native CLI histories are separate.",
+    "zh-TW": "將建立關聯對話，攜帶最近的對話摘要、附件與目前設計。原對話保留，三個 CLI 的原生歷史不互通。",
+    "ja": "最近の会話の要約、添付ファイル、現在のデザインを引き継ぐ関連チャットを作成します。元のチャットは残り、CLI 固有の履歴は共有されません。",
+    "ru": "Будет создан связанный чат с недавними выдержками, вложениями и текущим дизайном. Исходный чат сохраняется; истории CLI раздельные.",
+    "fr": "Crée une discussion liée avec les échanges récents, les pièces jointes et le design actuel. L’original reste ; les historiques des CLI sont distincts."
   }
 }

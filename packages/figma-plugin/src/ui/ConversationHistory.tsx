@@ -1,4 +1,4 @@
-import { ENGINE_NAMES } from "../../../shared/src/engines";
+import { engineName } from "../../../shared/src/engines";
 import { t } from "./i18n";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -205,7 +205,7 @@ export function ConversationHistory({
           <MessageSquare size={14} />
           <span>{s.title}</span>
           <small className="history-engine">
-            {ENGINE_NAMES[s.engine ?? "codex"]}
+            {engineName(s.engine ?? "codex", state.apiAssistants, s.engineName)}
           </small>
           {running && (
             <LoaderCircle size={12} className="spin" aria-label={t("运行中")} />

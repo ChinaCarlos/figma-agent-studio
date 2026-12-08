@@ -2485,6 +2485,203 @@ html[data-theme="light"] .sidebar {
   font-size: 12px;
   line-height: 20px;
 }
+
+.api-assistants {
+  margin: 20px 0 24px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.api-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.api-section-heading h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.api-section-heading h3 small {
+  margin-left: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.api-section-heading p,
+.api-assistant-card > p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.settings-modal .api-button,
+.settings-modal .api-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 18px;
+}
+.api-button {
+  flex-shrink: 0;
+}
+.api-button:hover,
+.api-actions button:hover {
+  background: var(--surface-subtle);
+}
+.api-assistant-card {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.api-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 9px 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.api-card-meta span,
+.api-probe span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.api-neutral {
+  color: var(--muted);
+  font-size: 11px;
+}
+.api-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.api-actions .primary-button {
+  margin-left: auto;
+  border-color: transparent;
+  background: var(--action);
+  color: var(--on-action);
+}
+.api-actions .primary-button:hover {
+  background: var(--action-hover);
+}
+.api-actions .api-delete-button {
+  margin-left: auto;
+  color: #dc2626;
+}
+.api-delete-confirm {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.api-delete-confirm .api-delete-button {
+  background: #dc2626;
+  color: #fff;
+  border-color: #dc2626;
+}
+.api-assistant-form {
+  border: 1px solid var(--accent-border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 14px;
+}
+.api-assistant-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.settings-modal .api-assistant-form label {
+  font-size: 12px;
+  margin: 12px 0 7px;
+}
+.api-field-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.api-field-label small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.api-endpoint {
+  display: block;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  font-size: 10px;
+}
+.api-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.api-advanced {
+  margin-top: 16px;
+}
+.api-advanced summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-modal .api-checkbox {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.settings-modal .api-checkbox input {
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.api-assistant-form textarea {
+  width: 100%;
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
+  font: inherit;
+  resize: vertical;
+}
+.api-working {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.api-probe {
+  margin-top: 12px;
+  padding: 10px;
+  background: var(--surface-subtle);
+  border-radius: 8px;
+  font-size: 11px;
+}
+.api-probe > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.api-probe small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+}
 .settings-modal .icon-button {
   width: 28px;
   height: 28px;

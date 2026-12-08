@@ -2,26 +2,30 @@ import { useEffect, useState } from "react";
 import { RefreshCw, Terminal } from "lucide-react";
 import {
   ENGINE_NAMES,
-  engineIdSchema,
+  cliEngineIdSchema,
+  type CliEngineId,
   type EngineId,
   type EngineStatus,
   type EngineSettings,
 } from "../../../shared/src/engines";
+import { ApiAssistants } from "./ApiAssistants";
+import type { ApiAssistant } from "../../../shared/src/api-assistants";
 import { Select } from "./Select";
 import { t, serviceText } from "./i18n";
 
-const commands: Record<EngineId, string> = {
+const commands: Record<CliEngineId, string> = {
   codex: "codex login",
   "claude-code": "claude auth login",
   cursor: "cursor-agent login",
 };
-const docs: Record<EngineId, string> = {
+const docs: Record<CliEngineId, string> = {
   codex: "https://developers.openai.com/codex/cli",
   "claude-code": "https://code.claude.com/docs/en/setup",
   cursor: "https://cursor.com/docs/cli/installation",
 };
 export function EngineSettingsPanel({
   statuses,
+  profiles,
   settings,
   defaultEngine,
   busy,
@@ -31,6 +35,7 @@ export function EngineSettingsPanel({
   onUpdate,
 }: {
   statuses: EngineStatus[];
+  profiles: ApiAssistant[];
   settings: EngineSettings;
   defaultEngine: EngineId;
   busy: boolean;
@@ -66,8 +71,8 @@ export function EngineSettingsPanel({
           <Terminal size={21} />
         </span>
         <div>
-          <h3>{t("本地 AI 助手")}</h3>
-          <p>{t("复用各 CLI 的登录与配置，无需填写 API Key。")}</p>
+          <h3>{t("AI 助手")}</h3>
+          <p>{t("使用本地 CLI，或添加你自己的 API 助手。")}</p>
         </div>
       </div>
       <label className="settings-preference-row">
@@ -77,14 +82,24 @@ export function EngineSettingsPanel({
           value={defaultEngine}
           disabled={busy}
           onChange={(id) => onDefault(id as EngineId)}
-          options={engineIdSchema.options.map((id) => ({
-            value: id,
-            label: ENGINE_NAMES[id],
-          }))}
+          options={[
+            ...cliEngineIdSchema.options.map((id) => ({
+              value: id,
+              label: ENGINE_NAMES[id],
+            })),
+            ...profiles.map((p) => ({ value: p.id, label: p.name })),
+          ]}
         />
       </label>
+      <ApiAssistants
+        profiles={profiles}
+        busy={busy}
+        connected={connected}
+        api={api}
+        onUpdate={onUpdate}
+      />
       <div className="engine-list">
-        {engineIdSchema.options.map((id) => {
+        {cliEngineIdSchema.options.map((id) => {
           const status = statuses.find((s) => s.id === id);
           const ready =
             connected &&
@@ -136,7 +151,7 @@ export function EngineSettingsPanel({
         <p className="settings-note">
           {t("留空自动查找；填写可执行文件路径，不附加命令参数。")}
         </p>
-        {engineIdSchema.options.map((id) => (
+        {cliEngineIdSchema.options.map((id) => (
           <label key={id}>
             {ENGINE_NAMES[id]}
             <input
@@ -173,7 +188,7 @@ export function EngineSettingsPanel({
     </>
   );
 }
-function statusPath(statuses: EngineStatus[], id: EngineId) {
+function statusPath(statuses: EngineStatus[], id: CliEngineId) {
   return (
     statuses.find((s) => s.id === id)?.binary ??
     (id === "claude-code"

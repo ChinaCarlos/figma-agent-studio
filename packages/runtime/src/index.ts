@@ -24,7 +24,9 @@ import { createHandoff } from "./handoff.js";
 import { EngineRegistry } from "./engines/registry.js";
 import { publicError } from "./engines/common.js";
 import type { AgentEngine, ApprovalAnswer } from "./engines/types.js";
-import { engineIdSchema, ENGINE_NAMES } from "../../shared/src/engines.js";
+import { engineIdSchema, isCustomEngine } from "../../shared/src/engines.js";
+import { apiAssistantCommandSchema } from "../../shared/src/api-assistants.js";
+import { probeApi, readApiModels } from "./engines/api-client.js";
 import { instructions, turnInstructions } from "./instructions.js";
 import { modelSelectionSchema } from "../../shared/src/models.js";
 import {
@@ -111,6 +113,7 @@ function state(): StudioState {
     codex,
     engines: engineRegistry.view(),
     engineSettings: engineRegistry.settings,
+    apiAssistants: engineRegistry.apiAssistants.list(),
     mcpInstallation: {
       name: "figma_studio",
       server: {
@@ -225,6 +228,8 @@ const runSchema = z.object({
 async function startRun(input: z.infer<typeof runSchema>) {
   await refreshCodex();
   if (active) throw new Error("已有任务正在执行，请等待完成或停止当前任务。");
+  if (engineRegistry.apiAssistants.busy)
+    throw Error("助手配置正在保存或删除，请稍后重试。");
   let session = input.sessionId
     ? sessions.find((s) => s.id === input.sessionId && !s.deletedAt)
     : undefined;
@@ -239,6 +244,24 @@ async function startRun(input: z.infer<typeof runSchema>) {
     throw new Error(
       status?.message || "所选助手尚未就绪，请检查安装和登录状态。",
     );
+  const profile = isCustomEngine(engine)
+    ? engineRegistry.apiAssistants.find(engine)
+    : undefined;
+  if (isCustomEngine(engine)) {
+    if (!profile) throw Error("自定义助手已被删除，请选择其他助手。");
+    if (
+      session?.assistantRevision &&
+      session.assistantRevision !== profile.revision
+    )
+      throw Error("助手配置已更新，请新建对话后调用；原对话仍可查看。");
+    if (
+      input.modelSelection.model &&
+      input.modelSelection.model !== profile.model
+    )
+      throw Error("模型配置已变化，请在输入框选择默认模型。");
+    if (input.mode === "design" && !profile.test?.tools)
+      throw Error("请先在设置中通过该助手的工具调用测试，再生成到 Figma。");
+  }
   const uploads = decodeUploads(input.attachments);
   if (!input.prompt && !uploads.length)
     throw new Error("请输入消息或添加附件。");
@@ -262,6 +285,8 @@ async function startRun(input: z.infer<typeof runSchema>) {
       id: randomUUID(),
       designId: randomUUID(),
       engine,
+      engineName: engineRegistry.name(engine),
+      assistantRevision: profile?.revision,
       title: (input.prompt || uploads[0]?.attachment.name || "附件对话").slice(
         0,
         32,
@@ -275,6 +300,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
   const run: Run = {
     id: randomUUID(),
     prompt: input.prompt,
+    engineName: engineRegistry.name(engine),
     engine,
     mode: input.mode,
     outputStyle: input.outputStyle,
@@ -328,7 +354,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
   active = { session, run, agent, token };
   const current = active;
   event(session, run, "status", {
-    message: `正在连接本地 ${ENGINE_NAMES[engine]}…`,
+    message: `正在连接 ${engineRegistry.name(engine)}…`,
   });
   broadcastState();
   void (async () => {
@@ -570,6 +596,38 @@ const server = createServer(async (req, res) => {
       });
       return;
     }
+    if (path === "/api/api-assistants" && req.method === "POST") {
+      if (!req.headers["content-type"]?.startsWith("application/json"))
+        throw Error("Expected JSON request");
+      const input = apiAssistantCommandSchema.parse(await body(req));
+      if (active && (input.action === "save" || input.action === "delete"))
+        throw Error("任务运行中，请先完成或停止任务再修改助手。");
+      let result: unknown;
+      if (input.action === "save")
+        result = await engineRegistry.apiAssistants.save(input.draft);
+      else if (input.action === "delete")
+        await engineRegistry.apiAssistants.remove(input.id);
+      else if (input.action === "test")
+        result = await engineRegistry.apiAssistants.probe(
+          input.draft,
+          probeApi,
+        );
+      else {
+        const { config: profile, apiKey } =
+          await engineRegistry.apiAssistants.resolve(input.draft);
+        result = await readApiModels(profile, apiKey);
+      }
+      broadcastState();
+      reply(req, res, 200, {
+        ok: true,
+        data: {
+          result,
+          apiAssistants: engineRegistry.apiAssistants.list(),
+          engines: engineRegistry.view(),
+        },
+      });
+      return;
+    }
     if (path === "/api/engines" && req.method === "POST") {
       if (active) throw Error("任务运行中，暂时不能修改 CLI 路径。");
       engineRegistry.configure(await body(req));
@@ -593,7 +651,20 @@ const server = createServer(async (req, res) => {
         (s) => s.id === input.sessionId && !s.deletedAt && !s.deletionPending,
       );
       if (!source) throw Error("Session not found");
-      const next = await createHandoff(local, source, input.engine);
+      if (
+        isCustomEngine(input.engine) &&
+        !engineRegistry.apiAssistants.find(input.engine)
+      )
+        throw Error("自定义助手已被删除，请选择其他助手。");
+      const next = await createHandoff(
+        local,
+        source,
+        input.engine,
+        engineRegistry.name(input.engine),
+      );
+      next.assistantRevision = engineRegistry.apiAssistants.find(
+        input.engine,
+      )?.revision;
       sessions.unshift(next);
       broadcastState();
       reply(req, res, 200, {

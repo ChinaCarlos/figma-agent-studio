@@ -37,12 +37,13 @@ export class HistoryStore {
       groups: this.groups,
       deletedSessions: this.sessions
         .filter((s) => s.deletedAt)
-        .map(({ id, title, groupId, deletedAt, engine }) => ({
+        .map(({ id, title, groupId, deletedAt, engine, engineName }) => ({
           id,
           title,
           groupId,
           deletedAt,
           ...(engine ? { engine } : {}),
+          ...(engineName ? { engineName } : {}),
         })),
     };
   }

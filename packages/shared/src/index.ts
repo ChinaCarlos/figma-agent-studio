@@ -164,6 +164,7 @@ export type AgentEvent = {
   data: any;
 };
 export type Run = {
+  engineName?: string;
   engine?: import("./engines.js").EngineId;
   id: string;
   prompt: string;
@@ -184,6 +185,8 @@ export type Attachment = {
   kind: "image" | "file";
 };
 export type Session = {
+  engineName?: string;
+  assistantRevision?: number;
   engine?: import("./engines.js").EngineId;
   parentSessionId?: string;
   handoffContext?: string;
@@ -205,7 +208,7 @@ export type Session = {
 export type SessionGroup = { id: string; name: string; createdAt: string };
 export type DeletedSession = Pick<
   Session,
-  "id" | "title" | "groupId" | "deletedAt" | "engine"
+  "id" | "title" | "groupId" | "deletedAt" | "engine" | "engineName"
 >;
 export type CodexStatus = {
   status: "checking" | "available" | "missing" | "error";
@@ -213,6 +216,7 @@ export type CodexStatus = {
   message?: string;
 };
 export type StudioState = {
+  apiAssistants?: import("./api-assistants.js").ApiAssistant[];
   mcpInstallation?: import("./mcp-installation.js").McpInstallation;
   sessions: Session[];
   groups: SessionGroup[];

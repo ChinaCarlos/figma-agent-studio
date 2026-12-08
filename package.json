@@ -21,6 +21,7 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.337",
     "@modelcontextprotocol/sdk": "^1.12.1",
+    "@napi-rs/keyring": "2.1.2",
     "@radix-ui/react-presence": "^1.1.13",
     "@radix-ui/react-select": "^2.4.4",
     "jsonc-parser": "3.3.1",

@@ -23,15 +23,20 @@ flowchart LR
   Registry <-->|stdio| Codex[Codex app-server]
   Registry <-->|Agent SDK / 本地 CLI| Claude[Claude Code]
   Registry <-->|ACP stdio| Cursor[Cursor Agent]
+  Registry <--> API[API 助手适配器]
+  API <-->|HTTPS / SSE| Provider[用户配置的模型服务]
   Codex <-->|MCP stdio| MCP[MCP Server]
   Claude <--> MCP
   Cursor <--> MCP
+  API <--> MCP
   MCP <-->|MessagePack HTTP| Host
   UI <-->|postMessage| Main[Figma 插件主线程]
   Main <--> Canvas[Figma 画布]
 ```
 
 本地服务拥有监听端口。MCP 只是本地服务的客户端，不自行竞争端口。浏览器预览没有 Figma API 权限，必须连接真正的插件后才能写画布。
+
+自定义助手的公开配置由 `runtime/api-assistants.ts` 管理，密钥存入系统凭据服务。`engines/api-client.ts` 处理请求和流式协议；`engines/api.ts` 管理工具循环、取消及本地上下文。CLI 适配器仍只使用各自原生协议。具体协议和附件限制见 [自定义 API 助手](custom-api-assistants.md)。
 
 ## Codex 集成
 

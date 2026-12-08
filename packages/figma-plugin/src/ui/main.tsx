@@ -49,9 +49,13 @@ import { McpInstallation } from "./McpInstallation";
 import { EngineSettingsPanel } from "./EngineSettings";
 import {
   ENGINE_NAMES,
+  cliEngineIdSchema,
+  isCustomEngine,
+  engineName,
   engineIdSchema,
   enginePreferencesSchema,
   savedEnginePreferences,
+  reconcileEnginePreferences,
   type EngineId,
   type EnginePreferences,
 } from "../../../shared/src/engines";
@@ -304,6 +308,47 @@ function App() {
   const engine = session
     ? (session.engine ?? "codex")
     : enginePreferences.defaultEngine;
+  const profile = state.apiAssistants?.find((p) => p.id === engine);
+  const assistantDeleted = Boolean(
+    state.apiAssistants && isCustomEngine(engine) && !profile,
+  );
+  const displayEngineName = engineName(
+    engine,
+    state.apiAssistants,
+    session?.engineName,
+  );
+  const engineOptions = [
+    ...cliEngineIdSchema.options.map((id) => ({
+      value: id,
+      label: ENGINE_NAMES[id],
+      description: t("使用本地 {0} CLI", ENGINE_NAMES[id]),
+    })),
+    ...(state.apiAssistants ?? []).map((p) => ({
+      value: p.id,
+      label: p.name,
+      description: `API · ${p.model}`,
+    })),
+  ];
+  if (assistantDeleted)
+    engineOptions.push({
+      value: engine,
+      label: t("{0}（已删除）", displayEngineName),
+      description: t("助手配置已删除"),
+    });
+  useEffect(() => {
+    const next = reconcileEnginePreferences(
+      enginePreferences,
+      state.apiAssistants,
+    );
+    if (next !== enginePreferences) saveEnginePreferences(next);
+    if (
+      state.apiAssistants &&
+      switchEngine &&
+      isCustomEngine(switchEngine) &&
+      !state.apiAssistants.some((p) => p.id === switchEngine)
+    )
+      setSwitchEngine(undefined);
+  }, [state.apiAssistants, enginePreferences, switchEngine]);
   const modelSelection = enginePreferences.selections[engine] ?? {};
   const engineStatus =
     state.engines?.find((e) => e.id === engine) ??
@@ -332,28 +377,39 @@ function App() {
   const cliInstalled = connected && engineStatus?.status === "available";
   const cliReady =
     cliInstalled && engineStatus?.auth !== "required" && !engineStatus?.message;
-  const connectionLabel = !connected
-    ? t("服务未连接")
-    : engineStatus?.status === "missing"
-      ? t("未安装 CLI")
-      : engineStatus?.auth === "required"
-        ? t("需要登录")
-        : engineStatus?.message
-          ? t("模型检查失败")
-          : engineStatus?.status === "error"
-            ? t("CLI 异常")
-            : !cliReady
-              ? t("检查 CLI 中")
-              : t("助手就绪");
+  const connectionLabel =
+    isCustomEngine(engine) && connected
+      ? !profile
+        ? t("助手配置已删除")
+        : profile.test?.chat
+          ? t("助手就绪")
+          : profile.test
+            ? t("测试失败")
+            : t("未测试")
+      : !connected
+        ? t("服务未连接")
+        : engineStatus?.status === "missing"
+          ? t("未安装 CLI")
+          : engineStatus?.auth === "required"
+            ? t("需要登录")
+            : engineStatus?.message
+              ? t("模型检查失败")
+              : engineStatus?.status === "error"
+                ? t("CLI 异常")
+                : !cliReady
+                  ? t("检查 CLI 中")
+                  : t("助手就绪");
   const connectionHint = !connected
     ? t("未连接到本地服务，启动后会自动重连。")
-    : !cliReady
-      ? engineStatus?.message || t("请在设置的 AI 助手中检查安装与登录状态。")
-      : embedded && !target
-        ? contextError || t("正在读取 Figma 画布信息…")
-        : !canGenerate
-          ? t("在 Figma 中打开插件后，画布会自动连接。")
-          : "";
+    : assistantDeleted
+      ? t("此对话的助手已删除，请切换其他助手或新建对话。")
+      : !cliReady
+        ? engineStatus?.message || t("请在设置的 AI 助手中检查安装与登录状态。")
+        : embedded && !target
+          ? contextError || t("正在读取 Figma 画布信息…")
+          : !canGenerate
+            ? t("在 Figma 中打开插件后，画布会自动连接。")
+            : "";
   const effectiveMode = canGenerate ? mode : "plan";
   const running = Boolean(state.activeRunId);
   const activeSession = state.sessions.find((s) =>
@@ -1081,26 +1137,26 @@ function App() {
                     value={engine}
                     disabled={running || sending || switching}
                     onChange={chooseEngine}
-                    options={engineIdSchema.options.map((id) => ({
-                      value: id,
-                      label: ENGINE_NAMES[id],
-                      description: t("使用本地 {0} CLI", ENGINE_NAMES[id]),
-                    }))}
+                    options={engineOptions}
                   />
                 </div>
-                <ModelControls
-                  engine={engine}
-                  ready={cliInstalled}
-                  busy={running || sending}
-                  selection={modelSelection}
-                  activeModel={
-                    activeSession?.id === session?.id
-                      ? activeRun?.cliModel
-                      : undefined
-                  }
-                  onChange={changeModelSelection}
-                  api={api}
-                />
+                {!assistantDeleted && (
+                  <ModelControls
+                    engine={engine}
+                    name={displayEngineName}
+                    revision={profile?.revision}
+                    ready={cliInstalled}
+                    busy={running || sending}
+                    selection={modelSelection}
+                    activeModel={
+                      activeSession?.id === session?.id
+                        ? activeRun?.cliModel
+                        : undefined
+                    }
+                    onChange={changeModelSelection}
+                    api={api}
+                  />
+                )}
                 {running ? (
                   <button
                     className="send-button stop"
@@ -1143,14 +1199,16 @@ function App() {
             role="status"
           >
             <span>
-              {effectiveMode === "design"
-                ? outputStyle === "visual"
-                  ? t("彩色 UI：配色、字体与图标，附静态流程标注。")
-                  : t("纯原型：灰度结构与真实文案，附静态流程标注。")
-                : t(
-                    "仅规划「{0}」方案，不修改画布。",
-                    t(outputStyleLabels[outputStyle]),
-                  )}
+              {assistantDeleted
+                ? t("此对话的助手已删除，请切换其他助手或新建对话。")
+                : effectiveMode === "design"
+                  ? outputStyle === "visual"
+                    ? t("彩色 UI：配色、字体与图标，附静态流程标注。")
+                    : t("纯原型：灰度结构与真实文案，附静态流程标注。")
+                  : t(
+                      "仅规划「{0}」方案，不修改画布。",
+                      t(outputStyleLabels[outputStyle]),
+                    )}
             </span>
           </div>
         </div>
@@ -1448,6 +1506,7 @@ function App() {
         >
           <EngineSettingsPanel
             statuses={state.engines ?? []}
+            profiles={state.apiAssistants ?? []}
             settings={state.engineSettings ?? { binaries: {} }}
             defaultEngine={enginePreferences.defaultEngine}
             busy={running || sending}
@@ -1487,10 +1546,15 @@ function App() {
         className="history-modal engine-handoff"
         label={t("切换 AI 助手")}
       >
-        <h2>{t("用 {0} 继续", ENGINE_NAMES[switchEngine ?? engine])}</h2>
+        <h2>
+          {t(
+            "用 {0} 继续",
+            engineName(switchEngine ?? engine, state.apiAssistants),
+          )}
+        </h2>
         <p>
           {t(
-            "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，三个 CLI 的原生历史不互通。",
+            "将新建关联对话，携带最近的对话摘要、附件和当前设计。原对话保留，不同助手的原生历史不互通。",
           )}
         </p>
         <div className="dialog-actions">
@@ -1616,7 +1680,7 @@ function RunView({
         <div className="assistant-heading">
           <Logo busy={busy} />
           <strong>{t(PRODUCT_LABEL)}</strong>
-          <span>{ENGINE_NAMES[run.engine ?? "codex"]}</span>
+          <span>{engineName(run.engine ?? "codex", [], run.engineName)}</span>
           <span>{run.mode === "plan" ? t("需求与方案") : t("设计与生成")}</span>
           {run.outputStyle && (
             <span>{t(outputStyleLabels[run.outputStyle])}</span>

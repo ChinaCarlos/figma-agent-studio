@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Brain, RefreshCw } from "lucide-react";
-import { ENGINE_NAMES, type EngineId } from "../../../shared/src/engines";
+import {
+  engineName,
+  isCustomEngine,
+  type EngineId,
+} from "../../../shared/src/engines";
 import { Select } from "./Select";
 import { t, serviceText } from "./i18n";
 import {
@@ -23,6 +27,8 @@ const effortLabels: Record<ReasoningEffort, string> = {
 
 export function ModelControls({
   engine = "codex",
+  name,
+  revision,
   ready,
   busy,
   selection,
@@ -31,6 +37,8 @@ export function ModelControls({
   api,
 }: {
   engine?: EngineId;
+  name?: string;
+  revision?: number;
   ready: boolean;
   busy: boolean;
   selection: ModelSelection;
@@ -69,7 +77,7 @@ export function ModelControls({
     return () => {
       request.current++;
     };
-  }, [ready, engine]);
+  }, [ready, engine, revision]);
   const current = activeModel ?? selection;
   const modelId = current.model ?? catalog?.defaultModel;
   const model = catalog?.models.find((item) => item.model === modelId);
@@ -80,7 +88,7 @@ export function ModelControls({
   const modelOptions = [
     {
       value: "__cli_default__",
-      label: t("跟随 CLI 配置"),
+      label: t(isCustomEngine(engine) ? "跟随助手配置" : "跟随 CLI 配置"),
       description: catalog?.defaultModel,
     },
     ...(catalog?.models.map((item) => ({
@@ -124,17 +132,23 @@ export function ModelControls({
         title={
           busy
             ? t("任务执行中，完成或停止后可切换。")
-            : t("通过所选 CLI 切换，下一轮生效并保留会话上下文。")
+            : t(
+                isCustomEngine(engine)
+                  ? "使用该自定义助手保存的模型配置。"
+                  : "通过所选 CLI 切换，下一轮生效并保留会话上下文。",
+              )
         }
       >
         <Select
           compact
-          label={t("{0} 模型", ENGINE_NAMES[engine])}
+          label={t("{0} 模型", name ?? engineName(engine))}
           value={current.model ?? "__cli_default__"}
           valueLabel={
             model?.displayName ??
             modelId ??
-            (loading ? t("读取模型…") : t("CLI 默认"))
+            (loading
+              ? t("读取模型…")
+              : t(isCustomEngine(engine) ? "默认模型" : "CLI 默认"))
           }
           options={modelOptions}
           disabled={disabled}
@@ -176,8 +190,22 @@ export function ModelControls({
       <button
         type="button"
         className={`icon-button model-refresh ${error ? "has-error" : ""}`}
-        aria-label={t(error ? "重试读取模型" : "刷新 CLI 模型与配置")}
-        title={error ? serviceText(error) : t("刷新 CLI 模型与配置")}
+        aria-label={t(
+          error
+            ? "重试读取模型"
+            : isCustomEngine(engine)
+              ? "刷新助手模型配置"
+              : "刷新 CLI 模型与配置",
+        )}
+        title={
+          error
+            ? serviceText(error)
+            : t(
+                isCustomEngine(engine)
+                  ? "刷新助手模型配置"
+                  : "刷新 CLI 模型与配置",
+              )
+        }
         disabled={!ready || busy || loading}
         onClick={() => void refresh(true)}
       >
