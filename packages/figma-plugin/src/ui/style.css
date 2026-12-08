@@ -1032,10 +1032,13 @@ h1 > span {
   backdrop-filter: blur(3px);
 }
 .settings-modal {
+  display: flex;
+  flex-direction: column;
   width: 440px;
+  height: min(620px, 100%);
   max-width: 100%;
   max-height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1046,6 +1049,7 @@ h1 > span {
 }
 .modal-heading {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -1982,7 +1986,79 @@ h1 > span {
   pointer-events: none;
 }
 .settings-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  padding: 2px 6px 4px 2px;
   animation: panel-in 200ms var(--motion-ease) both;
+}
+.settings-panel[hidden] {
+  display: none;
+}
+.settings-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.settings-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.settings-symbol {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--surface-subtle);
+  color: var(--accent);
+}
+.settings-intro h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 600;
+}
+.settings-intro p,
+.settings-panel .settings-note {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.settings-intro p {
+  margin: 5px 0 0;
+}
+.settings-modal .settings-preference-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 48%);
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.settings-panel .theme-picker {
+  margin: 0;
+}
+.settings-panel .settings-foot {
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+@media (max-width: 440px) {
+  .settings-modal .settings-preference-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .settings-panel .theme-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @keyframes modal-backdrop-in {
   from {

@@ -2140,5 +2140,411 @@
     "ja": "さらに表示（残り {0}）",
     "ru": "Показать ещё (осталось {0})",
     "fr": "Voir plus ({0} restants)"
+  },
+  "通用": {
+    "en": "General",
+    "zh-TW": "一般",
+    "ja": "一般",
+    "ru": "Общие",
+    "fr": "Général"
+  },
+  "外观": {
+    "en": "Appearance",
+    "zh-TW": "外觀",
+    "ja": "外観",
+    "ru": "Вид",
+    "fr": "Apparence"
+  },
+  "连接": {
+    "en": "Connection",
+    "zh-TW": "連線",
+    "ja": "接続",
+    "ru": "Связь",
+    "fr": "Connexion"
+  },
+  "Skills": {
+    "en": "Skills",
+    "zh-TW": "Skills",
+    "ja": "Skills",
+    "ru": "Skills",
+    "fr": "Skills"
+  },
+  "工作区偏好": {
+    "en": "Workspace preferences",
+    "zh-TW": "工作區偏好",
+    "ja": "ワークスペースの設定",
+    "ru": "Настройки рабочего пространства",
+    "fr": "Préférences de l’espace de travail"
+  },
+  "选择你的配色": {
+    "en": "Choose your palette",
+    "zh-TW": "選擇你的配色",
+    "ja": "好きな配色を選ぶ",
+    "ru": "Выберите цветовую тему",
+    "fr": "Choisissez vos couleurs"
+  },
+  "主题即时生效，随时可以切换。": {
+    "en": "Themes apply instantly. Switch whenever you like.",
+    "zh-TW": "主題即時生效，隨時可以切換。",
+    "ja": "テーマはすぐに反映され、いつでも変更できます。",
+    "ru": "Тема применяется сразу. Её можно изменить в любой момент.",
+    "fr": "Le thème s’applique immédiatement. Changez-le à tout moment."
+  },
+  "连接与运行环境": {
+    "en": "Connections & runtime",
+    "zh-TW": "連線與執行環境",
+    "ja": "接続と実行環境",
+    "ru": "Подключения и среда запуска",
+    "fr": "Connexions et environnement"
+  },
+  "查看本地服务、Codex CLI 与 Figma 的连接情况。": {
+    "en": "Check the local service, Codex CLI and Figma connection.",
+    "zh-TW": "查看本機服務、Codex CLI 與 Figma 的連線情況。",
+    "ja": "ローカルサービス、Codex CLI、Figma の接続状況を確認します。",
+    "ru": "Проверьте локальный сервис, Codex CLI и подключение к Figma.",
+    "fr": "Vérifiez le service local, Codex CLI et la connexion à Figma."
+  },
+  "GitHub 仓库": {
+    "en": "GitHub repository",
+    "zh-TW": "GitHub 儲存庫",
+    "ja": "GitHub リポジトリ",
+    "ru": "Репозиторий GitHub",
+    "fr": "Dépôt GitHub"
+  },
+  "本地上传": {
+    "en": "Local upload",
+    "zh-TW": "本機上傳",
+    "ja": "ローカルから追加",
+    "ru": "Загрузить файл",
+    "fr": "Fichier local"
+  },
+  "技能来源方式": {
+    "en": "Skill source type",
+    "zh-TW": "技能來源方式",
+    "ja": "スキルの追加方法",
+    "ru": "Тип источника навыков",
+    "fr": "Type de source"
+  },
+  "本地技能包": {
+    "en": "Local skill package",
+    "zh-TW": "本機技能包",
+    "ja": "ローカルスキルパッケージ",
+    "ru": "Локальный пакет навыков",
+    "fr": "Paquet de skills local"
+  },
+  "本地技能文件": {
+    "en": "Local skill file",
+    "zh-TW": "本機技能檔案",
+    "ja": "ローカルのスキルファイル",
+    "ru": "Локальный файл навыка",
+    "fr": "Fichier de skill local"
+  },
+  "{0} 个技能 · 已安装": {
+    "en": "{0} skills · Installed",
+    "zh-TW": "{0} 個技能 · 已安裝",
+    "ja": "{0} スキル · インストール済み",
+    "ru": "{0} навыков · Установлено",
+    "fr": "{0} skills · Installés"
+  },
+  "导入于": {
+    "en": "Imported",
+    "zh-TW": "匯入於",
+    "ja": "インポート日時",
+    "ru": "Импортировано",
+    "fr": "Importé le"
+  },
+  "已安装": {
+    "en": "Installed",
+    "zh-TW": "已安裝",
+    "ja": "インストール済み",
+    "ru": "Установлено",
+    "fr": "Installé"
+  },
+  "卸载": {
+    "en": "Uninstall",
+    "zh-TW": "解除安裝",
+    "ja": "アンインストール",
+    "ru": "Удалить",
+    "fr": "Désinstaller"
+  },
+  "卸载 {0}": {
+    "en": "Uninstall {0}",
+    "zh-TW": "解除安裝 {0}",
+    "ja": "{0} をアンインストール",
+    "ru": "Удалить {0}",
+    "fr": "Désinstaller {0}"
+  },
+  "确认卸载": {
+    "en": "Confirm uninstall",
+    "zh-TW": "確認解除安裝",
+    "ja": "アンインストールを確定",
+    "ru": "Подтвердить удаление",
+    "fr": "Confirmer la désinstallation"
+  },
+  "卸载此技能包？将删除导入副本，后续任务不再使用；原始文件不受影响。": {
+    "en": "Uninstall this package? The imported copy will be deleted and unavailable to future tasks. Your original file is kept.",
+    "zh-TW": "解除安裝此技能包？將刪除匯入副本，後續任務不再使用；原始檔案不受影響。",
+    "ja": "このパッケージを削除しますか？インポートしたコピーは削除され、以後のタスクでは使われません。元のファイルは残ります。",
+    "ru": "Удалить пакет? Импортированная копия будет удалена и недоступна новым задачам. Исходный файл сохранится.",
+    "fr": "Désinstaller ce paquet ? La copie importée sera supprimée et ne sera plus utilisée. Le fichier original est conservé."
+  },
+  "添加 GitHub 仓库或上传本地技能文件开始使用。": {
+    "en": "Add a GitHub repository or upload a local skill file to get started.",
+    "zh-TW": "新增 GitHub 儲存庫或上傳本機技能檔案開始使用。",
+    "ja": "GitHub リポジトリまたはローカルのスキルファイルを追加してください。",
+    "ru": "Добавьте репозиторий GitHub или локальный файл навыка.",
+    "fr": "Ajoutez un dépôt GitHub ou importez un fichier de skill local."
+  },
+  "技能格式说明": {
+    "en": "Skill format guide",
+    "zh-TW": "技能格式說明",
+    "ja": "スキルの形式ガイド",
+    "ru": "Формат навыков",
+    "fr": "Guide du format des skills"
+  },
+  "格式说明": {
+    "en": "Format guide",
+    "zh-TW": "格式說明",
+    "ja": "形式ガイド",
+    "ru": "Формат",
+    "fr": "Format"
+  },
+  "标准技能包结构": {
+    "en": "Standard skill structure",
+    "zh-TW": "標準技能包結構",
+    "ja": "標準的なスキル構成",
+    "ru": "Структура пакета навыков",
+    "fr": "Structure standard d’un skill"
+  },
+  "SKILL.md 必须包含 name、description 和英文指令正文；文件名区分大小写。": {
+    "en": "SKILL.md must include name, description and instructions in English. File names are case-sensitive.",
+    "zh-TW": "SKILL.md 必須包含 name、description 和英文指令正文；檔名區分大小寫。",
+    "ja": "SKILL.md には name、description、英語の指示本文が必要です。ファイル名は大文字と小文字を区別します。",
+    "ru": "SKILL.md должен содержать name, description и инструкции на английском. Регистр имён файлов учитывается.",
+    "fr": "SKILL.md doit contenir name, description et des instructions en anglais. La casse des noms de fichiers compte."
+  },
+  "单文件上传 SKILL.md；配套资源放在同一技能目录并打包为 ZIP，也可包含多个技能目录。引用请使用相对路径。": {
+    "en": "Upload SKILL.md alone, or ZIP the skill folder with its resources. A ZIP can contain multiple skill folders. Use relative paths for references.",
+    "zh-TW": "單檔上傳 SKILL.md；配套資源放在同一技能目錄並打包為 ZIP，也可包含多個技能目錄。引用請使用相對路徑。",
+    "ja": "SKILL.md 単体、またはリソースを含むスキルフォルダを ZIP で追加できます。複数スキルにも対応。参照は相対パスにしてください。",
+    "ru": "Загрузите SKILL.md или ZIP с папкой навыка и ресурсами. ZIP может содержать несколько навыков. Используйте относительные пути.",
+    "fr": "Importez SKILL.md seul ou un ZIP contenant les dossiers des skills et leurs ressources. Utilisez des chemins relatifs."
+  },
+  "上传最多 10 MB；解压后最多 25 MB、1000 个文件和目录。导入不会执行脚本。": {
+    "en": "Upload up to 10 MB; up to 25 MB and 1,000 files and folders after extraction. Importing does not run scripts.",
+    "zh-TW": "上傳最多 10 MB；解壓後最多 25 MB、1000 個檔案與目錄。匯入不會執行腳本。",
+    "ja": "アップロードは最大 10 MB、展開後は 25 MB・1,000 ファイルとフォルダまで。インポート時にスクリプトは実行しません。",
+    "ru": "До 10 МБ при загрузке; после распаковки — до 25 МБ и 1000 файлов и папок. Скрипты при импорте не запускаются.",
+    "fr": "10 Mo maximum à l’import ; 25 Mo et 1 000 fichiers et dossiers après extraction. Aucun script n’est exécuté lors de l’import."
+  },
+  "选择 SKILL.md 或 ZIP": {
+    "en": "Choose SKILL.md or ZIP",
+    "zh-TW": "選擇 SKILL.md 或 ZIP",
+    "ja": "SKILL.md または ZIP を選択",
+    "ru": "Выбрать SKILL.md или ZIP",
+    "fr": "Choisir SKILL.md ou ZIP"
+  },
+  "选择技能文件": {
+    "en": "Choose skill file",
+    "zh-TW": "選擇技能檔案",
+    "ja": "スキルファイルを選択",
+    "ru": "Выбрать файл навыка",
+    "fr": "Choisir un fichier de skill"
+  },
+  "取消选择技能文件": {
+    "en": "Clear selected skill file",
+    "zh-TW": "取消選擇技能檔案",
+    "ja": "ファイルの選択を解除",
+    "ru": "Отменить выбор файла",
+    "fr": "Retirer le fichier sélectionné"
+  },
+  "支持包含多个技能及配套资源的 ZIP": {
+    "en": "ZIP can include multiple skills and supporting files",
+    "zh-TW": "支援包含多個技能及配套資源的 ZIP",
+    "ja": "複数のスキルと関連リソースを含む ZIP に対応",
+    "ru": "ZIP может содержать несколько навыков и ресурсы",
+    "fr": "Un ZIP peut contenir plusieurs skills et leurs ressources"
+  },
+  "导入技能": {
+    "en": "Import skills",
+    "zh-TW": "匯入技能",
+    "ja": "スキルをインポート",
+    "ru": "Импортировать навыки",
+    "fr": "Importer les skills"
+  },
+  "正在导入…": {
+    "en": "Importing…",
+    "zh-TW": "正在匯入…",
+    "ja": "インポート中…",
+    "ru": "Импорт…",
+    "fr": "Importation…"
+  },
+  "正在校验并保存技能文件…": {
+    "en": "Validating and saving skill files…",
+    "zh-TW": "正在驗證並儲存技能檔案…",
+    "ja": "スキルファイルを検証・保存中…",
+    "ru": "Проверка и сохранение файлов…",
+    "fr": "Vérification et enregistrement des fichiers…"
+  },
+  "导入成功，已启用；后续任务可按需调用。": {
+    "en": "Imported and enabled. Available on demand in future tasks.",
+    "zh-TW": "匯入成功，已啟用；後續任務可按需呼叫。",
+    "ja": "インポートして有効にしました。以後のタスクで必要に応じて使用します。",
+    "ru": "Импортировано и включено. Доступно новым задачам по необходимости.",
+    "fr": "Importés et activés. Disponibles à la demande pour les prochaines tâches."
+  },
+  "仅保存在这台电脑，不会上传到 GitHub。卸载会删除导入副本，原始文件不受影响。": {
+    "en": "Stored on this computer, not uploaded to GitHub. Uninstalling removes the imported copy and keeps your original file.",
+    "zh-TW": "僅儲存在這台電腦，不會上傳到 GitHub。解除安裝會刪除匯入副本，原始檔案不受影響。",
+    "ja": "このコンピューターに保存し、GitHub にはアップロードしません。削除されるのはインポートしたコピーのみです。",
+    "ru": "Сохраняется на этом компьютере без загрузки на GitHub. При удалении пакета исходный файл сохраняется.",
+    "fr": "Conservés sur cet ordinateur, sans envoi à GitHub. La désinstallation supprime la copie importée et conserve l’original."
+  },
+  "请选择 SKILL.md 或 ZIP 技能包。": {
+    "en": "Choose SKILL.md or a ZIP skill package.",
+    "zh-TW": "請選擇 SKILL.md 或 ZIP 技能包。",
+    "ja": "SKILL.md または ZIP スキルパッケージを選択してください。",
+    "ru": "Выберите SKILL.md или ZIP с навыками.",
+    "fr": "Choisissez SKILL.md ou un paquet de skills ZIP."
+  },
+  "技能文件不能为空，上传大小最多 10 MB。": {
+    "en": "Skill files must not be empty and must be no larger than 10 MB.",
+    "zh-TW": "技能檔案不能為空，上傳大小最多 10 MB。",
+    "ja": "空のファイルは使えません。最大 10 MB です。",
+    "ru": "Файл не должен быть пустым или превышать 10 МБ.",
+    "fr": "Le fichier ne doit pas être vide ni dépasser 10 Mo."
+  },
+  "正在导入技能，请稍后重试。": {
+    "en": "Another import is in progress. Try again shortly.",
+    "zh-TW": "正在匯入技能，請稍後重試。",
+    "ja": "インポート中です。しばらくして再試行してください。",
+    "ru": "Импорт уже выполняется. Повторите позже.",
+    "fr": "Une importation est en cours. Réessayez dans un instant."
+  },
+  "该技能包已经导入，无需重复上传。": {
+    "en": "This package is already imported.",
+    "zh-TW": "此技能包已匯入，無需重複上傳。",
+    "ja": "このパッケージは既にインポート済みです。",
+    "ru": "Этот пакет уже импортирован.",
+    "fr": "Ce paquet a déjà été importé."
+  },
+  "运行中的任务正在使用此技能包，请任务结束后再卸载。": {
+    "en": "A running task uses this package. Wait for it to finish before uninstalling.",
+    "zh-TW": "執行中的任務正在使用此技能包，請任務結束後再解除安裝。",
+    "ja": "実行中のタスクが使用しています。完了後にアンインストールしてください。",
+    "ru": "Пакет используется текущей задачей. Дождитесь её завершения.",
+    "fr": "Une tâche utilise ce paquet. Attendez sa fin avant de le désinstaller."
+  },
+  "技能包中没有 SKILL.md，请按格式说明整理文件。": {
+    "en": "No SKILL.md found. Follow the format guide to organize the package.",
+    "zh-TW": "技能包中沒有 SKILL.md，請依格式說明整理檔案。",
+    "ja": "SKILL.md がありません。形式ガイドに従って構成してください。",
+    "ru": "SKILL.md не найден. Следуйте инструкции по формату.",
+    "fr": "Aucun SKILL.md trouvé. Suivez le guide du format."
+  },
+  "无法读取 ZIP，请检查文件是否损坏或加密。": {
+    "en": "Unable to read ZIP. Check for corruption or encryption.",
+    "zh-TW": "無法讀取 ZIP，請檢查檔案是否損壞或加密。",
+    "ja": "ZIP を読み取れません。破損や暗号化を確認してください。",
+    "ru": "Не удалось прочитать ZIP. Проверьте повреждение или шифрование.",
+    "fr": "Impossible de lire le ZIP. Vérifiez s’il est corrompu ou chiffré."
+  },
+  "SKILL.md 缺少 YAML 元信息": {
+    "en": "SKILL.md is missing YAML frontmatter",
+    "zh-TW": "SKILL.md 缺少 YAML 中繼資料",
+    "ja": "SKILL.md に YAML メタデータがありません",
+    "ru": "В SKILL.md отсутствуют метаданные YAML",
+    "fr": "Les métadonnées YAML manquent dans SKILL.md"
+  },
+  "SKILL.md 的 YAML 元信息无法解析": {
+    "en": "Cannot parse the YAML frontmatter in SKILL.md",
+    "zh-TW": "SKILL.md 的 YAML 中繼資料無法解析",
+    "ja": "SKILL.md の YAML メタデータを解析できません",
+    "ru": "Не удалось разобрать YAML в SKILL.md",
+    "fr": "Impossible de lire les métadonnées YAML de SKILL.md"
+  },
+  "SKILL.md 必须包含有效的 name 和 description": {
+    "en": "SKILL.md requires a valid name and description",
+    "zh-TW": "SKILL.md 必須包含有效的 name 和 description",
+    "ja": "SKILL.md には有効な name と description が必要です",
+    "ru": "В SKILL.md нужны корректные name и description",
+    "fr": "SKILL.md nécessite un name et une description valides"
+  },
+  "SKILL.md 需要包含指令正文。": {
+    "en": "SKILL.md must include instruction text.",
+    "zh-TW": "SKILL.md 需要包含指令正文。",
+    "ja": "SKILL.md に指示本文が必要です。",
+    "ru": "SKILL.md должен содержать инструкции.",
+    "fr": "SKILL.md doit contenir des instructions."
+  },
+  "SKILL.md 请使用 UTF-8 编码。": {
+    "en": "Save SKILL.md using UTF-8 encoding.",
+    "zh-TW": "SKILL.md 請使用 UTF-8 編碼。",
+    "ja": "SKILL.md は UTF-8 で保存してください。",
+    "ru": "Сохраните SKILL.md в кодировке UTF-8.",
+    "fr": "Enregistrez SKILL.md en UTF-8."
+  },
+  "单个 SKILL.md 最多 512 KB。": {
+    "en": "Each SKILL.md must be no larger than 512 KB.",
+    "zh-TW": "單個 SKILL.md 最多 512 KB。",
+    "ja": "SKILL.md は 512 KB 以下にしてください。",
+    "ru": "Каждый SKILL.md должен быть не больше 512 КБ.",
+    "fr": "Chaque SKILL.md doit faire au maximum 512 Ko."
+  },
+  "技能包不支持符号链接或特殊文件。": {
+    "en": "Skill packages cannot contain symbolic links or special files.",
+    "zh-TW": "技能包不支援符號連結或特殊檔案。",
+    "ja": "シンボリックリンクや特殊ファイルは使用できません。",
+    "ru": "Символические ссылки и специальные файлы не поддерживаются.",
+    "fr": "Les liens symboliques et fichiers spéciaux ne sont pas pris en charge."
+  },
+  "技能包包含重名路径，请统一文件名大小写。": {
+    "en": "Duplicate paths found. Check file-name capitalization.",
+    "zh-TW": "技能包包含重名路徑，請統一檔名大小寫。",
+    "ja": "パスが重複しています。ファイル名の大文字と小文字を確認してください。",
+    "ru": "Найдены повторяющиеся пути. Проверьте регистр имён файлов.",
+    "fr": "Chemins en double. Vérifiez la casse des noms de fichiers."
+  },
+  "技能包的文件和目录路径冲突。": {
+    "en": "File and folder paths conflict in this package.",
+    "zh-TW": "技能包的檔案與目錄路徑衝突。",
+    "ja": "ファイルとフォルダのパスが競合しています。",
+    "ru": "Конфликт путей файлов и папок.",
+    "fr": "Conflit entre les chemins de fichiers et de dossiers."
+  },
+  "技能包最多包含 1000 个文件和目录。": {
+    "en": "A package may contain up to 1,000 files and folders.",
+    "zh-TW": "技能包最多包含 1000 個檔案與目錄。",
+    "ja": "ファイルとフォルダは最大 1,000 個です。",
+    "ru": "В пакете допускается до 1000 файлов и папок.",
+    "fr": "Un paquet peut contenir au maximum 1 000 fichiers et dossiers."
+  },
+  "解压后单个文件最多 5 MB，技能包合计最多 25 MB。": {
+    "en": "After extraction: up to 5 MB per file and 25 MB per package.",
+    "zh-TW": "解壓後單個檔案最多 5 MB，技能包合計最多 25 MB。",
+    "ja": "展開後は 1 ファイル 5 MB、合計 25 MB までです。",
+    "ru": "После распаковки: до 5 МБ на файл и 25 МБ на пакет.",
+    "fr": "Après extraction : 5 Mo par fichier, 25 Mo par paquet maximum."
+  },
+  "技能包包含不支持的文件路径。": {
+    "en": "The package contains an unsupported file path.",
+    "zh-TW": "技能包包含不支援的檔案路徑。",
+    "ja": "サポートされていないファイルパスがあります。",
+    "ru": "В пакете есть неподдерживаемый путь.",
+    "fr": "Le paquet contient un chemin non pris en charge."
+  },
+  "上传文件编码无效。": {
+    "en": "Invalid uploaded file encoding.",
+    "zh-TW": "上傳檔案編碼無效。",
+    "ja": "アップロードファイルのエンコードが無効です。",
+    "ru": "Неверная кодировка загруженного файла.",
+    "fr": "Encodage du fichier importé invalide."
+  },
+  "本地技能文件缺失，请卸载后重新上传。": {
+    "en": "Local skill files are missing. Uninstall and upload the package again.",
+    "zh-TW": "本機技能檔案缺失，請解除安裝後重新上傳。",
+    "ja": "ローカルファイルがありません。削除して再度アップロードしてください。",
+    "ru": "Локальные файлы отсутствуют. Удалите пакет и загрузите заново.",
+    "fr": "Des fichiers locaux manquent. Désinstallez puis importez à nouveau."
   }
 }

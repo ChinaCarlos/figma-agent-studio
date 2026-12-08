@@ -77,7 +77,7 @@ server.registerTool(
       openWorldHint: true,
     },
     description:
-      "Search user-configured GitHub design skills by keywords, or browse using an empty query and pagination. Builds missing indexes on first use; existing indexes are version-pinned per task. Returns IDs, descriptions, repository revisions and cache status. Prefer English keywords for English descriptions.",
+      "Search user-configured GitHub and locally imported design skills by keywords, or browse using an empty query and pagination. Builds missing indexes on first use; existing indexes are version-pinned per task. Returns IDs, descriptions, repository revisions and cache status. Prefer English keywords for English descriptions.",
     inputSchema: {
       query: z.string().max(500).default(""),
       offset: z.number().int().min(0).default(0),
@@ -96,7 +96,7 @@ server.registerTool(
       openWorldHint: true,
     },
     description:
-      "Read a skill selected by search_design_skills. Downloads and caches its complete directory and license at the pinned revision. Returns instructions, file list and local path. Optionally read a supporting file via its repository-relative path in the same revision. Does not execute scripts or install dependencies.",
+      "Read a skill selected by search_design_skills. Local imports use already installed files; GitHub sources download and cache the complete directory and license at the pinned revision. Returns instructions, file list and local path. Optionally read a supporting file via its package/repository-relative path in the same revision. Does not execute scripts or install dependencies.",
     inputSchema: { id: z.string(), path: z.string().optional() },
   },
   async (input) => result(await client.rpc("/skills/read", input)),

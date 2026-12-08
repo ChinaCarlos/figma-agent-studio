@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+export const MAX_SKILL_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const skillUploadSchema = z.object({
+  name: z.string().min(1).max(200),
+  data: z
+    .string()
+    .min(1)
+    .max(Math.ceil(MAX_SKILL_UPLOAD_BYTES / 3) * 4),
+});
+export type SkillUpload = z.infer<typeof skillUploadSchema>;
 export const skillSourceInput = z.object({
   url: z.string().trim().min(1).max(300),
   ref: z.string().trim().max(200).default(""),
@@ -13,6 +22,9 @@ export type SkillJob = {
   total: number;
 };
 export type SkillSourceView = SkillSourceInput & {
+  kind?: "github" | "local";
+  fileName?: string;
+  displayName?: string;
   id: string;
   enabled: boolean;
   indexedAt?: string;
@@ -40,6 +52,7 @@ export type SkillInfo = {
 };
 export const skillCommandSchema = z.discriminatedUnion("action", [
   skillSourceInput.extend({ action: z.literal("add") }),
+  skillUploadSchema.extend({ action: z.literal("upload") }),
   z.object({ action: z.literal("index"), sourceId: z.string() }),
   z.object({
     action: z.literal("download"),

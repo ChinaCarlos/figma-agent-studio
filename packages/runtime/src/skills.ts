@@ -3,6 +3,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
@@ -15,7 +16,9 @@ import type {
   SkillJob,
   SkillLibraryState,
   SkillSourceInput,
+  SkillUpload,
 } from "../../shared/src/skills.js";
+import { unpackSkillUpload } from "./skill-import.js";
 import {
   digest,
   GithubRemote,
@@ -33,6 +36,9 @@ type SkillIndex = {
   warnings: string[];
 };
 type Source = SkillSourceInput & {
+  kind?: "github" | "local";
+  fileName?: string;
+  displayName?: string;
   id: string;
   enabled: boolean;
   index?: SkillIndex;
@@ -98,6 +104,7 @@ export class SkillLibrary {
   private downloads = new Map<string, Promise<void>>();
   private cached = new Set<string>();
   private remote: SkillRemote;
+  private importing = false;
   onChange: () => void = () => {};
   constructor(
     private directory: string,
@@ -149,6 +156,9 @@ export class SkillLibrary {
   view(): SkillLibraryState {
     const sources = this.sources.map((source) => ({
       id: source.id,
+      kind: source.kind ?? "github",
+      fileName: source.fileName,
+      displayName: source.displayName,
       url: source.url,
       ref: source.ref,
       subdir: source.subdir,
@@ -212,10 +222,107 @@ export class SkillLibrary {
     this.source(id).enabled = enabled;
     this.save();
   }
-  remove(id: string) {
-    this.source(id);
+  async importFile(input: SkillUpload) {
+    if (this.importing) throw new Error("正在导入技能，请稍后重试。");
+    this.importing = true;
+    const id = randomUUID();
+    const target = join(this.directory, "imports", id);
+    const staging = target + ".tmp";
+    let published = false;
+    try {
+      if (this.sources.length >= 20)
+        throw new Error("最多添加 20 个技能来源。");
+      const upload = await unpackSkillUpload(input);
+      if (
+        this.sources.some(
+          (s) =>
+            s.kind === "local" &&
+            s.index?.repositories[0]?.revision === upload.revision,
+        )
+      )
+        throw new Error("该技能包已经导入，无需重复上传。");
+      const url = `local:${id}`;
+      const entries = upload.skillPaths.map((path) => ({
+        ...skillMetadata(upload.files.get(path)!),
+        id: digest(`${url}@${upload.revision}:${path}`),
+        sourceId: id,
+        repository: url,
+        revision: upload.revision,
+        path,
+      }));
+      await mkdir(staging, { recursive: true, mode: 0o700 });
+      for (const [path, bytes] of upload.files) {
+        const destination = join(staging, "repo", path);
+        await mkdir(dirname(destination), { recursive: true });
+        await writeFile(destination, bytes, { mode: 0o600 });
+      }
+      await writeFile(
+        join(staging, ".complete.json"),
+        JSON.stringify({ revision: upload.revision }),
+        { mode: 0o600 },
+      );
+      await rename(staging, target);
+      // Recheck after async file work: another request may have added a source.
+      if (this.sources.length >= 20)
+        throw new Error("最多添加 20 个技能来源。");
+      const source: Source = {
+        id,
+        kind: "local",
+        fileName: upload.fileName,
+        displayName: entries.length === 1 ? entries[0].name : upload.fileName,
+        url,
+        ref: "",
+        subdir: "",
+        enabled: true,
+        index: {
+          entries,
+          repositories: [
+            { url, revision: upload.revision, files: [...upload.files.keys()] },
+          ],
+          indexedAt: new Date().toISOString(),
+          warnings: [],
+        },
+      };
+      this.sources.push(source);
+      try {
+        this.save();
+      } catch (error) {
+        this.sources = this.sources.filter((s) => s.id !== id);
+        throw error;
+      }
+      published = true;
+      return id;
+    } finally {
+      this.importing = false;
+      await rm(staging, { recursive: true, force: true });
+      if (!published) await rm(target, { recursive: true, force: true });
+    }
+  }
+  remove(id: string, activeSessions: SkillSession[] = []) {
+    const source = this.source(id);
     if (this.operations.has(id))
       throw new Error("请等待当前索引或下载完成后再移除。");
+    if (source.kind === "local") {
+      if (activeSessions.some((s) => s.sources.some((item) => item.id === id)))
+        throw new Error("运行中的任务正在使用此技能包，请任务结束后再卸载。");
+      const original = join(this.directory, "imports", source.id);
+      const retired = original + ".removing";
+      const exists = existsSync(original);
+      if (exists) renameSync(original, retired);
+      const previous = this.sources;
+      this.sources = previous.filter((s) => s.id !== id);
+      try {
+        this.save();
+      } catch (error) {
+        this.sources = previous;
+        if (exists) renameSync(retired, original);
+        throw error;
+      }
+      for (const entry of source.index?.entries ?? [])
+        this.cached.delete(entry.id);
+      rmSync(retired, { recursive: true, force: true });
+      return;
+    }
     this.sources = this.sources.filter((s) => s.id !== id);
     this.save(); // Immutable cache remains available to running tasks.
   }
@@ -230,6 +337,8 @@ export class SkillLibrary {
     this.onChange();
   }
   async refresh(id: string): Promise<void> {
+    if (this.source(id).kind === "local")
+      throw new Error("本地技能包无需联网更新，请卸载后重新上传新版。");
     const pending = this.operations.get(id);
     if (pending) return pending;
     return this.operate(id, "index", async (source) => {
@@ -237,6 +346,8 @@ export class SkillLibrary {
     });
   }
   download(id: string, skillId?: string): Promise<void> {
+    if (this.source(id).kind === "local")
+      return Promise.reject(new Error("本地技能包已保存，无需下载。"));
     if (this.operations.has(id))
       return Promise.reject(new Error("该来源正在处理，请稍后重试。"));
     return this.operate(id, "download", async (source) => {
@@ -425,6 +536,8 @@ export class SkillLibrary {
     };
   }
   private cachePath(entry: Entry) {
+    if (/^local:[a-f0-9-]{36}$/.test(entry.repository))
+      return join(this.directory, "imports", entry.repository.slice(6));
     return join(this.directory, "cache", entry.id);
   }
   private isCached(entry: Entry) {
@@ -452,6 +565,8 @@ export class SkillLibrary {
   }
   private async cache(entry: Entry, index: SkillIndex): Promise<void> {
     if (this.isCached(entry)) return;
+    if (entry.repository.startsWith("local:"))
+      throw new Error("本地技能文件缺失，请卸载后重新上传。");
     const pending = this.downloads.get(entry.id);
     if (pending) return pending;
     const task = (async () => {
@@ -572,6 +687,8 @@ export class SkillLibrary {
       content = await readFile(localPath);
     } catch (error: any) {
       if (error.code !== "ENOENT") throw error;
+      if (entry.repository.startsWith("local:"))
+        throw new Error("本地技能文件缺失，请卸载后重新上传。");
       content = await this.remote.file(tree, path);
       await mkdir(dirname(localPath), { recursive: true });
       const temporary = `${localPath}.${randomUUID()}.tmp`;

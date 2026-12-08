@@ -18,6 +18,7 @@ import {
   LoaderCircle,
   MessageSquare,
   Plus,
+  Plug,
   Settings2,
   Sparkles,
   Square,
@@ -160,9 +161,14 @@ function App() {
     [settings, setSettings] = useState(false);
   const [settingsPresent, setSettingsPresent] = useState(false);
   const settingsActive = settings || settingsPresent;
-  const [settingsTab, setSettingsTab] = useState<"general" | "skills">(
-    "general",
-  );
+  const settingsTabs = [
+    { id: "general", label: t("通用") },
+    { id: "appearance", label: t("外观") },
+    { id: "connection", label: t("连接") },
+    { id: "skills", label: t("Skills") },
+  ] as const;
+  const [settingsTab, setSettingsTab] =
+    useState<(typeof settingsTabs)[number]["id"]>("general");
   const [reconnect, setReconnect] = useState(0);
   const [contextError, setContextError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -467,6 +473,7 @@ function App() {
     )
       return;
     if (!cliReady) {
+      setSettingsTab("connection");
       setSettings(true);
       return;
     }
@@ -624,7 +631,10 @@ function App() {
           <div className="header-right">
             <button
               className="local-tag"
-              onClick={() => setSettings(true)}
+              onClick={() => {
+                setSettingsTab("connection");
+                setSettings(true);
+              }}
               aria-label={t("查看连接状态")}
             >
               <span className="status-part">
@@ -1030,21 +1040,32 @@ function App() {
         </div>
         <div
           className="settings-tabs"
-          data-active={settingsTab}
+          style={
+            {
+              "--settings-tab-index": settingsTabs.findIndex(
+                (tab) => tab.id === settingsTab,
+              ),
+            } as React.CSSProperties
+          }
           role="tablist"
           aria-label={t("设置分类")}
           onKeyDown={(e) => {
             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
               return;
             e.preventDefault();
-            const next =
+            const current = settingsTabs.findIndex(
+              (tab) => tab.id === settingsTab,
+            );
+            const index =
               e.key === "Home"
-                ? "general"
+                ? 0
                 : e.key === "End"
-                  ? "skills"
-                  : settingsTab === "general"
-                    ? "skills"
-                    : "general";
+                  ? settingsTabs.length - 1
+                  : (current +
+                      (e.key === "ArrowRight" ? 1 : -1) +
+                      settingsTabs.length) %
+                    settingsTabs.length;
+            const next = settingsTabs[index].id;
             setSettingsTab(next);
             e.currentTarget
               .querySelector<HTMLButtonElement>(`#settings-${next}-tab`)
@@ -1052,201 +1073,231 @@ function App() {
           }}
         >
           <span className="settings-tab-indicator" aria-hidden="true" />
-          <button
-            role="tab"
-            id="settings-general-tab"
-            aria-controls="settings-general-panel"
-            aria-selected={settingsTab === "general"}
-            tabIndex={settingsTab === "general" ? 0 : -1}
-            onClick={() => setSettingsTab("general")}
-          >
-            {t("外观与连接")}
-          </button>
-          <button
-            role="tab"
-            id="settings-skills-tab"
-            aria-controls="settings-skills-panel"
-            aria-selected={settingsTab === "skills"}
-            tabIndex={settingsTab === "skills" ? 0 : -1}
-            onClick={() => setSettingsTab("skills")}
-          >
-            {t("Skills 技能库")}
-          </button>
+          {settingsTabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              id={`settings-${tab.id}-tab`}
+              aria-controls={`settings-${tab.id}-panel`}
+              aria-selected={settingsTab === tab.id}
+              tabIndex={settingsTab === tab.id ? 0 : -1}
+              onClick={() => setSettingsTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-        {settingsTab === "skills" ? (
-          <div
-            key={settingsTab}
-            className="settings-panel"
-            role="tabpanel"
-            id="settings-skills-panel"
-            aria-labelledby="settings-skills-tab"
-          >
-            <SkillsSettings
-              library={state.skillLibrary}
-              connected={connected}
-              api={api}
-            />
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-general-panel"
+          aria-labelledby="settings-general-tab"
+          tabIndex={0}
+          hidden={settingsTab !== "general"}
+        >
+          <div className="settings-intro">
+            <span className="settings-symbol" aria-hidden="true">
+              <Settings2 size={21} />
+            </span>
+            <div>
+              <h3>{t("工作区偏好")}</h3>
+              <p>{t("语言、主题和生成偏好会保存在这台设备。")}</p>
+            </div>
           </div>
-        ) : (
-          <div
-            key={settingsTab}
-            className="settings-panel"
-            role="tabpanel"
-            id="settings-general-panel"
-            aria-labelledby="settings-general-tab"
-          >
-            <p className="settings-note">
-              {t("选择喜欢的外观，查看本地服务与画布状态。")}
-            </p>
-            <label className="language-picker">
-              {t("界面语言")}
+          <label className="language-picker settings-preference-row">
+            <span>{t("界面语言")}</span>
+            <Select
+              label={t("界面语言")}
+              value={locale}
+              onChange={changeLanguage}
+              options={LOCALES.map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
+            />
+          </label>
+          {embedded && (
+            <fieldset className="size-picker">
+              <legend>{t("插件窗口")}</legend>
+              <div>
+                <button onClick={() => pluginWindow.resize(480, 760)}>
+                  <Minimize2 size={15} />
+                  {t("紧凑 ")}
+                  <small>480 × 760</small>
+                </button>
+                <button onClick={() => pluginWindow.resize(960, 800)}>
+                  <Maximize2 size={15} />
+                  {t("宽屏 ")}
+                  <small>960 × 800</small>
+                </button>
+              </div>
+              <p>{t("右下角可拖拽调整，选中缩放柄后可用方向键微调。")}</p>
+            </fieldset>
+          )}
+        </div>
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-appearance-panel"
+          aria-labelledby="settings-appearance-tab"
+          tabIndex={0}
+          hidden={settingsTab !== "appearance"}
+        >
+          <div className="settings-intro">
+            <span className="settings-symbol" aria-hidden="true">
+              <Palette size={21} />
+            </span>
+            <div>
+              <h3>{t("选择你的配色")}</h3>
+              <p>{t("主题即时生效，随时可以切换。")}</p>
+            </div>
+          </div>
+          <fieldset className="theme-picker">
+            <legend>{t("界面主题")}</legend>
+            {THEMES.map((palette) => (
+              <button
+                key={palette.id}
+                type="button"
+                aria-label={t(palette.name)}
+                aria-pressed={theme === palette.id}
+                onClick={() => changeTheme(palette.id)}
+                style={themeVariables(palette) as React.CSSProperties}
+              >
+                <span className="theme-swatch" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="theme-name">
+                  {t(palette.name)}
+                  {theme === palette.id && <Check size={12} />}
+                </span>
+                <small>{t(palette.description)}</small>
+              </button>
+            ))}
+          </fieldset>
+        </div>
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-connection-panel"
+          aria-labelledby="settings-connection-tab"
+          tabIndex={0}
+          hidden={settingsTab !== "connection"}
+        >
+          <div className="settings-intro">
+            <span className="settings-symbol" aria-hidden="true">
+              <Plug size={21} />
+            </span>
+            <div>
+              <h3>{t("连接与运行环境")}</h3>
+              <p>{t("查看本地服务、Codex CLI 与 Figma 的连接情况。")}</p>
+            </div>
+          </div>
+          <label>
+            {t("本地服务地址")}
+            <input readOnly value={endpoint} />
+          </label>
+          <div className="connection-status" aria-label={t("连接状态详情")}>
+            <div>
+              <span>{t("本地服务")}</span>
+              <strong>{connected ? t("已连接") : t("未连接")}</strong>
+            </div>
+            <div>
+              <span>Codex CLI</span>
+              <strong>
+                {!connected
+                  ? t("等待服务检测")
+                  : state.codex?.status === "available"
+                    ? state.codex.version
+                    : state.codex?.status === "missing"
+                      ? t("未安装")
+                      : state.codex?.status === "error"
+                        ? t("启动检查失败")
+                        : t("检测中")}
+              </strong>
+            </div>
+            <div>
+              <span>Figma Bridge · MCP</span>
+              <strong>
+                {canGenerate
+                  ? `${selectedTarget?.fileName} / ${selectedTarget?.pageName}`
+                  : embedded
+                    ? contextError || t("等待画布连接")
+                    : t("未连接插件")}
+              </strong>
+            </div>
+          </div>
+          {connectionHint && <p className="settings-note">{connectionHint}</p>}
+          {(!connected || !cliReady) && (
+            <div className="setup-help">
+              {!connected ? (
+                <>
+                  {t("在项目目录启动本地服务：")}
+                  <code>pnpm start</code>
+                  {t("启动后会自动连接。")}
+                </>
+              ) : state.codex?.status === "missing" ? (
+                <>
+                  {t("安装 Codex CLI：")}
+                  <code>npm install -g @openai/codex</code>
+                  {t("安装并完成模型配置后，点击重新检测。")}
+                </>
+              ) : (
+                <>{state.codex?.message || t("正在检测 Codex CLI…")}</>
+              )}
+            </div>
+          )}
+          {!embedded && state.targets.length > 0 && (
+            <label>
+              {t("目标 Figma 文件")}
               <Select
-                label={t("界面语言")}
-                value={locale}
-                onChange={changeLanguage}
-                options={LOCALES.map((item) => ({
-                  value: item.id,
-                  label: item.name,
+                label={t("目标 Figma 文件")}
+                value={selectedTarget?.instanceId ?? ""}
+                onChange={setTargetId}
+                options={state.targets.map((t) => ({
+                  value: t.instanceId,
+                  label: `${t.fileName} / ${t.pageName}`,
                 }))}
               />
             </label>
-            <p className="settings-note">
-              {t("语言、主题和生成偏好会保存在这台设备。")}
-            </p>
-            <fieldset className="theme-picker">
-              <legend>{t("界面主题")}</legend>
-              {THEMES.map((palette) => (
-                <button
-                  key={palette.id}
-                  type="button"
-                  aria-label={t(palette.name)}
-                  aria-pressed={theme === palette.id}
-                  onClick={() => changeTheme(palette.id)}
-                  style={themeVariables(palette) as React.CSSProperties}
-                >
-                  <span className="theme-swatch" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <span className="theme-name">
-                    {t(palette.name)}
-                    {theme === palette.id && <Check size={12} />}
-                  </span>
-                  <small>{t(palette.description)}</small>
-                </button>
-              ))}
-            </fieldset>
-            {embedded && (
-              <fieldset className="size-picker">
-                <legend>{t("插件窗口")}</legend>
-                <div>
-                  <button onClick={() => pluginWindow.resize(480, 760)}>
-                    <Minimize2 size={15} />
-                    {t("紧凑 ")}
-                    <small>480 × 760</small>
-                  </button>
-                  <button onClick={() => pluginWindow.resize(960, 800)}>
-                    <Maximize2 size={15} />
-                    {t("宽屏 ")}
-                    <small>960 × 800</small>
-                  </button>
-                </div>
-                <p>{t("右下角可拖拽调整，选中缩放柄后可用方向键微调。")}</p>
-              </fieldset>
-            )}
-            <label>
-              {t("本地服务地址")}
-              <input readOnly value={endpoint} />
-            </label>
-            <div className="connection-status" aria-label={t("连接状态详情")}>
-              <div>
-                <span>{t("本地服务")}</span>
-                <strong>{connected ? t("已连接") : t("未连接")}</strong>
-              </div>
-              <div>
-                <span>Codex CLI</span>
-                <strong>
-                  {!connected
-                    ? t("等待服务检测")
-                    : state.codex?.status === "available"
-                      ? state.codex.version
-                      : state.codex?.status === "missing"
-                        ? t("未安装")
-                        : state.codex?.status === "error"
-                          ? t("启动检查失败")
-                          : t("检测中")}
-                </strong>
-              </div>
-              <div>
-                <span>Figma Bridge · MCP</span>
-                <strong>
-                  {canGenerate
-                    ? `${selectedTarget?.fileName} / ${selectedTarget?.pageName}`
-                    : embedded
-                      ? contextError || t("等待画布连接")
-                      : t("未连接插件")}
-                </strong>
-              </div>
-            </div>
-            {connectionHint && (
-              <p className="settings-note">{connectionHint}</p>
-            )}
-            {(!connected || !cliReady) && (
-              <div className="setup-help">
-                {!connected ? (
-                  <>
-                    {t("在项目目录启动本地服务：")}
-                    <code>pnpm start</code>
-                    {t("启动后会自动连接。")}
-                  </>
-                ) : state.codex?.status === "missing" ? (
-                  <>
-                    {t("安装 Codex CLI：")}
-                    <code>npm install -g @openai/codex</code>
-                    {t("安装并完成模型配置后，点击重新检测。")}
-                  </>
-                ) : (
-                  <>{state.codex?.message || t("正在检测 Codex CLI…")}</>
-                )}
-              </div>
-            )}
-            {!embedded && state.targets.length > 0 && (
-              <label>
-                {t("目标 Figma 文件")}
-                <Select
-                  label={t("目标 Figma 文件")}
-                  value={selectedTarget?.instanceId ?? ""}
-                  onChange={setTargetId}
-                  options={state.targets.map((t) => ({
-                    value: t.instanceId,
-                    label: `${t.fileName} / ${t.pageName}`,
-                  }))}
-                />
-              </label>
-            )}
-            <div className="settings-foot">
-              <button
-                className="primary-button"
-                disabled={checking}
-                onClick={() => void recheck()}
-              >
-                {checking ? t("检测中…") : t("重新检测")}{" "}
-                <ArrowUpRight size={15} />
-              </button>
-            </div>
-            <p className="settings-note">
-              {t(
-                "启动本地服务后自动连接。CLI 就绪表示已安装且可启动；模型响应以实际任务结果为准。",
-              )}
-            </p>
-            {error && (
-              <p role="alert" className="settings-error">
-                {error}
-              </p>
-            )}
+          )}
+          <div className="settings-foot">
+            <button
+              className="primary-button"
+              disabled={checking}
+              onClick={() => void recheck()}
+            >
+              {checking ? t("检测中…") : t("重新检测")}{" "}
+              <ArrowUpRight size={15} />
+            </button>
           </div>
-        )}
+          <p className="settings-note">
+            {t(
+              "启动本地服务后自动连接。CLI 就绪表示已安装且可启动；模型响应以实际任务结果为准。",
+            )}
+          </p>
+          {error && (
+            <p role="alert" className="settings-error">
+              {error}
+            </p>
+          )}
+        </div>
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-skills-panel"
+          aria-labelledby="settings-skills-tab"
+          tabIndex={0}
+          hidden={settingsTab !== "skills"}
+        >
+          <SkillsSettings
+            library={state.skillLibrary}
+            connected={connected}
+            api={api}
+          />
+        </div>
       </Modal>
     </div>
   );

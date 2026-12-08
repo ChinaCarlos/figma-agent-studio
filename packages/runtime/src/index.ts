@@ -592,7 +592,9 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/api/skills" && req.method === "POST") {
       const input = skillCommandSchema.parse(await body(req));
-      if (input.action === "add") {
+      if (input.action === "upload") {
+        await skillLibrary.importFile(input);
+      } else if (input.action === "add") {
         const id = skillLibrary.add(input);
         void skillLibrary.refresh(id).catch(() => {});
       } else if (input.action === "index") {
@@ -610,7 +612,11 @@ const server = createServer(async (req, res) => {
           .catch(() => {});
       } else if (input.action === "enable")
         skillLibrary.enable(input.sourceId, input.enabled);
-      else skillLibrary.remove(input.sourceId);
+      else
+        skillLibrary.remove(
+          input.sourceId,
+          [...scopes.values()].map((scope) => scope.skills),
+        );
       reply(req, res, 200, { ok: true, data: skillLibrary.view() });
       return;
     }

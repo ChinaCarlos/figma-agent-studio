@@ -1,4 +1,5 @@
-import { t, getLocale } from "./i18n";
+import { t, getLocale, serviceText } from "./i18n";
+import { SkillUploadForm } from "./SkillUploadForm";
 import React, { useEffect, useState } from "react";
 import {
   ArrowDownToLine,
@@ -33,6 +34,7 @@ export function SkillsSettings({
     [subdir, setSubdir] = useState("");
   const [adding, setAdding] = useState(false),
     [error, setError] = useState("");
+  const [sourceType, setSourceType] = useState<"github" | "local">("github");
   async function add(event: React.FormEvent) {
     event.preventDefault();
     setAdding(true);
@@ -90,70 +92,131 @@ export function SkillsSettings({
         ))}
         {library && !library.sources.length && (
           <p className="skills-empty">
-            {t("还没有技能来源，添加 GitHub 仓库开始使用。")}
+            {t("添加 GitHub 仓库或上传本地技能文件开始使用。")}
           </p>
         )}
       </div>
-      <form className="skill-source-form" onSubmit={add}>
+      <section className="skill-source-form">
         <h3>
           <Plus size={16} />
           {t(" 添加技能来源")}
         </h3>
-        <label htmlFor="skill-repo">{t("GitHub 公开仓库地址")}</label>
-        <input
-          id="skill-repo"
-          type="url"
-          required
-          placeholder={t("https://github.com/作者/仓库")}
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          disabled={adding}
-        />
-        <details>
-          <summary>
-            {t("指定分支或子目录 ")}
-            <ChevronDown size={13} />
-          </summary>
-          <div className="skill-source-options">
-            <label>
-              {t("分支 / 标签 / 提交")}
-              <input
-                aria-label={t("技能仓库分支")}
-                placeholder={t("留空使用默认分支")}
-                value={ref}
-                onChange={(e) => setRef(e.target.value)}
-                disabled={adding}
-              />
-            </label>
-            <label>
-              {t("子目录")}
-              <input
-                aria-label={t("技能仓库子目录")}
-                placeholder={t("例如 skills，留空扫描仓库")}
-                value={subdir}
-                onChange={(e) => setSubdir(e.target.value)}
-                disabled={adding}
-              />
-            </label>
-          </div>
-        </details>
-        <button
-          className="primary-button"
-          disabled={!connected || adding || !url.trim()}
+        <div
+          className="skill-source-types"
+          role="tablist"
+          aria-label={t("技能来源方式")}
+          onKeyDown={(event) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
+              return;
+            event.preventDefault();
+            const next =
+              event.key === "Home"
+                ? "github"
+                : event.key === "End"
+                  ? "local"
+                  : sourceType === "github"
+                    ? "local"
+                    : "github";
+            setSourceType(next);
+            event.currentTarget
+              .querySelector<HTMLButtonElement>(`#skill-source-${next}-tab`)
+              ?.focus();
+          }}
         >
-          {adding ? (
-            <LoaderCircle size={15} className="skill-spin" />
-          ) : (
-            <Plus size={15} />
-          )}{" "}
-          {t("添加并索引")}
-        </button>
-        {error && (
-          <p role="alert" className="skill-error">
-            {error}
-          </p>
-        )}
-      </form>
+          <button
+            type="button"
+            role="tab"
+            id="skill-source-github-tab"
+            aria-controls="skill-source-github-panel"
+            aria-selected={sourceType === "github"}
+            tabIndex={sourceType === "github" ? 0 : -1}
+            onClick={() => setSourceType("github")}
+          >
+            {t("GitHub 仓库")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="skill-source-local-tab"
+            aria-controls="skill-source-local-panel"
+            aria-selected={sourceType === "local"}
+            tabIndex={sourceType === "local" ? 0 : -1}
+            onClick={() => setSourceType("local")}
+          >
+            {t("本地上传")}
+          </button>
+        </div>
+        <form
+          id="skill-source-github-panel"
+          role="tabpanel"
+          aria-labelledby="skill-source-github-tab"
+          hidden={sourceType !== "github"}
+          onSubmit={add}
+        >
+          <label htmlFor="skill-repo">{t("GitHub 公开仓库地址")}</label>
+          <input
+            id="skill-repo"
+            type="url"
+            required
+            placeholder={t("https://github.com/作者/仓库")}
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            disabled={adding}
+          />
+          <details>
+            <summary>
+              {t("指定分支或子目录 ")}
+              <ChevronDown size={13} />
+            </summary>
+            <div className="skill-source-options">
+              <label>
+                {t("分支 / 标签 / 提交")}
+                <input
+                  aria-label={t("技能仓库分支")}
+                  placeholder={t("留空使用默认分支")}
+                  value={ref}
+                  onChange={(e) => setRef(e.target.value)}
+                  disabled={adding}
+                />
+              </label>
+              <label>
+                {t("子目录")}
+                <input
+                  aria-label={t("技能仓库子目录")}
+                  placeholder={t("例如 skills，留空扫描仓库")}
+                  value={subdir}
+                  onChange={(e) => setSubdir(e.target.value)}
+                  disabled={adding}
+                />
+              </label>
+            </div>
+          </details>
+          <button
+            className="primary-button"
+            disabled={!connected || adding || !url.trim()}
+          >
+            {adding ? (
+              <LoaderCircle size={15} className="skill-spin" />
+            ) : (
+              <Plus size={15} />
+            )}{" "}
+            {t("添加并索引")}
+          </button>
+          {error && (
+            <p role="alert" className="skill-error">
+              {error}
+            </p>
+          )}
+        </form>
+        <div
+          id="skill-source-local-panel"
+          role="tabpanel"
+          aria-labelledby="skill-source-local-tab"
+          hidden={sourceType !== "local"}
+        >
+          <SkillUploadForm connected={connected} api={api} />
+        </div>
+      </section>
       {!connected && (
         <p role="status" className="skill-error">
           {t("本地服务未连接，连接后可管理技能。")}
@@ -210,7 +273,7 @@ function SourceCard({
     try {
       await api("/api/skills", { action, sourceId: source.id, ...extra });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(serviceText(e instanceof Error ? e.message : String(e)));
     } finally {
       setPending(false);
     }
@@ -220,7 +283,10 @@ function SourceCard({
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
-  const repository = source.url.replace("https://github.com/", "");
+  const local = source.kind === "local";
+  const repository = local
+    ? source.displayName || source.fileName || t("本地技能包")
+    : source.url.replace("https://github.com/", "");
   return (
     <article
       className={`skill-source ${source.enabled ? "" : "skill-source-disabled"}`}
@@ -228,12 +294,18 @@ function SourceCard({
     >
       <div className="skill-source-heading">
         <div>
-          <a href={source.url} target="_blank" rel="noreferrer">
-            {repository}
-            <ExternalLink size={12} />
-          </a>
+          {local ? (
+            <strong className="skill-local-name">{repository}</strong>
+          ) : (
+            <a href={source.url} target="_blank" rel="noreferrer">
+              {repository}
+              <ExternalLink size={12} />
+            </a>
+          )}
           <small>
-            {source.ref || t("默认分支")}
+            {local
+              ? `${t("本地技能包")} · ${source.fileName}`
+              : source.ref || t("默认分支")}
             {source.subdir ? ` · ${source.subdir}` : ""}
           </small>
         </div>
@@ -249,18 +321,20 @@ function SourceCard({
         </button>
       </div>
       <p className="skill-source-summary">
-        {source.indexedAt
-          ? t(
-              "{0} 个技能 \u00B7 {1} 个已缓存 \u00B7 {2} 个仓库",
-              source.skillCount,
-              source.cachedCount,
-              source.repositories.length,
-            )
-          : t("尚未建立索引 \u00B7 使用时自动获取")}
+        {local
+          ? t("{0} 个技能 · 已安装", source.skillCount)
+          : source.indexedAt
+            ? t(
+                "{0} 个技能 \u00B7 {1} 个已缓存 \u00B7 {2} 个仓库",
+                source.skillCount,
+                source.cachedCount,
+                source.repositories.length,
+              )
+            : t("尚未建立索引 \u00B7 使用时自动获取")}
       </p>
       {source.indexedAt && (
         <small className="skill-updated">
-          {t("索引更新于")}{" "}
+          {local ? t("导入于") : t("索引更新于")}{" "}
           {new Date(source.indexedAt).toLocaleString(getLocale(), {
             month: "2-digit",
             day: "2-digit",
@@ -270,32 +344,52 @@ function SourceCard({
         </small>
       )}
       <div className="skill-actions">
-        <button disabled={disabled} onClick={() => void command("index")}>
-          <RefreshCw size={14} />
-          {source.indexedAt ? t("更新索引") : t("建立索引")}
-        </button>
-        <button disabled={disabled} onClick={() => void command("download")}>
-          <ArrowDownToLine size={14} />
-          {t("下载全部")}
-        </button>
+        {!local && (
+          <>
+            <button disabled={disabled} onClick={() => void command("index")}>
+              <RefreshCw size={14} />
+              {source.indexedAt ? t("更新索引") : t("建立索引")}
+            </button>
+            <button
+              disabled={disabled}
+              onClick={() => void command("download")}
+            >
+              <ArrowDownToLine size={14} />
+              {t("下载全部")}
+            </button>
+          </>
+        )}
         <button
           className="skill-remove"
-          aria-label={t("移除 {0}", repository)}
+          aria-label={
+            local ? t("卸载 {0}", repository) : t("移除 {0}", repository)
+          }
           disabled={disabled}
           onClick={() => setRemoving((v) => !v)}
         >
           <Trash2 size={14} />
+          {local && t("卸载")}
         </button>
       </div>
       {removing && (
         <div className="skill-remove-confirm">
-          <p>{t("移除此来源？后续任务不再使用，已有缓存会保留。")}</p>
+          <p>
+            {local
+              ? t(
+                  "卸载此技能包？将删除导入副本，后续任务不再使用；原始文件不受影响。",
+                )
+              : t("移除此来源？后续任务不再使用，已有缓存会保留。")}
+          </p>
           <div>
             <button disabled={disabled} onClick={() => setRemoving(false)}>
               {t("取消")}
             </button>
-            <button disabled={disabled} onClick={() => void command("remove")}>
-              {t("确认移除")}
+            <button
+              className="skill-confirm-remove"
+              disabled={disabled}
+              onClick={() => void command("remove")}
+            >
+              {local ? t("确认卸载") : t("确认移除")}
             </button>
           </div>
         </div>
@@ -347,14 +441,16 @@ function SourceCard({
           </button>
           {expanded && (
             <div className="skill-catalog">
-              <div className="skill-versions">
-                {source.repositories.map((r, i) => (
-                  <span key={i} title={r.revision}>
-                    {r.url.replace("https://github.com/", "")}{" "}
-                    <code>{r.revision.slice(0, 7)}</code>
-                  </span>
-                ))}
-              </div>
+              {!local && (
+                <div className="skill-versions">
+                  {source.repositories.map((r, i) => (
+                    <span key={i} title={r.revision}>
+                      {r.url.replace("https://github.com/", "")}{" "}
+                      <code>{r.revision.slice(0, 7)}</code>
+                    </span>
+                  ))}
+                </div>
+              )}
               <label className="skill-search">
                 <Search size={14} />
                 <input
@@ -388,7 +484,7 @@ function SourceCard({
                   </div>
                   <button
                     disabled={disabled || entry.cached}
-                    aria-label={`${entry.cached ? t("已缓存") : t("下载")} ${entry.name}`}
+                    aria-label={`${local ? t("已安装") : entry.cached ? t("已缓存") : t("下载")} ${entry.name}`}
                     onClick={() =>
                       void command("download", { skillId: entry.id })
                     }
@@ -398,7 +494,13 @@ function SourceCard({
                     ) : (
                       <ArrowDownToLine size={14} />
                     )}
-                    <span>{entry.cached ? t("已缓存") : t("下载")}</span>
+                    <span>
+                      {local
+                        ? t("已安装")
+                        : entry.cached
+                          ? t("已缓存")
+                          : t("下载")}
+                    </span>
                   </button>
                 </div>
               ))}
