@@ -13,7 +13,12 @@ test("skill upload retries failures, installs actual files and confirms local un
   const dir = await mkdtemp(join(process.cwd(), ".local-ui-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bundle = await build({
-    entryPoints: ["packages/figma-plugin/src/ui/SkillsSettings.tsx"],
+    stdin: {
+      contents:
+        'export { SkillsSettings } from "./packages/figma-plugin/src/ui/SkillsSettings"; export { setLocale } from "./packages/figma-plugin/src/ui/i18n";',
+      resolveDir: process.cwd(),
+      loader: "tsx",
+    },
     bundle: true,
     write: false,
     format: "cjs",
@@ -50,8 +55,8 @@ test("skill upload retries failures, installs actual files and confirms local un
       writable: true,
     });
   }
-  dom.window.localStorage.setItem("studio-language", "zh-CN");
-  const { SkillsSettings } = createRequire(import.meta.url)(file);
+  const { SkillsSettings, setLocale } = createRequire(import.meta.url)(file);
+  setLocale("zh-CN");
   const root = createRoot(document.getElementById("root")!);
   t.after(async () => {
     await act(async () => root.unmount());

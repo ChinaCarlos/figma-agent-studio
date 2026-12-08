@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import { build } from "esbuild";
 import { MINI_WINDOW_SIZE } from "../packages/shared/src/window-size.js";
 
-const key = "figma-agent-studio.window";
 const bundle = build({
   entryPoints: [resolve("packages/figma-plugin/src/main/index.ts")],
   bundle: true,
@@ -17,10 +16,7 @@ const bundle = build({
   logLevel: "silent",
 });
 
-async function openPlugin(
-  storage: Map<string, any>,
-  windowRead?: Promise<unknown>,
-) {
+async function openPlugin() {
   const sizes: Array<{ width: number; height: number }> = [];
   const messages: any[] = [];
   const figma: any = {
@@ -30,12 +26,11 @@ async function openPlugin(
     root: { name: "Fixture" },
     currentPage: { id: "0:1", name: "Page 1", selection: [] },
     clientStorage: {
-      getAsync: (name: string) =>
-        name === key && windowRead
-          ? windowRead
-          : Promise.resolve(storage.get(name)),
-      setAsync: async (name: string, value: unknown) => {
-        storage.set(name, JSON.parse(JSON.stringify(value)));
+      getAsync: () => {
+        throw Error("Plugin settings must come from the host");
+      },
+      setAsync: () => {
+        throw Error("Plugin settings must be saved by the host");
       },
     },
     ui: {
@@ -53,61 +48,54 @@ async function openPlugin(
   return { sizes, messages, send };
 }
 
-test("mini mode keeps full dimensions through resize events and plugin reopening", async () => {
+test("fresh and reopened plugins apply host settings without clientStorage", async () => {
   const fullSize = { width: 1035, height: 825 };
-  const storage = new Map<string, any>([[key, fullSize]]);
-  const first = await openPlugin(storage);
+  const first = await openPlugin();
   await first.send({ type: "studio.ready" });
+  await first.send({
+    type: "studio.apply-window",
+    window: { ...fullSize, mode: "full" },
+  });
   assert.deepEqual(first.sizes.at(-1), fullSize);
-  await first.send({ type: "studio.window-mode", mode: "mini", ...fullSize });
+  await first.send({
+    type: "studio.apply-window",
+    window: { ...fullSize, mode: "mini" },
+  });
   assert.deepEqual(first.sizes.at(-1), MINI_WINDOW_SIZE);
   await first.send({ type: "studio.resize", width: 360, height: 480 });
-  await first.send({ type: "studio.window-mode", mode: "invalid" });
-  await first.send({
-    type: "studio.window-mode",
-    mode: "full",
-    channelId: "another-ui",
-  });
-  assert.deepEqual(storage.get(key), { ...fullSize, mode: "mini" });
   assert.deepEqual(first.sizes.at(-1), MINI_WINDOW_SIZE);
-
-  const reopened = await openPlugin(storage);
+  const reopened = await openPlugin();
   await reopened.send({ type: "studio.ready" });
-  assert.deepEqual(reopened.sizes.at(-1), MINI_WINDOW_SIZE);
-  assert.equal(
-    reopened.messages.find((message) => message.type === "studio.window-state")
-      .mode,
-    "mini",
-  );
   await reopened.send({
-    type: "studio.window-mode",
-    mode: "full",
-    ...MINI_WINDOW_SIZE,
+    type: "studio.apply-window",
+    window: { ...fullSize, mode: "mini" },
+  });
+  assert.deepEqual(reopened.sizes.at(-1), MINI_WINDOW_SIZE);
+  await reopened.send({
+    type: "studio.apply-window",
+    window: { ...fullSize, mode: "full" },
   });
   assert.deepEqual(reopened.sizes.at(-1), fullSize);
-  assert.deepEqual(storage.get(key), { ...fullSize, mode: "full" });
-  await reopened.send({ type: "studio.resize", width: 960, height: 800 });
-  assert.deepEqual(storage.get(key), { width: 960, height: 800, mode: "full" });
 });
 
-test("late persisted window state cannot overwrite a user's mini-mode choice", async () => {
-  let resolveRead!: (value: unknown) => void;
-  const delayedRead = new Promise((resolve) => {
-    resolveRead = resolve;
-  });
-  const storage = new Map<string, any>();
-  const plugin = await openPlugin(storage, delayedRead);
-  const ready = plugin.send({ type: "studio.ready" });
+test("host window restoration rejects other UI channels and malformed state", async () => {
+  const plugin = await openPlugin();
+  const state = { width: 960, height: 800, mode: "full" };
+  await plugin.send({ type: "studio.apply-window", window: state });
+  assert.equal(plugin.sizes.length, 0);
+  await plugin.send({ type: "studio.ready" });
   await plugin.send({
-    type: "studio.window-mode",
-    mode: "mini",
-    width: 480,
-    height: 760,
+    type: "studio.apply-window",
+    window: state,
+    channelId: "another-ui",
   });
-  resolveRead({ width: 1200, height: 900, mode: "full" });
-  await ready;
-  assert.deepEqual(plugin.sizes.at(-1), MINI_WINDOW_SIZE);
-  assert.deepEqual(storage.get(key), { width: 480, height: 760, mode: "mini" });
-  await plugin.send({ type: "studio.window-mode", mode: "full" });
-  assert.deepEqual(plugin.sizes.at(-1), { width: 480, height: 760 });
+  await plugin.send({
+    type: "studio.apply-window",
+    window: { ...state, mode: "invalid" },
+  });
+  assert.equal(plugin.sizes.length, 0);
+  await plugin.send({ type: "studio.apply-window", window: state });
+  assert.deepEqual(plugin.sizes.at(-1), { width: 960, height: 800 });
+  await plugin.send({ type: "studio.resize", width: 900, height: 780 });
+  assert.deepEqual(plugin.sizes.at(-1), { width: 900, height: 780 });
 });

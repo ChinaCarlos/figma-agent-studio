@@ -12,7 +12,12 @@ test("batch delete confirms, stays selectable on failure, and exits management a
   const dir = await mkdtemp(join(process.cwd(), ".local-ui-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const bundle = await build({
-    entryPoints: ["packages/figma-plugin/src/ui/ConversationHistory.tsx"],
+    stdin: {
+      contents:
+        'export { ConversationHistory } from "./packages/figma-plugin/src/ui/ConversationHistory"; export { setLocale } from "./packages/figma-plugin/src/ui/i18n";',
+      resolveDir: process.cwd(),
+      loader: "tsx",
+    },
     bundle: true,
     write: false,
     format: "cjs",
@@ -48,8 +53,10 @@ test("batch delete confirms, stays selectable on failure, and exits management a
       writable: true,
     });
   }
-  dom.window.localStorage.setItem("studio-language", "zh-CN");
-  const { ConversationHistory } = createRequire(import.meta.url)(file);
+  const { ConversationHistory, setLocale } = createRequire(import.meta.url)(
+    file,
+  );
+  setLocale("zh-CN");
   const root = createRoot(document.getElementById("root")!);
   t.after(async () => {
     await act(async () => root.unmount());

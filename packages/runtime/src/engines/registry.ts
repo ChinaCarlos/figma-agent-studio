@@ -1,7 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { readFileSync, writeFileSync, renameSync } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute } from "node:path";
 import {
   ENGINE_NAMES,
   cliEngineIdSchema,
@@ -16,6 +15,7 @@ import {
 import { CodexEngine, codexModels } from "./codex.js";
 import { ClaudeEngine, claudeModels, deleteClaudeSession } from "./claude.js";
 import { CursorEngine, cursorModels } from "./cursor.js";
+import { SettingsStore } from "../settings.js";
 import { ApiAssistantStore } from "../api-assistants.js";
 import { ApiEngine } from "./api.js";
 import { CodexAgent } from "../agent.js";
@@ -99,13 +99,10 @@ export class EngineRegistry {
     private root: string,
     private local: string,
     private port: number,
+    private store = new SettingsStore(root),
   ) {
-    this.apiAssistants = new ApiAssistantStore(local);
-    try {
-      this.settings = engineSettingsSchema.parse(
-        JSON.parse(readFileSync(join(local, "engines.json"), "utf8")),
-      );
-    } catch {}
+    this.apiAssistants = new ApiAssistantStore(local, undefined, store);
+    this.settings = store.read("engines");
   }
   binary(id: CliEngineId) {
     return (
@@ -164,9 +161,7 @@ export class EngineRegistry {
           /[\r\n\0]/.test(binary))
       )
         throw Error("CLI 路径必须是可执行文件路径，不能包含命令参数。");
-    const file = join(this.local, "engines.json");
-    writeFileSync(file + ".tmp", JSON.stringify(value), { mode: 0o600 });
-    renameSync(file + ".tmp", file);
+    this.store.update("engines", value);
     this.settings = value;
     this.catalogs.clear();
     this.modelFailures.clear();

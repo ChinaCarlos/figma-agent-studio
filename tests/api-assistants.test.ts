@@ -138,7 +138,7 @@ test("multiple assistants isolate secrets, survive reload and delete only the se
   assert.notEqual(one.id, two.id);
   assert.equal(store.list().length, 2);
   assert.doesNotMatch(
-    await readFile(join(local, "api-assistants.json"), "utf8"),
+    await readFile(join(local, "settings.json"), "utf8"),
     /private-key|apiKey/,
   );
   assert.doesNotMatch(JSON.stringify(store.list()), /secretRef|private-key/);

@@ -8,6 +8,7 @@ import {
   symlink,
   rm,
   access,
+  readFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -174,6 +175,63 @@ test(
       throw new Error("Expected protocol message was not received");
     };
     await until(() => inbox.some((m) => m.type === "ready"));
+    const initial = await fetch(url + "/api/settings").then((r) => r.json());
+    assert.equal(initial.data.preferences.language, "en");
+    const saved = await post("/api/settings", {
+      language: "fr",
+      theme: "dark",
+      window: { mode: "mini" },
+    }).then((r) => r.json());
+    assert.equal(saved.data.preferences.theme, "dark");
+    await until(() =>
+      inbox.some(
+        (m) =>
+          m.type === "settings.state" &&
+          m.settings.revision === saved.data.revision,
+      ),
+    );
+    assert.equal(
+      (await fetch(url + "/api/state").then((r) => r.json())).data.settings
+        .preferences.language,
+      "fr",
+    );
+    assert.equal(
+      JSON.parse(await readFile(join(dir, "settings.json"), "utf8")).preferences
+        .window.mode,
+      "mini",
+    );
+    assert.equal((await post("/api/settings", { theme: "bad" })).status, 400);
+    assert.equal((await post("/api/settings", { skills: [] })).status, 400);
+    assert.equal(
+      (
+        await post(
+          "/api/settings",
+          { language: "en" },
+          { authorization: "Bearer expired-task" },
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await post(
+          "/api/settings",
+          { language: "en" },
+          { origin: "https://unrelated.example" },
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await post(
+          "/api/settings",
+          { language: "en" },
+          { "content-type": "text/plain" },
+        )
+      ).status,
+      400,
+    );
     // Figma context may arrive after the UI websocket is already ready.
     ws.send(
       encode({
@@ -277,41 +335,24 @@ test("plugin startup survives private fileKey access and only accepts its UI cha
     undefined,
   );
   assert.equal(
-    messages.find((m) => m.type === "studio.appearance").theme,
-    "ember",
+    messages.some((m) => m.type === "studio.appearance"),
+    false,
   );
-  assert.equal(storage.get("figma-agent-studio.connection").token, undefined);
-  const preferences = {
-    defaultEngine: "claude-code",
-    selections: {
-      codex: { model: "gpt-test", effort: "high" },
-      "claude-code": { model: "sonnet", effort: "low" },
-    },
-  };
-  await figma.ui.onmessage({
-    type: "studio.save-engines",
-    channelId: "other-ui",
-    preferences,
-  });
-  assert.equal(storage.has("figma-agent-studio.engines"), false);
+  assert.equal(
+    storage.get("figma-agent-studio.connection").token,
+    "legacy-unused",
+  );
   await figma.ui.onmessage({
     type: "studio.save-engines",
     channelId: "current-ui",
-    preferences,
+    preferences: { defaultEngine: "cursor" },
   });
-  assert.deepEqual(
-    JSON.parse(JSON.stringify(storage.get("figma-agent-studio.engines"))),
-    preferences,
-  );
+  assert.equal(storage.has("figma-agent-studio.engines"), false);
   messages.length = 0;
   await figma.ui.onmessage({ type: "studio.ready", channelId: "new-ui" });
-  assert.deepEqual(
-    JSON.parse(
-      JSON.stringify(
-        messages.find((m) => m.type === "studio.engines").preferences,
-      ),
-    ),
-    preferences,
+  assert.equal(
+    messages.some((m) => m.type === "studio.engines"),
+    false,
   );
   assert.equal(
     messages.find((m) => m.type === "studio.context").target.fileKey,

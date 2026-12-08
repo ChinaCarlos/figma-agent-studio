@@ -3,3 +3,6 @@ dist/
 .local/
 .DS_Store
 *.log
+
+/settings.json
+/settings.json.*.tmp

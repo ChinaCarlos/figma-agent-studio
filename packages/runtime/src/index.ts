@@ -19,6 +19,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { encode, decode } from "msgpackr";
 import { z } from "zod/v3";
 import { Bridge } from "./bridge.js";
+import { SettingsStore } from "./settings.js";
 import { HistoryStore } from "./history.js";
 import { createHandoff } from "./handoff.js";
 import { EngineRegistry } from "./engines/registry.js";
@@ -65,7 +66,13 @@ mkdirSync(local, { recursive: true, mode: 0o700 });
 const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
 const skillLibrary = new SkillLibrary(join(local, "skills"));
-const engineRegistry = new EngineRegistry(root, local, config.runtimePort);
+const settings = new SettingsStore(root);
+const engineRegistry = new EngineRegistry(
+  root,
+  local,
+  config.runtimePort,
+  settings,
+);
 const sessions = history.sessions;
 for (const session of sessions)
   for (const run of session.runs)
@@ -112,6 +119,7 @@ function state(): StudioState {
     ...history.view(),
     codex,
     engines: engineRegistry.view(),
+    settings: settings.snapshot(),
     engineSettings: engineRegistry.settings,
     apiAssistants: engineRegistry.apiAssistants.list(),
     mcpInstallation: {
@@ -144,6 +152,8 @@ function broadcastState() {
   broadcast({ type: "state", state: state() });
   save();
 }
+settings.onChange = () =>
+  broadcast({ type: "settings.state", settings: settings.snapshot() });
 skillLibrary.onChange = () =>
   broadcast({ type: "skills.state", skills: skillLibrary.view() });
 function event(session: Session, run: Run, kind: string, data: any) {
@@ -582,6 +592,18 @@ const server = createServer(async (req, res) => {
         ok: false,
         error: "Task credentials cannot control the runtime UI.",
       });
+      return;
+    }
+    if (
+      path === "/api/settings" &&
+      ["GET", "POST"].includes(req.method ?? "")
+    ) {
+      if (req.method === "POST") {
+        if (!req.headers["content-type"]?.startsWith("application/json"))
+          throw Error("Expected JSON request");
+        settings.patch(await body(req));
+      }
+      reply(req, res, 200, { ok: true, data: settings.snapshot() });
       return;
     }
     if (path === "/api/diagnostics" && req.method === "POST") {

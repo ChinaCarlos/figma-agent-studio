@@ -24,7 +24,7 @@
 
 自定义助手使用 `api-<uuid>` 标识；名称最多 6 个字符，由用户手动填写。`api.ts` 通过 Runtime 的 HTTP/SSE 调用 OpenAI Chat Completions，再以 MCP Client 执行同一套 Skills 和设计工具。密钥存入系统凭据服务；配置、删除和本地上下文管理详见 [自定义 API 助手](custom-api-assistants.md)。上表为 CLI 能力，API 续聊由宿主管理，未提供独立推理强度和终端工具。
 
-网页 `studio-engines` 和 Figma `figma-agent-studio.engines` 保存默认引擎与每个引擎的模型偏好。旧版单个 Codex 模型偏好自动迁入 codex 分项；延迟到达的 Figma 缓存不能覆盖本次已修改的选择。当前对话所属引擎优先于新对话默认值。主机 `.local/engines.json` 保存 CLI 路径，也支持 CODEX_BIN、CLAUDE_BIN、CURSOR_BIN 环境变量。
+服务安装目录的 `settings.json` 保存默认引擎、每个助手的模型偏好及 CLI 路径；不读取或迁移旧缓存。当前对话所属引擎优先于新对话默认值。未指定 CLI 路径时仍支持 CODEX_BIN、CLAUDE_BIN、CURSOR_BIN 环境变量。保存只更新变化字段，并广播给已连接的界面；延迟响应不能覆盖更新的本地选择。详见 [本地配置](settings.md)。
 
 `/api/models?engine=...` 读取所选引擎目录，POST 强制刷新；目录成功缓存 5 分钟。安装检查与模型检查分开，不能以“CLI 已安装”或“账号已登录”推断推理可用。检查失败保留真实错误，重新登录后可点击输入框旁的模型刷新按钮。
 
@@ -62,7 +62,7 @@ Claude SDK 的删除范围是对应本地 transcript 与 subagent transcript；C
 - Claude 实际调用共享 search_design_skills 并返回技能结果，未修改 Figma 画布。
 - Cursor ACP 返回 56 个模型选项，真实回复与原生续聊通过；实际调用共享 search_design_skills 返回技能结果。初期出现过认证错误，重新检查后恢复，因此安装 / 登录检测仍与真实模型调用分开呈现。
 - 协议测试覆盖模型隔离、无效配置、原生权限选项、进程关闭、超时、图片编码、上下文续接、失败结果、附件复制和回放过滤；协议模拟不等于真实 Figma 集成验收。
-- 新界面通过现有 Codex 内置预览页操作检查；Figma 原生 clientStorage 的数据流另由插件入口测试覆盖。重新加载开发插件后使用新 UI。
+- 新界面通过现有 Codex 内置预览页操作检查；Figma 主线程从宿主恢复窗口的数据流另由插件入口测试覆盖。重新加载开发插件后使用新 UI。
 
 补充验证：为三种引擎分别创建隔离的临时原生会话，获得真实回复后执行原生清理与工作目录清理，均通过；未删除用户既有对话或画布内容。完整 pnpm check 通过类型检查、自动化测试及构建。
 

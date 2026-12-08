@@ -1,5 +1,5 @@
 import { t, useLocale, setLocale, serviceText } from "./i18n";
-import { LOCALES, isLocale, type Locale } from "../../../shared/src/locales";
+import { LOCALES, isLocale } from "../../../shared/src/locales";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { encode, decode } from "msgpackr";
@@ -40,6 +40,8 @@ import type {
   Target,
 } from "../../../shared/src/index";
 import "./style.css";
+import { useHostSettings } from "./useHostSettings";
+import type { EnginePreferencesPatch } from "../../../shared/src/settings";
 import { usePluginWindow } from "./usePluginWindow";
 import { MINI_WINDOW_SIZE } from "../../../shared/src/window-size";
 import { useFocusTrap } from "./useFocusTrap";
@@ -53,23 +55,13 @@ import {
   isCustomEngine,
   engineName,
   engineIdSchema,
-  enginePreferencesSchema,
-  savedEnginePreferences,
-  reconcileEnginePreferences,
   type EngineId,
-  type EnginePreferences,
 } from "../../../shared/src/engines";
 import { ModelControls } from "./ModelControls";
-import {
-  modelSelectionSchema,
-  savedModelSelection,
-  type ModelSelection,
-} from "../../../shared/src/models";
+import type { ModelSelection } from "../../../shared/src/models";
 import { Modal } from "./Modal";
 import {
   THEMES,
-  normalizeTheme,
-  isThemeId,
   themeVariables,
   type ThemeId,
 } from "../../../shared/src/themes";
@@ -82,7 +74,6 @@ import {
   PRODUCT_RELEASE_LABEL,
 } from "../../../shared/src/product";
 import {
-  savedOutputStyle,
   outputStyleLabels,
   type OutputStyle,
 } from "../../../shared/src/generation";
@@ -111,13 +102,6 @@ const empty: StudioState = {
   version: "0.1.0",
   skills: [],
 };
-function savedTheme() {
-  try {
-    return normalizeTheme(localStorage.getItem("studio-theme"));
-  } catch {
-    return normalizeTheme(null);
-  }
-}
 function post(message: any) {
   if (embedded)
     window.parent.postMessage(
@@ -137,13 +121,8 @@ function Logo({ busy = false }: { busy?: boolean }) {
 }
 function App() {
   const locale = useLocale();
-  const appearanceChanged = useRef(false),
-    languageChanged = useRef(false);
   function changeLanguage(value: string) {
-    if (!isLocale(value)) return;
-    languageChanged.current = true;
-    setLocale(value);
-    post({ type: "studio.save-language", language: value });
+    if (isLocale(value)) hostSettings.update({ language: value });
   }
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -154,60 +133,32 @@ function App() {
   const [target, setTarget] = useState<Target>(),
     [targetId, setTargetId] = useState(""),
     [selected, setSelected] = useState<string | null>(null);
-  const [theme, setTheme] = useState(savedTheme);
-  const [outputStyle, setOutputStyle] = useState<OutputStyle>(() => {
-    try {
-      return savedOutputStyle(localStorage.getItem("studio-output-style"));
-    } catch {
-      return "visual";
-    }
-  });
-  const styleChanged = useRef(false);
-  const enginesChanged = useRef(false);
-  const [enginePreferences, setEnginePreferences] = useState<EnginePreferences>(
-    () => {
-      try {
-        const saved = localStorage.getItem("studio-engines");
-        return saved
-          ? savedEnginePreferences(JSON.parse(saved))
-          : {
-              defaultEngine: "codex",
-              selections: {
-                codex: savedModelSelection(
-                  JSON.parse(
-                    localStorage.getItem("studio-model-selection") || "{}",
-                  ),
-                ),
-              },
-            };
-      } catch {
-        return savedEnginePreferences(undefined);
-      }
-    },
+  const hostSettings = useHostSettings(state.settings, connected, api, report);
+  const {
+    theme,
+    outputStyle,
+    mode,
+    engines: enginePreferences,
+  } = hostSettings.preferences;
+  useEffect(
+    () => setLocale(hostSettings.preferences.language),
+    [hostSettings.preferences.language],
   );
   const [switchEngine, setSwitchEngine] = useState<EngineId>();
   const [switching, setSwitching] = useState(false);
   const [switchPresent, setSwitchPresent] = useState(false);
-  function saveEnginePreferences(value: EnginePreferences) {
-    enginesChanged.current = true;
-    setEnginePreferences(value);
-    try {
-      localStorage.setItem("studio-engines", JSON.stringify(value));
-    } catch {}
-    post({ type: "studio.save-engines", preferences: value });
+  function saveEnginePreferences(value: EnginePreferencesPatch) {
+    hostSettings.update({ engines: value });
   }
   function changeModelSelection(value: ModelSelection) {
-    saveEnginePreferences({
-      ...enginePreferences,
-      selections: { ...enginePreferences.selections, [engine]: value },
-    });
+    saveEnginePreferences({ selections: { [engine]: value } });
   }
   function chooseEngine(value: string) {
     const next = engineIdSchema.parse(value);
     if (next === engine) return;
     if (session?.runs.length) setSwitchEngine(next);
     else if (session) setSwitchEngine(next);
-    else saveEnginePreferences({ ...enginePreferences, defaultEngine: next });
+    else saveEnginePreferences({ defaultEngine: next });
   }
   async function handoff() {
     if (!switchEngine || !session) return;
@@ -220,7 +171,6 @@ function App() {
       setState(result.state);
       setSelected(result.sessionId);
       saveEnginePreferences({
-        ...enginePreferences,
         defaultEngine: switchEngine,
       });
       setSwitchEngine(undefined);
@@ -231,23 +181,9 @@ function App() {
     }
   }
   function changeOutputStyle(value: OutputStyle) {
-    styleChanged.current = true;
-    setOutputStyle(value);
-    try {
-      localStorage.setItem("studio-output-style", value);
-    } catch {}
-    post({ type: "studio.save-output-style", outputStyle: value });
+    hostSettings.update({ outputStyle: value });
   }
   const [input, setInput] = useState(""),
-    [mode, setMode] = useState<"design" | "plan">(() => {
-      try {
-        return localStorage.getItem("studio-task-mode") === "design"
-          ? "design"
-          : "plan";
-      } catch {
-        return "plan";
-      }
-    }),
     [settings, setSettings] = useState(false);
   const [settingsPresent, setSettingsPresent] = useState(false);
   const settingsActive = settings || settingsPresent;
@@ -268,7 +204,13 @@ function App() {
   const attachments = useAttachments(report);
   const [dragging, setDragging] = useState(false);
   const [historyModal, setHistoryModal] = useState(false);
-  const pluginWindow = usePluginWindow(embedded, post, channelId);
+  const pluginWindow = usePluginWindow(
+    embedded,
+    post,
+    hostSettings.preferences.window,
+    hostSettings.ready,
+    (window) => hostSettings.update({ window }),
+  );
   const mini = pluginWindow.mini;
   const compact = pluginWindow.size.width < 900;
   useEffect(() => setSidebar(false), [compact]);
@@ -278,26 +220,8 @@ function App() {
     sidebarRef,
     () => setSidebar(false),
   );
-  const modeChanged = useRef(false);
-  const modeInitialized = useRef(
-    (() => {
-      try {
-        return ["plan", "design"].includes(
-          localStorage.getItem("studio-task-mode") || "",
-        );
-      } catch {
-        return false;
-      }
-    })(),
-  );
   function changeMode(value: "design" | "plan") {
-    modeChanged.current = true;
-    modeInitialized.current = true;
-    setMode(value);
-    try {
-      localStorage.setItem("studio-task-mode", value);
-    } catch {}
-    post({ type: "studio.save-task-mode", mode: value });
+    hostSettings.update({ mode: value });
   }
   const socket = useRef<WebSocket | undefined>(undefined),
     targetRef = useRef(target),
@@ -336,11 +260,6 @@ function App() {
       description: t("助手配置已删除"),
     });
   useEffect(() => {
-    const next = reconcileEnginePreferences(
-      enginePreferences,
-      state.apiAssistants,
-    );
-    if (next !== enginePreferences) saveEnginePreferences(next);
     if (
       state.apiAssistants &&
       switchEngine &&
@@ -348,7 +267,7 @@ function App() {
       !state.apiAssistants.some((p) => p.id === switchEngine)
     )
       setSwitchEngine(undefined);
-  }, [state.apiAssistants, enginePreferences, switchEngine]);
+  }, [state.apiAssistants, switchEngine]);
   const modelSelection = enginePreferences.selections[engine] ?? {};
   const engineStatus =
     state.engines?.find((e) => e.id === engine) ??
@@ -437,12 +356,7 @@ function App() {
       document.documentElement.style.setProperty(key, value);
   }, [theme]);
   function changeTheme(value: ThemeId) {
-    appearanceChanged.current = true;
-    setTheme(value);
-    try {
-      localStorage.setItem("studio-theme", value);
-    } catch {}
-    post({ type: "studio.save-appearance", theme: value });
+    hostSettings.update({ theme: value });
   }
   function report(error: unknown) {
     setError(error instanceof Error ? error.message : String(error));
@@ -452,50 +366,12 @@ function App() {
       if (!embedded) return;
       const m = readPluginMessage(event.data, channelId);
       if (!m) return;
-      if (
-        m.type === "studio.language" &&
-        !languageChanged.current &&
-        isLocale(m.language)
-      )
-        setLocale(m.language);
-      if (
-        m.type === "studio.task-mode" &&
-        !modeChanged.current &&
-        ["plan", "design"].includes(m.mode)
-      ) {
-        setMode(m.mode);
-        modeInitialized.current = true;
-      }
       if (m.type === "studio.context") {
         setContextError("");
         setTarget(m.target);
         setTargetId(m.target.instanceId);
-        if (!modeInitialized.current) {
-          setMode("design");
-          modeInitialized.current = true;
-        }
       }
       if (m.type === "studio.context-error") setContextError(m.message);
-      if (m.type === "studio.engines" && !enginesChanged.current) {
-        const restored = enginePreferencesSchema.safeParse(m.preferences);
-        if (restored.success) {
-          setEnginePreferences(restored.data);
-          try {
-            localStorage.setItem(
-              "studio-engines",
-              JSON.stringify(restored.data),
-            );
-          } catch {}
-        }
-      }
-      if (m.type === "studio.output-style" && !styleChanged.current)
-        setOutputStyle(savedOutputStyle(m.outputStyle));
-      if (
-        m.type === "studio.appearance" &&
-        !appearanceChanged.current &&
-        isThemeId(m.theme)
-      )
-        setTheme(m.theme);
       if (
         m.type === "bridge.response" &&
         socket.current?.readyState === WebSocket.OPEN
@@ -514,9 +390,6 @@ function App() {
   }, []);
   useEffect(() => {
     setConnected(false);
-    try {
-      localStorage.removeItem("studio-token");
-    } catch {}
     let stopped = false,
       retry: ReturnType<typeof setTimeout>;
     let currentSocket: WebSocket | undefined;
@@ -551,6 +424,8 @@ function App() {
           setError("");
         }
         if (m.type === "state") setState(m.state);
+        if (m.type === "settings.state")
+          setState((previous) => ({ ...previous, settings: m.settings }));
         if (m.type === "skills.state")
           setState((previous) => ({ ...previous, skillLibrary: m.skills }));
         if (m.type === "engines.status")
@@ -835,14 +710,18 @@ function App() {
                 <span
                   className="status-label"
                   title={
-                    mini && connected && activeRun
-                      ? progressLabel(activeRun)
-                      : connectionHint || connectionLabel
+                    mini && error
+                      ? error
+                      : mini && connected && activeRun
+                        ? progressLabel(activeRun)
+                        : connectionHint || connectionLabel
                   }
                 >
-                  {mini && connected && activeRun
-                    ? progressLabel(activeRun)
-                    : connectionLabel}
+                  {mini && error
+                    ? error
+                    : mini && connected && activeRun
+                      ? progressLabel(activeRun)
+                      : connectionLabel}
                 </span>
               </span>
               <span className="status-separator" />
@@ -1344,6 +1223,11 @@ function App() {
             </button>
           ))}
         </div>
+        {error && (
+          <p role="alert" className="settings-error">
+            {serviceText(error)}
+          </p>
+        )}
         <div
           className="settings-panel"
           role="tabpanel"
@@ -1358,7 +1242,11 @@ function App() {
             </span>
             <div>
               <h3>{t("工作区偏好")}</h3>
-              <p>{t("语言、主题和生成偏好会保存在这台设备。")}</p>
+              <p>
+                {t(
+                  "普通设置保存在本地服务目录的 settings.json，重装插件也会保留。",
+                )}
+              </p>
             </div>
           </div>
           <label className="language-picker settings-preference-row">
@@ -1490,11 +1378,6 @@ function App() {
             info={state.mcpInstallation}
             defaultEngine={engine}
           />
-          {error && (
-            <p role="alert" className="settings-error">
-              {error}
-            </p>
-          )}
         </div>
         <div
           className="settings-panel"
@@ -1513,7 +1396,6 @@ function App() {
             connected={connected}
             onDefault={(value) =>
               saveEnginePreferences({
-                ...enginePreferences,
                 defaultEngine: value,
               })
             }

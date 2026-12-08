@@ -1,6 +1,4 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
-import { join } from "node:path";
 import {
   apiAssistantConfigSchema,
   apiAssistantDraftSchema,
@@ -9,7 +7,7 @@ import {
   type ApiAssistantDraft,
   type ApiProbeResult,
 } from "../../shared/src/api-assistants.js";
-import { customAssistantIdSchema } from "../../shared/src/engines.js";
+import { SettingsStore, type StoredAssistant } from "./settings.js";
 
 export interface SecretStore {
   get(id: string): Promise<string | null>;
@@ -53,10 +51,9 @@ export class SystemSecretStore implements SecretStore {
     }
   }
 }
-type Stored = ApiAssistant & { secretRef: string };
+type Stored = StoredAssistant;
 export class ApiAssistantStore {
   private profiles: Stored[] = [];
-  private file: string;
   private queue = Promise.resolve();
   private pendingMutations = 0;
   get busy() {
@@ -66,29 +63,9 @@ export class ApiAssistantStore {
   constructor(
     local: string,
     readonly secrets: SecretStore = new SystemSecretStore(local),
+    private settings = new SettingsStore(local),
   ) {
-    this.file = join(local, "api-assistants.json");
-    if (existsSync(this.file)) {
-      const input = JSON.parse(readFileSync(this.file, "utf8"));
-      if (input.version !== 1 || !Array.isArray(input.profiles))
-        throw Error("Unsupported API assistant configuration");
-      this.profiles = input.profiles.map((p: Stored) => ({
-        ...apiAssistantConfigSchema.parse(pickConfig(p)),
-        id: customAssistantIdSchema.parse(p.id),
-        secretRef: p.secretRef,
-        hasKey: true,
-        revision: p.revision || 1,
-        test: p.test,
-      }));
-      if (
-        this.profiles.some(
-          (p) =>
-            typeof p.secretRef !== "string" ||
-            !/^[a-z0-9-]+$/.test(p.secretRef),
-        )
-      )
-        throw Error("Invalid secret reference");
-    }
+    this.profiles = settings.read("apiAssistants");
   }
   list(): ApiAssistant[] {
     return this.profiles.map(({ secretRef, ...p }) => ({ ...p }));
@@ -97,12 +74,7 @@ export class ApiAssistantStore {
     return this.list().find((p) => p.id === id);
   }
   private persist(next: Stored[]) {
-    writeFileSync(
-      this.file + ".tmp",
-      JSON.stringify({ version: 1, profiles: next }),
-      { mode: 0o600 },
-    );
-    renameSync(this.file + ".tmp", this.file);
+    this.settings.update("apiAssistants", next);
     this.profiles = next;
   }
   private serial<T>(fn: () => Promise<T>): Promise<T> {

@@ -1,8 +1,5 @@
-import { isLocale } from "../../../shared/src/locales";
-import { enginePreferencesSchema } from "../../../shared/src/engines";
-import { modelSelectionSchema } from "../../../shared/src/models";
+import { windowSettingsSchema } from "../../../shared/src/settings";
 import { assertManagedEdit } from "./managed-edits";
-import { isThemeId } from "../../../shared/src/themes";
 import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
 import {
   DEFAULT_WINDOW_SIZE,
@@ -18,35 +15,12 @@ import {
 } from "../renderer/design";
 
 figma.showUI(__html__, { ...DEFAULT_WINDOW_SIZE, themeColors: true });
-const windowStorageKey = "figma-agent-studio.window";
-let windowChanged = false;
 let windowState = savedWindowState(undefined);
-let windowSaves = Promise.resolve();
 function applyWindowState() {
   const size = visibleWindowSize(windowState);
   figma.ui.resize(size.width, size.height);
 }
-function saveWindowState() {
-  const snapshot = { ...windowState };
-  windowSaves = windowSaves
-    .catch(() => {})
-    .then(() => figma.clientStorage.setAsync(windowStorageKey, snapshot));
-  return windowSaves.catch(() => {});
-}
-const windowReady = figma.clientStorage
-  .getAsync(windowStorageKey)
-  .then((saved) => {
-    if (saved && !windowChanged) {
-      windowState = savedWindowState(saved);
-      applyWindowState();
-    }
-  })
-  .catch(() => {});
 const instanceId = `studio-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const storageKey = "figma-agent-studio.connection";
-const outputStyleKey = "figma-agent-studio.output-style";
-const enginePreferencesKey = "figma-agent-studio.engines";
-const modelSelectionKey = "figma-agent-studio.model-selection";
 let channelId = "";
 function postToUI(message: Record<string, unknown>) {
   figma.ui.postMessage({ ...message, channelId });
@@ -84,110 +58,14 @@ figma.ui.onmessage = async (message: any) => {
       return;
     channelId = message.channelId;
     postContext();
-    await windowReady;
-    postToUI({ type: "studio.window-state", ...windowState });
-    const saved = await figma.clientStorage
-      .getAsync(storageKey)
-      .catch(() => undefined);
-    postToUI({ type: "studio.appearance", theme: saved?.theme });
-    postToUI({
-      type: "studio.language",
-      language: await figma.clientStorage
-        .getAsync("figma-agent-studio.language")
-        .catch(() => undefined),
-    });
-    postToUI({
-      type: "studio.task-mode",
-      mode: await figma.clientStorage
-        .getAsync("figma-agent-studio.task-mode")
-        .catch(() => undefined),
-    });
-    postToUI({
-      type: "studio.output-style",
-      outputStyle: await figma.clientStorage
-        .getAsync(outputStyleKey)
-        .catch(() => undefined),
-    });
-    // Keep the theme while discarding credentials from earlier versions.
-    const engines = await figma.clientStorage
-      .getAsync(enginePreferencesKey)
-      .catch(() => undefined);
-    const legacy = await figma.clientStorage
-      .getAsync(modelSelectionKey)
-      .catch(() => undefined);
-    const legacySelection = modelSelectionSchema.safeParse(legacy);
-    postToUI({
-      type: "studio.engines",
-      preferences: engines ?? {
-        defaultEngine: "codex",
-        selections: {
-          codex: legacySelection.success ? legacySelection.data : {},
-        },
-      },
-    });
-    if (saved?.token)
-      await figma.clientStorage.setAsync(storageKey, { theme: saved.theme });
     return;
   }
-  if (message.channelId !== channelId) return;
-  if (message.type === "studio.window-mode") {
-    if (message.mode !== "full" && message.mode !== "mini") return;
-    windowChanged = true;
-    if (windowState.mode === "full" && message.mode === "mini") {
-      windowState = {
-        ...windowState,
-        ...clampWindowSize(message.width, message.height),
-      };
-    }
-    windowState = { ...windowState, mode: message.mode };
+  if (!channelId || message.channelId !== channelId) return;
+  if (message.type === "studio.apply-window") {
+    const parsed = windowSettingsSchema.safeParse(message.window);
+    if (!parsed.success) return;
+    windowState = parsed.data;
     applyWindowState();
-    postToUI({ type: "studio.window-state", ...windowState });
-    await saveWindowState();
-    return;
-  }
-  if (message.type === "studio.save-engines") {
-    const preferences = enginePreferencesSchema.safeParse(message.preferences);
-    if (preferences.success)
-      await figma.clientStorage.setAsync(
-        enginePreferencesKey,
-        preferences.data,
-      );
-    return;
-  }
-  if (message.type === "studio.save-model-selection") {
-    const selection = modelSelectionSchema.safeParse(message.selection);
-    if (selection.success)
-      await figma.clientStorage.setAsync(modelSelectionKey, selection.data);
-    return;
-  }
-  if (message.type === "studio.save-language" && isLocale(message.language)) {
-    await figma.clientStorage.setAsync(
-      "figma-agent-studio.language",
-      message.language,
-    );
-    return;
-  }
-  if (
-    message.type === "studio.save-task-mode" &&
-    ["plan", "design"].includes(message.mode)
-  ) {
-    await figma.clientStorage.setAsync(
-      "figma-agent-studio.task-mode",
-      message.mode,
-    );
-    return;
-  }
-  if (
-    message.type === "studio.save-output-style" &&
-    ["wireframe", "visual"].includes(message.outputStyle)
-  ) {
-    await figma.clientStorage.setAsync(outputStyleKey, message.outputStyle);
-    return;
-  }
-  if (message.type === "studio.save-appearance" && isThemeId(message.theme)) {
-    await figma.clientStorage.setAsync(storageKey, {
-      theme: message.theme,
-    });
     return;
   }
   if (message.type === "bridge.cancel") {
@@ -198,11 +76,9 @@ figma.ui.onmessage = async (message: any) => {
   if (message.type === "studio.resize") {
     // Ignore late drag events while minimized; they must not replace full size.
     if (windowState.mode === "mini") return;
-    windowChanged = true;
     const size = clampWindowSize(message.width, message.height);
     windowState = { ...size, mode: "full" };
     applyWindowState();
-    if (message.persist !== false) await saveWindowState();
     return;
   }
   if (message.type !== "bridge.request") return;

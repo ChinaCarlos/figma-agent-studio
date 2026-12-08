@@ -7,9 +7,6 @@ const messages = translations as Record<
   Partial<Record<Locale, string>>
 >;
 let locale: Locale = "en";
-try {
-  locale = normalizeLocale(localStorage.getItem("studio-language"));
-} catch {}
 const listeners = new Set<() => void>();
 function subscribe(callback: () => void) {
   listeners.add(callback);
@@ -25,9 +22,6 @@ export function useLocale() {
 }
 export function setLocale(value: unknown) {
   locale = normalizeLocale(value);
-  try {
-    localStorage.setItem("studio-language", locale);
-  } catch {}
   if (typeof document !== "undefined") document.documentElement.lang = locale;
   for (const listener of listeners) listener();
 }

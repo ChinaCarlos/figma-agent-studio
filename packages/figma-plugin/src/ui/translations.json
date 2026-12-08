@@ -3491,5 +3491,26 @@
     "ja": "最近の会話の要約、添付ファイル、現在のデザインを引き継ぐ関連チャットを作成します。元のチャットは残り、CLI 固有の履歴は共有されません。",
     "ru": "Будет создан связанный чат с недавними выдержками, вложениями и текущим дизайном. Исходный чат сохраняется; истории CLI раздельные.",
     "fr": "Crée une discussion liée avec les échanges récents, les pièces jointes et le design actuel. L’original reste ; les historiques des CLI sont distincts."
+  },
+  "普通设置保存在本地服务目录的 settings.json，重装插件也会保留。": {
+    "en": "Preferences are saved in the local service’s settings.json and survive plugin reinstallation.",
+    "zh-TW": "一般設定儲存在本機服務目錄的 settings.json，重新安裝外掛也會保留。",
+    "ja": "設定はローカルサービスの settings.json に保存され、プラグインを再インストールしても保持されます。",
+    "ru": "Настройки сохраняются в settings.json локального сервиса и сохранятся после переустановки плагина.",
+    "fr": "Les préférences sont enregistrées dans le fichier settings.json du service local, même après réinstallation du plugin."
+  },
+  "请连接本地服务后再修改设置。": {
+    "en": "Connect to the local service before changing settings.",
+    "zh-TW": "請連線至本機服務後再修改設定。",
+    "ja": "設定を変更する前にローカルサービスに接続してください。",
+    "ru": "Для изменения настроек подключитесь к локальному сервису.",
+    "fr": "Connectez-vous au service local avant de modifier les paramètres."
+  },
+  "设置保存失败：{0}": {
+    "en": "Could not save settings: {0}",
+    "zh-TW": "設定儲存失敗：{0}",
+    "ja": "設定を保存できませんでした：{0}",
+    "ru": "Не удалось сохранить настройки: {0}",
+    "fr": "Impossible d’enregistrer les paramètres : {0}"
   }
 }
