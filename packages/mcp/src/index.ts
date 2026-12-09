@@ -6,9 +6,13 @@ import { createClient } from "./client.js";
 import { designSchema } from "../../shared/src/index.js";
 import { figmaToolAnnotations } from "./tool-annotations.js";
 import { patternSearchSchema } from "../../shared/src/design-patterns.js";
+import metadata from "../package.json";
 
 const client = createClient();
-const server = new McpServer({ name: "figma-agent-studio", version: "0.1.0" });
+const server = new McpServer({
+  name: metadata.name,
+  version: metadata.version,
+});
 registerTools(server, client, client.port);
 const result = (data: any) => ({
   content: [{ type: "text" as const, text: JSON.stringify(data) }],

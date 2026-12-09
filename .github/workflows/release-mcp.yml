@@ -1,0 +1,44 @@
+name: Publish MCP to npm
+
+on:
+  push:
+    tags:
+      - "figma-agent-studio-mcp-v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release-mcp
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org/
+      - run: pnpm install --frozen-lockfile
+      - name: Validate tag and publication channel
+        id: release
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs';
+          const pkg = JSON.parse(readFileSync('packages/mcp/package.json', 'utf8'));
+          if (process.env.GITHUB_REF_NAME !== `${pkg.name}-v${pkg.version}`) throw Error('Git tag and npm version differ');
+          const tag = pkg.version.includes('-') ? 'beta' : 'latest';
+          appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
+          JS
+      - run: pnpm check
+      - run: pnpm verify:mcp
+      - name: Publish verified package
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: npm publish ./packages/mcp --access public --provenance --tag "$RELEASE_TAG" --registry=https://registry.npmjs.org/

@@ -1,0 +1,65 @@
+# MCP npm 发布指南
+
+独立发布 `packages/mcp`，包名为 `figma-agent-studio-mcp`。主仓库保持 `private: true`，UI、Runtime、用户配置与 Skills 文件不随该包分发。当前版本 `0.1.0-beta.1` 使用 `beta` 标签；MCP 包与产品版本独立维护。
+
+## 发布内容与运行条件
+
+包内仅有 `package.json`、`dist/index.js`、中文 README、CHANGELOG、LICENSE 和 NOTICE。运行依赖通过 npm 安装；构建会将共享 Schema、基础 Figma 工具及默认桥接配置编入入口文件，不依赖源码仓库路径。保留上游 figma-agent-kit 的 MIT 版权声明。
+
+用户需安装 Node.js 22+，并另外启动本项目 Runtime、打开 Figma 插件。`npx -y figma-agent-studio-mcp@beta` 仅启动 stdio MCP 进程。它不会启动 HTTP 服务或 Figma 插件，不能直接将 Runtime 的 HTTP 地址作为远程 MCP 地址填写。
+
+普通配置仍存 Runtime 安装目录的 `settings.json`，API Key 仍存系统凭据服务，Skills 仍由 Runtime 单独管理。npm 缓存与全局包目录都不是这些数据的新存储位置。
+
+## 本地检查与打包
+
+在仓库根目录执行：
+
+```bash
+pnpm install --frozen-lockfile
+pnpm check
+pnpm verify:mcp
+pnpm pack:mcp
+```
+
+`pnpm check` 包含类型检查、自动化测试和完整产品构建。`pnpm verify:mcp` 会构建并打包 MCP，在独立临时项目和全新 npm 缓存中安装真实压缩包，验证命令入口、版本、参数校验、stdio 握手、工具发现、模拟 Runtime 转发、PNG 截图及导出、Runtime 不可达时的错误提示；最后删除临时目录与缓存。这项验证不操作真实 Figma 画布。
+
+`pnpm pack:mcp` 在仓库根目录生成 `.tgz`；压缩包已加入 Git 忽略。检查发布清单可执行：
+
+```bash
+npm publish ./packages/mcp --dry-run --access public --tag beta --registry=https://registry.npmjs.org/
+```
+
+构建同时更新 `packages/mcp/dist/index.js` 和原有 `dist/mcp/index.js`，内部 Agent 与设置页生成的源码安装命令继续使用后者。不要手工编辑构建文件。
+
+## 首次发布
+
+首次发布需要拥有目标包名发布权限的 npm 账号。在自己的终端登录，按 npm 提示完成浏览器验证或双重认证；不要将 npm Token 或验证码写进仓库或聊天：
+
+```bash
+npm login --registry=https://registry.npmjs.org/
+npm whoami --registry=https://registry.npmjs.org/
+pnpm release:mcp
+```
+
+`release:mcp` 先执行全量检查与独立包验证，再调用 `npm publish`。当前 `publishConfig.tag` 为 `beta`，不会将预发布版本标记为正式版。发布后确认注册表结果：
+
+```bash
+npm view figma-agent-studio-mcp@0.1.0-beta.1 version bin dist.integrity --registry=https://registry.npmjs.org/
+npm dist-tag ls figma-agent-studio-mcp --registry=https://registry.npmjs.org/
+npx -y figma-agent-studio-mcp@beta --version
+```
+
+只有 npm 注册表能查询到对应版本，才能认定发布成功；本地打包、dry-run 或工作流文件存在都不等于已发布。
+
+`npm whoami` 成功只代表已经登录。如果发布返回 `Two-factor authentication or granular access token with bypass 2fa enabled is required`，需要先在 npm 账号设置中启用双重认证，再按客户端提示验证；使用自动化 Token 时则需满足 npm 的发布认证要求。重新打包或更换包名不能解决这项账号要求。
+
+## 后续版本与 GitHub Actions
+
+1. 修改 `packages/mcp/package.json` 的版本并更新该目录 CHANGELOG；更新文档中需要固定版本的示例。
+2. 通过上述验证，将源码提交并推送到 GitHub。
+3. 配置发布认证后，创建并推送与包版本完全一致的 Git 标签，例如 `figma-agent-studio-mcp-v0.1.0-beta.2`。
+4. `.github/workflows/release-mcp.yml` 校验标签、重新验证后发布，预发布版本使用 `beta`，正式版本使用 `latest`，并请求生成来源证明。
+
+发布认证可在 npm 包设置中为 `ChinaCarlos/figma-agent-studio` 的 `release-mcp.yml` 配置 GitHub Actions Trusted Publisher（OIDC）；或在 GitHub Actions Secret 中设置有该包发布权限、符合账号双重认证策略的 `NPM_TOKEN`。不要把 Token 放进工作流或项目 `.npmrc`。首次创建包通常先采用本机登录发布，再为后续版本配置可信发布。
+
+首次发布若已在本地完成，不要再推送同版本发布标签触发重复发布。npm 已存在的版本不可覆盖；修改代码后应递增版本。准备正式发布时同时将 `publishConfig.tag` 改为 `latest`。CI 认证未配置或校验失败时工作流应失败，不以跳过发布冒充成功。

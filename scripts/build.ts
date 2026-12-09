@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { viteSingleFile } from "vite-plugin-singlefile";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { buildMcp } from "./build-mcp.js";
 import {
   PRODUCT_NAME,
   PRODUCT_VERSION,
@@ -49,7 +50,7 @@ await build({
   define: { __PLUGIN_VERSION__: JSON.stringify(PRODUCT_VERSION) },
   logLevel: "info",
 });
-for (const name of ["runtime", "mcp"])
+for (const name of ["runtime"])
   await build({
     entryPoints: [resolve(root, `packages/${name}/src/index.ts`)],
     outfile: resolve(root, `dist/${name}/index.js`),
@@ -60,6 +61,7 @@ for (const name of ["runtime", "mcp"])
     target: "node22",
     logLevel: "info",
   });
+await buildMcp();
 await writeFile(
   resolve(root, "dist/plugin/manifest.json"),
   JSON.stringify(

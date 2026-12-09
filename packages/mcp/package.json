@@ -1,6 +1,56 @@
 {
-  "name": "@figma-agent-studio/mcp",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module"
+  "name": "figma-agent-studio-mcp",
+  "version": "0.1.0-beta.1",
+  "description": "Figma Agent Studio MCP Server：连接本地 Runtime，提供可编辑 UI、流程标注、Skills 检索与截图导出工具。",
+  "type": "module",
+  "bin": {
+    "figma-agent-studio-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist/index.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "pnpm --dir ../.. build:mcp",
+    "prepack": "pnpm run build",
+    "start": "node dist/index.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChinaCarlos/figma-agent-studio.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/ChinaCarlos/figma-agent-studio/tree/main/packages/mcp",
+  "bugs": {
+    "url": "https://github.com/ChinaCarlos/figma-agent-studio/issues"
+  },
+  "keywords": [
+    "figma",
+    "mcp",
+    "model-context-protocol",
+    "codex",
+    "claude",
+    "cursor",
+    "design",
+    "prototype"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/",
+    "tag": "beta"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "msgpackr": "^1.11.2",
+    "pngjs": "^7.0.0",
+    "upng-js": "^2.1.0",
+    "zod": "^4.0.0"
+  }
 }

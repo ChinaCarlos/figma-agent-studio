@@ -1,0 +1,82 @@
+# figma-agent-studio-mcp
+
+Figma Agent Studio（原型设计助手）的独立 MCP Server，供 Codex、Claude Code、Cursor 等 MCP 客户端调用。通过本机 Runtime 操作 Figma 插件，支持读取与编辑图层、生成页面和静态流程标注、检索 Skills、截图和切图导出。
+
+这是 **stdio MCP 适配器**，需要另行运行 [Figma Agent Studio Runtime](https://github.com/ChinaCarlos/figma-agent-studio#启动)。本包不会启动 Runtime，不包含或安装 Figma 插件，也不读取旧版 Figma Agent Kit 插件。插件内的聊天助手已自动接入 MCP，无需额外安装本包。
+
+## 准备
+
+1. 安装 Node.js 22 或更新版本。
+2. 按主项目说明运行 `pnpm install && pnpm build && pnpm start`。
+3. 在 Figma Desktop 导入主项目 `dist/plugin/manifest.json` 并打开 **Figma Agent Studio**。仅检索 Skills 时无需连接画布。
+4. 给外部 AI 客户端添加下面的 MCP 配置，然后重载客户端。
+
+## 安装与连接
+
+当前为 Beta，使用明确的 `@beta` 标签：
+
+```bash
+npx -y figma-agent-studio-mcp@beta
+```
+
+无参数运行后会等待 MCP 客户端通过 stdin 发送请求，不显示聊天界面，这是正常行为。可用 `npx -y figma-agent-studio-mcp@beta --help` 查看说明，`--version` 查看包版本。
+
+Cursor 的 `~/.cursor/mcp.json` 或其他支持 `mcpServers` 的客户端：
+
+```json
+{
+  "mcpServers": {
+    "figma_studio": {
+      "command": "npx",
+      "args": ["-y", "figma-agent-studio-mcp@beta"]
+    }
+  }
+}
+```
+
+Codex CLI：
+
+```bash
+codex mcp add figma_studio -- npx -y figma-agent-studio-mcp@beta
+```
+
+Claude Code：
+
+```bash
+claude mcp add --scope user --transport stdio figma_studio -- npx -y figma-agent-studio-mcp@beta
+```
+
+如果已配置同名 `figma_studio`，只更新该项，保留其他 MCP 配置。Windows 客户端若不能直接启动 `npx`，使用 `command: "cmd"`，参数前加 `"/c", "npx"`。需要固定版本时用 `figma-agent-studio-mcp@0.1.0-beta.1`；使用 `@beta` 的客户端可在重启时获取该标签指向的版本。
+
+也可以全局安装后将客户端的 command 设为 `figma-agent-studio-mcp`：
+
+```bash
+npm install -g figma-agent-studio-mcp@beta
+```
+
+## 端口与凭据
+
+默认端口来自项目 `bridge.config.json` 的构建值，当前为 `21998`；连接地址限定为本机 `127.0.0.1`。源码构建运行时可读取项目配置，npm 安装后不依赖原仓库或当前工作目录。连接已修改端口的 Runtime 时，可在 MCP 配置加入：
+
+```json
+"env": { "FIGMA_STUDIO_PORT": "21998" }
+```
+
+也支持在 args 尾部追加 `"--port", "21998"`，命令行优先于环境变量。端口须与正在运行的 Runtime 一致。修改服务端口仍按主项目说明编辑 `bridge.config.json` 并重新构建插件和服务。
+
+外部 MCP 不需要 API Key、配对码或 `FIGMA_STUDIO_TASK_TOKEN`。内部任务令牌由 Runtime 为其子进程生成，不要复制到外部客户端。模型认证仍由各 AI 客户端处理。
+
+## 工具与验证
+
+- 基础图层读取、创建、修改、组合、样式和变量操作。
+- `apply_design`、`read_design`、`refresh_annotations`、`set_node_locked`：可编辑页面与静态箭头标注。
+- `search_design_skills`、`read_design_skill`、`search_ui_ux_pro_max`：使用本地服务管理的 Skills 来源与缓存。
+- `get_screenshot`、`save_screenshots`：查看截图和保存切图，保留 PNG 压缩能力。
+
+工具列表以客户端实际发现的结果为准。MCP 握手和工具发现成功只说明进程启动正常；调用 `list_files` 能确认 Runtime 连通性，返回已连接文件后才能操作画布。连接失败会提示启动本地服务或检查端口，空列表表示尚未连接 Figma 插件。
+
+普通设置仍由 Runtime 的 `settings.json` 管理，Skills、会话和附件不写入 npm 包目录。本包没有安装后脚本，不自动执行下载的 Skills 脚本或修改全局客户端配置。
+
+## 来源与许可证
+
+项目：[ChinaCarlos/figma-agent-studio](https://github.com/ChinaCarlos/figma-agent-studio)。基础工具与 PNG 压缩逻辑源自 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit)，保留 MIT 版权声明，详见 [NOTICE.md](./NOTICE.md) 和 [LICENSE](./LICENSE)。
