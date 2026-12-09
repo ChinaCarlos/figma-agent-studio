@@ -3834,5 +3834,12 @@
     "ja": "このバージョンは無視されています。手動確認は可能です。",
     "ru": "Эта версия пропущена. Вы можете проверить её вручную.",
     "fr": "Cette version est ignorée. Vous pouvez toujours la consulter manuellement."
+  },
+  "下载需要在浏览器登录有仓库权限的 GitHub 账号。若显示 404，请先确认登录与访问权限。": {
+    "en": "Sign in to GitHub in your browser with an account that has repository access. If you see 404, check your sign-in and permissions.",
+    "zh-TW": "下載需要在瀏覽器登入有儲存庫權限的 GitHub 帳號。若顯示 404，請先確認登入與存取權限。",
+    "ja": "リポジトリにアクセスできる GitHub アカウントでブラウザーにログインしてください。404 の場合はログインと権限をご確認ください。",
+    "ru": "Войдите в GitHub в браузере с аккаунтом, имеющим доступ к репозиторию. При ошибке 404 проверьте вход и права доступа.",
+    "fr": "Connectez-vous à GitHub dans votre navigateur avec un compte autorisé à accéder au dépôt. En cas de 404, vérifiez votre connexion et vos droits."
   }
 }

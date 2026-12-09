@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.1.0-beta.4",
+    "channel": "beta",
+    "releasedAt": "2026-12-09",
+    "components": {
+      "plugin": "0.1.0-beta.4",
+      "runtime": "0.1.0-beta.4",
+      "mcp": "0.1.0-beta.4"
+    },
+    "notes": {
+      "zh-CN": [
+        "保留版本更新弹窗、24 小时稍后提醒、按版本忽略与 GitHub ZIP 下载。",
+        "下载面向私有仓库授权成员，界面补充 GitHub 登录提示，发布校验改用授权下载。",
+        "保留已上传的 beta.3 ZIP，不覆盖历史版本；beta.3 仅在 GitHub 发布，本版继续发布 npm。"
+      ],
+      "en": [
+        "Keep update dialogs, 24-hour reminders, per-version ignore and GitHub ZIP downloads.",
+        "Downloads are for authorized private-repository members; explain GitHub sign-in and verify releases through authenticated downloads.",
+        "Preserve the existing beta.3 ZIP without overwriting it. Beta.3 was GitHub-only; this version also ships to npm."
+      ]
+    }
+  },
+  {
     "version": "0.1.0-beta.3",
     "channel": "beta",
     "releasedAt": "2026-12-09",

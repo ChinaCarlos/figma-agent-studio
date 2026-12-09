@@ -178,6 +178,13 @@ export function UpdateDialog({
           </p>
         )}
       </div>
+      {zip && (
+        <p className="settings-note">
+          {t(
+            "下载需要在浏览器登录有仓库权限的 GitHub 账号。若显示 404，请先确认登录与访问权限。",
+          )}
+        </p>
+      )}
       <footer className="update-dialog-footer">
         <button
           type="button"

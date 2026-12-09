@@ -41,21 +41,30 @@ jobs:
       - name: Package versioned plugin
         run: pnpm exec tsx scripts/package-plugin.ts
       - name: Publish GitHub download assets before announcing the npm version
+        id: distribution
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "Release already exists; refusing to overwrite versioned assets."
-            exit 1
+            echo "Release already exists; preserve and verify its assets. npm publication remains manual."
+            echo "existing=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           prerelease=()
           if [[ "$VERSION" == *-* ]]; then prerelease+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" dist/releases/"$VERSION"/* --verify-tag --title "Figma Agent Studio v$VERSION" --notes-file packages/mcp/CHANGELOG.md "${prerelease[@]}"
-      - name: Verify public plugin download
+      - name: Verify authorized plugin download
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: pnpm exec tsx scripts/verify-plugin-release.ts
       - name: Publish verified package
+        if: steps.distribution.outputs.existing != 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: npm publish ./packages/mcp --access public --provenance --tag "$RELEASE_TAG" --registry=https://registry.npmjs.org/
+          SOURCE_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          provenance=()
+          if [[ "$SOURCE_PRIVATE" == "false" ]]; then provenance+=(--provenance); fi
+          npm publish ./packages/mcp --access public "${provenance[@]}" --tag "$RELEASE_TAG" --registry=https://registry.npmjs.org/
