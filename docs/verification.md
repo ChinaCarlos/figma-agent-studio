@@ -13,6 +13,7 @@
 - GitHub Actions 新增先上传版本 ZIP / 版本数组 / 下载清单 / SHA-256，再核验公开 ZIP 并发布 npm；同名 Release 不覆盖。npm 的版本记录维持旧 Schema，下载元数据独立发布，以保持 beta.2 检查器兼容。
 - 实际创建 beta.3 GitHub Release 后发现源码仓库为 PRIVATE：匿名下载返回 404，使用有权限的 gh 账号下载成功，SHA-256 与本地包一致。用户明确选择保持私有、仅授权成员下载，因此 beta.4 补充登录提示，发布验证改为 gh 授权下载，凭据不进入 UI / URL / ZIP。已上传 beta.3 保留不覆盖，beta.3 未发布 npm。
 - 手动创建 beta.3 Release 触发了原标签工作流；检查和构建通过，发布步骤按防覆盖规则拒绝已有 Release。后续工作流调整为复核已存在资产且不覆盖，跳过自动 npm 发布，由发布者手动完成；私有源码不请求公开 provenance。不能将原失败运行描述为自动发布成功。
+- beta.4 的 [GitHub Release](https://github.com/ChinaCarlos/figma-agent-studio/releases/tag/figma-agent-studio-mcp-v0.1.0-beta.4) 已上传四个附件。实际授权下载 ZIP 为 314,986 字节，SHA-256 为 `bc66012852105eef95e8a449dc3b653dd473a25c0d138127a0a41adc962b4e57`，与本地构建一致。beta.3 原包保留。beta.4 再次通过 110 项测试及独立 MCP 包验证；[GitHub Actions](https://github.com/ChinaCarlos/figma-agent-studio/actions/runs/48241307317) 通过 Linux 检查、构建和授权 ZIP 校验，已有 Release 分支按设计跳过 npm 发布，不将其视为 npm 已上线。
 
 ## 2026-12-09：npm 版本检查与更新记录
 
