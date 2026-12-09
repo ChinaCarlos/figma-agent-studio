@@ -107,22 +107,18 @@ UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，
 }
 ```
 
-可直接打开“设置 → MCP 配置 → 安装 MCP Server”，选择 Codex、Claude Code 或 Cursor：前两者复制安装命令，Cursor 复制 JSON；也可复制英文安装提示词交给对应 AI 助手检查并安装。命令使用当前设备的真实路径和配置端口，不含鉴权信息。剪贴板不可用时提供可选中的内容以便手动复制。插件内部助手自动接入，无需重复安装。
+可直接打开“设置 → MCP 配置 → 安装 MCP Server”，选择 Codex、Claude Code 或 Cursor：前两者复制安装命令，Cursor 复制 JSON；也可复制英文安装提示词交给对应 AI 助手检查并安装。配置统一使用 `npx -y figma-agent-studio-mcp@beta`，自动携带当前 Runtime 的 `FIGMA_STUDIO_PORT`，不再依赖本机 MCP 构建脚本的绝对路径。Windows 自动使用 `cmd /c npx`。剪贴板不可用时提供可选中的内容以便手动复制。插件内部助手自动接入，无需重复安装。
 
-先启动本地服务并连接 Figma 插件，然后在外部 Agent 的 MCP 配置中使用下面的命令。请将示例路径换成实际项目路径。
+需要 Node.js 22+（含 npm / npx）；首次启动需联网下载包及依赖。先启动本地服务并连接 Figma 插件，然后在本机终端配置外部客户端：
 
-```json
-{
-  "mcpServers": {
-    "figma_studio": {
-      "command": "node",
-      "args": ["/absolute/path/figma-agent-studio/dist/mcp/index.js"]
-    }
-  }
-}
+```bash
+codex mcp add figma_studio -- npx -y figma-agent-studio-mcp@beta
+claude mcp add --scope user --transport stdio figma_studio -- npx -y figma-agent-studio-mcp@beta
 ```
 
-源码入口默认读取本项目 `bridge.config.json`，npm 入口使用构建时嵌入的默认端口；均无需配对码，可通过 `FIGMA_STUDIO_PORT` 或 `--port` 修改连接端口。由本项目启动的 Agent 会自动携带内部任务凭据，用户无需配置。每次启动 Agent 时会自动加载本项目 MCP，无需用户额外全局安装。生成模式中的本会话页面与流程标注按任务授权执行；其他需确认的 MCP 操作会显示“允许本次 / 拒绝”。此项目不改写全局 CLI 模型或 MCP 配置。各协议的接入与限制见多引擎说明。
+已有同名 `figma_studio` 时只更新该项，保留其他服务器。上面是不带自定义端口的示例；修改过端口时优先使用插件内生成的命令 / JSON。npm 入口使用构建时嵌入的默认端口，可通过 `FIGMA_STUDIO_PORT` 或 `--port` 修改连接端口。开发者仍可使用源码构建的 `node dist/mcp/index.js`，该入口默认读取本项目 `bridge.config.json`。
+
+由本项目启动的 Agent 会自动使用本地构建并携带内部任务凭据，用户无需配置。生成模式中的本会话页面与流程标注按任务授权执行；其他需确认的 MCP 操作会显示“允许本次 / 拒绝”。复制安装内容本身不会执行安装，也不改写全局 CLI 模型或 MCP 配置。各协议的接入与限制见多引擎说明。
 
 原有读取、创建、修改、组合、截图和导出工具继续保留。新增 `apply_design`、`read_design`、`refresh_annotations`、`set_node_locked`，以及 `search_design_skills`、`read_design_skill`。技能工具不依赖 Figma 画布连接，可用于仅规划模式。基本图层分组工具属于绘图能力，不对应独立的“智能分组”产品入口。
 

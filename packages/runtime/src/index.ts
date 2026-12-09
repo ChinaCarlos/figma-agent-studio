@@ -30,6 +30,7 @@ import { apiAssistantCommandSchema } from "../../shared/src/api-assistants.js";
 import { probeApi, readApiModels } from "./engines/api-client.js";
 import { instructions, turnInstructions } from "./instructions.js";
 import { modelSelectionSchema } from "../../shared/src/models.js";
+import { npmMcpServer } from "../../shared/src/mcp-installation.js";
 import {
   outputStyleSchema,
   outputStyleLabels,
@@ -124,11 +125,7 @@ function state(): StudioState {
     apiAssistants: engineRegistry.apiAssistants.list(),
     mcpInstallation: {
       name: "figma_studio",
-      server: {
-        command: process.execPath,
-        args: [join(root, "dist/mcp/index.js")],
-        env: { FIGMA_STUDIO_PORT: String(config.runtimePort) },
-      },
+      server: npmMcpServer(config.runtimePort, process.platform),
       clients: {
         codex: engineRegistry.binary("codex"),
         "claude-code": engineRegistry.binary("claude-code"),

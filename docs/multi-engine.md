@@ -66,4 +66,6 @@ Claude SDK 的删除范围是对应本地 transcript 与 subagent transcript；C
 
 补充验证：为三种引擎分别创建隔离的临时原生会话，获得真实回复后执行原生清理与工作目录清理，均通过；未删除用户既有对话或画布内容。完整 pnpm check 通过类型检查、自动化测试及构建。
 
-MCP 配置页可按客户端复制安装命令 / JSON，以及英文安装提示词；使用主机公开的 Node 路径、构建入口与配置端口，不读取或输出模型密钥、临时任务凭据。复制本身不会执行安装或更改全局 MCP。
+MCP 配置页可按客户端复制 npm 安装命令 / JSON，以及英文安装提示词；外部客户端统一运行 `npx -y figma-agent-studio-mcp@beta`，Windows 使用 `cmd /c npx`，端口来自当前 Runtime 配置。Codex 与 Claude Code 的安装命令保留当前选择的 CLI 可执行路径。需要 Node.js 22+，首次启动需联网下载 npm 包，本地 Runtime 和 Figma 插件仍需分别启动。完整安装示例见 [MCP 包说明](../packages/mcp/README.md)。
+
+插件内部三种 CLI 引擎仍直接调用本地 `dist/mcp/index.js` 并传递内部任务凭据；外部安装配置不包含模型密钥或任务令牌。复制本身不会执行安装或更改全局 MCP。

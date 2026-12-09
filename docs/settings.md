@@ -1,6 +1,6 @@
 # 本地配置
 
-普通配置统一保存在本机 MCP / Runtime 安装目录的 `settings.json`，与 `bridge.config.json` 同级。由 Runtime 创建和写入，插件和网页通过本地服务读取同一份配置。关闭或重新安装 Figma 插件后，连接原本的服务即可恢复。
+普通配置统一保存在本机 Runtime 安装目录的 `settings.json`，与 `bridge.config.json` 同级。由 Runtime 创建和写入，插件和网页通过本地服务读取同一份配置。关闭或重新安装 Figma 插件后，连接原本的服务即可恢复。独立 npm MCP 包仅负责外部客户端接入，配置不保存在 npm 缓存或全局包目录。
 
 ## 保存范围
 

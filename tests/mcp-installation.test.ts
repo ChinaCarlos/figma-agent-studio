@@ -8,6 +8,8 @@ import { join } from "node:path";
 import {
   installSnippet,
   installationPrompt,
+  npmMcpServer,
+  MCP_NPM_PACKAGE,
   type McpInstallation,
 } from "../packages/shared/src/mcp-installation.js";
 const exec = promisify(execFile);
@@ -67,4 +69,54 @@ test("Windows installation text uses PowerShell invocation and literal string es
   const command = installSnippet(info, "codex");
   assert.ok(command.startsWith("& 'C:\\Program Files\\codex.exe'"));
   assert.ok(command.includes("'C:\\user''s files\\mcp.js'"));
+});
+
+test("npm setup configures all clients with the published package and current Runtime port", () => {
+  for (const platform of ["darwin", "linux"]) {
+    const info: McpInstallation = {
+      name: "figma_studio",
+      clients: { codex: "codex", "claude-code": "claude" },
+      shell: "posix",
+      server: npmMcpServer(32123, platform),
+    };
+    const config = JSON.parse(installSnippet(info, "cursor"));
+    assert.deepEqual(config.mcpServers.figma_studio, {
+      command: "npx",
+      args: ["-y", "figma-agent-studio-mcp@beta"],
+      env: { FIGMA_STUDIO_PORT: "32123" },
+    });
+    for (const engine of ["codex", "claude-code"] as const) {
+      const command = installSnippet(info, engine);
+      assert.ok(command.endsWith(`-- npx -y ${MCP_NPM_PACKAGE}`));
+      assert.match(command, /--env FIGMA_STUDIO_PORT=32123/);
+    }
+    const prompt = installationPrompt(info, "codex");
+    assert.match(prompt, /Node.js 22 or newer/);
+    assert.match(prompt, /first launch needs network access/);
+    assert.match(prompt, /does not install or start the Runtime/);
+    assert.match(prompt, /call list_files/);
+    assert.doesNotMatch(prompt, /dist\/mcp|TASK_TOKEN|API_KEY/);
+  }
+});
+
+test("Windows npm setup uses cmd to launch npx and preserves the port", () => {
+  const info: McpInstallation = {
+    name: "figma_studio",
+    clients: { codex: "codex", "claude-code": "claude" },
+    shell: "powershell",
+    server: npmMcpServer(32123, "win32"),
+  };
+  assert.deepEqual(
+    JSON.parse(installSnippet(info, "cursor")).mcpServers.figma_studio,
+    {
+      command: "cmd",
+      args: ["/c", "npx", "-y", MCP_NPM_PACKAGE],
+      env: { FIGMA_STUDIO_PORT: "32123" },
+    },
+  );
+  assert.ok(
+    installSnippet(info, "codex").endsWith(
+      `'--' 'cmd' '/c' 'npx' '-y' '${MCP_NPM_PACKAGE}'`,
+    ),
+  );
 });

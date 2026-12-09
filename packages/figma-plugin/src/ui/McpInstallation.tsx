@@ -10,6 +10,7 @@ import {
 import {
   installSnippet,
   installationPrompt,
+  MCP_NPM_PACKAGE,
   type McpInstallation as Installation,
 } from "../../../shared/src/mcp-installation";
 import { Select } from "./Select";
@@ -86,6 +87,11 @@ export function McpInstallation({
         )}
       </p>
       <ol className="mcp-install-steps">
+        <li>
+          {t(
+            "需要 Node.js 22+（含 npm / npx）；首次启动会从 npm 下载 MCP 包。",
+          )}
+        </li>
         <li>{t("启动本地服务，并在 Figma 中打开本插件。")}</li>
         <li>{t("选择客户端，复制命令或配置，按下方说明安装。")}</li>
         <li>{t("重新打开客户端，在 MCP 工具列表检查 figma_studio。")}</li>
@@ -142,7 +148,8 @@ export function McpInstallation({
           </div>
           <p className="settings-note">
             {t(
-              "安装提示词可粘贴给对应 AI 助手，让它检查并配置 MCP。路径来自当前设备；无需 API Key。",
+              "安装提示词可交给 AI 助手配置 {0}。端口与当前本地服务一致，无需 API Key。",
+              MCP_NPM_PACKAGE,
             )}
           </p>
         </>

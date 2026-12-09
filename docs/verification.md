@@ -2,6 +2,14 @@
 
 本文件随实际验证更新。自动化协议测试不代表在真实 Figma 中完成了点击、图层移动或绘图验证。
 
+## 2026-12-09：npm 安装入口与提示文字
+
+- 插件“设置 → MCP 配置 → 安装 MCP Server”统一生成 `figma-agent-studio-mcp@beta` 的 npm / npx 配置，携带当前 Runtime 端口。Windows 生成 `cmd /c npx`；内部 Agent 的本地 MCP 入口不变。同步 README、多引擎、发布与配置存储说明，界面文案覆盖六语言，安装提示词保持英文。
+- `pnpm check` 通过类型检查、101 项测试及全部构建。新增覆盖三个客户端的 npm 配置、非默认端口与 Windows 启动包装；提示文字改色后再次构建通过。
+- 在原有可见内置预览页实际切换 Codex、Claude Code、Cursor，核对 npm 命令 / JSON 与端口 21998；点击命令、配置和安装提示词的复制按钮，均看到“已复制”反馈。未执行这些命令修改用户全局客户端配置；Windows 分支由自动化测试覆盖，未在 Windows 实机验证。
+- “彩色 UI…”提示改用主题主色。实测跃动蓝为 `rgb(37, 99, 235)`，切换火花橙后为 `rgb(248, 85, 21)`，与各自主题主色一致；字号仍为 12px、字重仍为 400。最终恢复用户原有跃动蓝，保留预览与服务，页面 console error 为空。
+- 本轮验证针对共用 React UI；Figma Desktop 需重新打开开发插件加载新界面。没有修改真实 Figma 画布。
+
 ## 2026-12-09：独立 MCP npm 包
 
 - 独立包 `figma-agent-studio-mcp@0.1.0-beta.1` 支持 `npx`、全局命令、`--help`、`--version` 与 `--port`，内部 Agent 继续使用原有 `dist/mcp/index.js`。需要另外运行 Runtime 和 Figma 插件。

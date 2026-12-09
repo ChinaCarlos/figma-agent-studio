@@ -29,7 +29,7 @@ pnpm pack:mcp
 npm publish ./packages/mcp --dry-run --access public --tag beta --registry=https://registry.npmjs.org/
 ```
 
-构建同时更新 `packages/mcp/dist/index.js` 和原有 `dist/mcp/index.js`，内部 Agent 与设置页生成的源码安装命令继续使用后者。不要手工编辑构建文件。
+构建同时更新 `packages/mcp/dist/index.js` 和原有 `dist/mcp/index.js`，内部 Agent 继续使用后者。设置页为外部客户端生成 npm / npx 安装配置，源码入口仅用于内部调用与开发调试。不要手工编辑构建文件。
 
 ## 首次发布
 

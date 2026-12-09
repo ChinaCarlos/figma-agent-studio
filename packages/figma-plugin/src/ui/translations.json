@@ -2995,6 +2995,13 @@
     "ru": "Ассистенты плагина подключаются автоматически. Эти инструкции — для внешних клиентов.",
     "fr": "Les assistants du plugin se connectent automatiquement. Ces instructions concernent les clients externes."
   },
+  "需要 Node.js 22+（含 npm / npx）；首次启动会从 npm 下载 MCP 包。": {
+    "en": "Requires Node.js 22+ with npm / npx. The first launch downloads the MCP package from npm.",
+    "zh-TW": "需要 Node.js 22+（含 npm / npx）；首次啟動會從 npm 下載 MCP 套件。",
+    "ja": "Node.js 22+（npm / npx を含む）が必要です。初回起動時に npm から MCP パッケージをダウンロードします。",
+    "ru": "Требуется Node.js 22+ с npm / npx. При первом запуске пакет MCP загружается из npm.",
+    "fr": "Node.js 22+ avec npm / npx est requis. Au premier lancement, le paquet MCP est téléchargé depuis npm."
+  },
   "启动本地服务，并在 Figma 中打开本插件。": {
     "en": "Start the local service and open this plugin in Figma.",
     "zh-TW": "啟動本機服務，並在 Figma 中開啟此外掛。",
@@ -3086,12 +3093,12 @@
     "ru": "Скопировано",
     "fr": "Copié"
   },
-  "安装提示词可粘贴给对应 AI 助手，让它检查并配置 MCP。路径来自当前设备；无需 API Key。": {
-    "en": "Paste the setup prompt into your AI assistant to check and configure MCP. Paths refer to this device; no API key is needed.",
-    "zh-TW": "安裝提示詞可貼給對應 AI 助手，讓它檢查並設定 MCP。路徑來自目前裝置；無需 API Key。",
-    "ja": "設定用プロンプトを AI アシスタントに貼り付けて MCP の確認と設定を依頼できます。パスはこの端末のものです。API キーは不要です。",
-    "ru": "Вставьте запрос в ИИ-ассистента для проверки и настройки MCP. Пути относятся к этому устройству; API-ключ не нужен.",
-    "fr": "Collez le prompt dans votre assistant IA pour vérifier et configurer MCP. Les chemins sont ceux de cet appareil ; aucune clé API n’est nécessaire."
+  "安装提示词可交给 AI 助手配置 {0}。端口与当前本地服务一致，无需 API Key。": {
+    "en": "Give the setup prompt to your AI assistant to configure {0}. It uses the current local service port; no API key is needed.",
+    "zh-TW": "安裝提示詞可交給 AI 助手設定 {0}。連接埠與目前本機服務一致，無需 API Key。",
+    "ja": "設定用プロンプトを AI アシスタントに渡して {0} を設定できます。現在のローカルサービスと同じポートを使用し、API キーは不要です。",
+    "ru": "Передайте запрос ИИ-ассистенту для настройки {0}. Используется порт текущего локального сервиса; API-ключ не нужен.",
+    "fr": "Donnez le prompt à votre assistant IA pour configurer {0}. Le port du service local actuel est utilisé ; aucune clé API n’est nécessaire."
   },
   "连接本地服务后显示当前设备的安装命令。": {
     "en": "Connect to the local service to get installation commands for this device.",

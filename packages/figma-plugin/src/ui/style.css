@@ -1902,7 +1902,7 @@ h1 > span {
   background: transparent;
   font-size: 12px;
   font-weight: 400;
-  color: var(--hint-text);
+  color: var(--accent);
   line-height: 1.6;
 }
 @media (max-width: 600px) {
