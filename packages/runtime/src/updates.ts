@@ -8,6 +8,7 @@ import {
   UPDATE_PACKAGE,
   releaseHistorySchema,
   selectPublishedVersion,
+  updateNoticeCommandSchema,
   type UpdateState,
   type UpdateError,
   type Release,
@@ -87,6 +88,7 @@ export class UpdateChecker {
       channel,
       current,
       cache: saved?.channel === channel ? saved : undefined,
+      notice: settings.read("updateNotice"),
     };
   }
   view(): UpdateState {
@@ -98,6 +100,27 @@ export class UpdateChecker {
       this.inFlight = undefined;
     });
     return this.inFlight;
+  }
+  remember(input: unknown): UpdateState {
+    const command = updateNoticeCommandSchema.parse(input);
+    if (command.version !== this.value.cache?.latestVersion)
+      throw Error("Release changed; check for updates again.");
+    // Viewing an ignored release manually must not undo the user's choice.
+    if (
+      command.action === "shown" &&
+      this.value.notice?.version === command.version &&
+      this.value.notice.ignored
+    )
+      return this.view();
+    const notice = {
+      version: command.version,
+      ignored: command.action === "ignore",
+      remindAfter: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+    };
+    this.settings.update("updateNotice", notice);
+    this.value = { ...this.value, notice };
+    this.onChange();
+    return this.view();
   }
   private async run() {
     this.value = {

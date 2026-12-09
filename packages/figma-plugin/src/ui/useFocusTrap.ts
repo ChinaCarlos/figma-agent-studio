@@ -13,7 +13,7 @@ export function useFocusTrap(
     const controls = () =>
       Array.from(
         container.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]:not([disabled])',
+          'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],summary,[tabindex="0"]:not([disabled])',
         ),
       ).filter(
         (el) =>

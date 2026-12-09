@@ -608,6 +608,15 @@ const server = createServer(async (req, res) => {
       reply(req, res, 200, { ok: true, data: await updates.check() });
       return;
     }
+    if (path === "/api/updates/notice" && req.method === "POST") {
+      if (!req.headers["content-type"]?.startsWith("application/json"))
+        throw Error("Expected JSON request");
+      reply(req, res, 200, {
+        ok: true,
+        data: updates.remember(await body(req)),
+      });
+      return;
+    }
     if (
       path === "/api/settings" &&
       ["GET", "POST"].includes(req.method ?? "")

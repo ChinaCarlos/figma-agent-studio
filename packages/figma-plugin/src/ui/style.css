@@ -2854,3 +2854,170 @@ html[data-theme="light"] .sidebar {
   width: 13px;
   height: 13px;
 }
+
+.update-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 25px 90px #17102433;
+  overflow: hidden;
+}
+.update-dialog .modal-heading {
+  align-items: flex-start;
+}
+.update-dialog .modal-heading h2 {
+  margin-top: 8px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.update-dialog > .settings-note {
+  margin: 10px 0 16px;
+}
+.update-dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
+.update-component-list {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  background: var(--accent-soft);
+  border-radius: 9px;
+  font-size: 11px;
+}
+.update-component-list > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+.update-component-list dt {
+  flex: 0 0 64px;
+  color: var(--muted);
+}
+.update-component-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.update-component-list small {
+  margin-left: auto;
+  color: var(--accent-ink);
+}
+.update-dialog h3 {
+  font-size: 12px;
+  margin: 12px 0 6px;
+}
+.update-release-notes {
+  padding-left: 18px;
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.update-download-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.update-download-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.update-download-actions .update-download {
+  background: var(--action);
+  color: var(--on-action);
+  border-radius: 7px;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+.update-install-help {
+  margin: 14px 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.update-install-help summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+}
+.update-install-help p {
+  color: var(--muted);
+}
+.update-install-help pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--accent-soft);
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  user-select: text;
+}
+.update-dialog button:not(.icon-button),
+.update-details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 9px;
+  min-height: 28px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.update-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.update-dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+.update-dialog .update-dialog-footer button:first-child {
+  background: transparent;
+  color: var(--muted);
+}
+.update-save-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+.update-save-error button {
+  margin-top: 6px;
+}
+@media (max-width: 480px) {
+  .update-dialog {
+    padding: 16px;
+  }
+  .update-component-list {
+    padding: 8px;
+  }
+  .update-component-list dt {
+    flex-basis: 100%;
+  }
+  .update-dialog .modal-heading h2 {
+    font-size: 16px;
+  }
+}
+.update-dialog {
+  max-height: min(680px, 100%);
+}
+.update-dialog .settings-note {
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--muted);
+}

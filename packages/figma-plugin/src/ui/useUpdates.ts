@@ -6,31 +6,39 @@ export function useUpdates(
   state: UpdateState | undefined,
   api: (path: string, body?: unknown) => Promise<unknown>,
 ) {
-  const checked = useRef(false);
+  const autoChecked = useRef(false);
   const inFlight = useRef(false);
   const request = useRef(api);
   request.current = api;
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [checked, setChecked] = useState(false);
   async function check() {
     if (!connected || inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setFailed(false);
     try {
-      await request.current("/api/updates/check", {});
+      return (await request.current("/api/updates/check", {})) as UpdateState;
     } catch {
       setFailed(true);
     } finally {
+      setChecked(true);
       inFlight.current = false;
       setBusy(false);
     }
   }
   useEffect(() => {
-    if (connected && !checked.current) {
-      checked.current = true;
+    if (connected && !autoChecked.current) {
+      autoChecked.current = true;
       void check();
     }
   }, [connected]);
-  return { state, busy: busy || state?.status === "checking", failed, check };
+  return {
+    state,
+    busy: busy || state?.status === "checking",
+    failed,
+    checked,
+    check,
+  };
 }

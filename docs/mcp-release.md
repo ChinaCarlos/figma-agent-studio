@@ -1,6 +1,6 @@
 # MCP npm 发布指南
 
-独立发布 `packages/mcp`，包名为 `figma-agent-studio-mcp`。主仓库保持 `private: true`，UI、Runtime、用户配置与 Skills 文件不随该包分发。当前版本 `0.1.0-beta.2` 使用 `beta` 标签；从此版本开始，插件、Runtime 与 MCP 采用统一发布版本。
+独立发布 `packages/mcp`，包名为 `figma-agent-studio-mcp`。主仓库保持 `private: true`，UI、Runtime、用户配置与 Skills 文件不随该包分发。当前版本 `0.1.0-beta.3` 使用 `beta` 标签；从 beta.2 开始，插件、Runtime 与 MCP 采用统一发布版本。
 
 ## 发布内容与运行条件
 
@@ -41,10 +41,10 @@ npm whoami --registry=https://registry.npmjs.org/
 pnpm release:mcp
 ```
 
-`release:mcp` 先执行全量检查与独立包验证，再调用 `npm publish`。当前 `publishConfig.tag` 为 `beta`，客户端建议明确使用 `@beta` 或固定版本。发布后确认注册表结果：
+`release:mcp` 先执行全量检查与独立包验证，再核验 GitHub 插件 ZIP 已可下载且与本地构建的 SHA-256 一致，最后调用 `npm publish`。因此需要先完成文末的 GitHub Release 上传步骤；不存在或内容不一致时拒绝发布 npm。当前 `publishConfig.tag` 为 `beta`，客户端建议明确使用 `@beta` 或固定版本。发布后确认注册表结果：
 
 ```bash
-npm view figma-agent-studio-mcp@0.1.0-beta.2 version bin dist.integrity --registry=https://registry.npmjs.org/
+npm view figma-agent-studio-mcp@0.1.0-beta.3 version bin dist.integrity --registry=https://registry.npmjs.org/
 npm dist-tag ls figma-agent-studio-mcp --registry=https://registry.npmjs.org/
 npx -y figma-agent-studio-mcp@beta --version
 ```
@@ -61,9 +61,24 @@ npx -y figma-agent-studio-mcp@beta --version
 
 1. 同步修改根 `package.json` 与 `packages/mcp/package.json` 的版本，并在 `packages/mcp/version.json` 数组开头添加新记录；填写组件版本、渠道、日期及中英文说明，保留历史。构建会自动生成 CHANGELOG，不手工维护两份记录。
 2. `pnpm check:release` 校验版本、渠道、数组顺序和发布清单；通过全量检查及独立包验证后，将源码提交并推送到 GitHub。
-3. 配置发布认证后，创建并推送与包版本完全一致的 Git 标签，例如下次发布 `figma-agent-studio-mcp-v0.1.0-beta.3`。
+3. 配置发布认证后，创建并推送与包版本完全一致的 Git 标签，例如下次发布 `figma-agent-studio-mcp-v0.1.0-beta.4`。
 4. `.github/workflows/release-mcp.yml` 校验标签、重新验证后发布，预发布版本使用 `beta`，正式版本使用 `latest`，并请求生成来源证明。
 
 发布认证可在 npm 包设置中为 `ChinaCarlos/figma-agent-studio` 的 `release-mcp.yml` 配置 GitHub Actions Trusted Publisher（OIDC）；或在 GitHub Actions Secret 中设置有该包发布权限、符合账号双重认证策略的 `NPM_TOKEN`。不要把 Token 放进工作流或项目 `.npmrc`。首次创建包通常先采用本机登录发布，再为后续版本配置可信发布。
 
 首次发布若已在本地完成，不要再推送同版本发布标签触发重复发布。npm 已存在的版本不可覆盖；修改代码后应递增版本。准备正式发布时同时将 `publishConfig.tag` 改为 `latest`。CI 认证未配置或校验失败时工作流应失败，不以跳过发布冒充成功。
+
+## GitHub 分版本插件 ZIP
+
+`pnpm pack:plugin` 完整构建后将插件打包到 `dist/releases/<版本号>/`，也可在 `pnpm check` 已构建成功后执行 `pnpm exec tsx scripts/package-plugin.ts`。生成四个发布附件：
+
+- `figma-agent-studio-plugin-<版本号>.zip`：只包含 manifest、代码、界面、构建版本和中文安装说明。
+- `version.json`：与 npm 一致的版本记录数组。
+- `downloads.json`：版本、固定下载地址、ZIP 大小和 SHA-256。
+- `SHA256SUMS`：可供命令行核验的 ZIP 校验值。
+
+相同内容重新打包可以复用；同版本内容变化会报错，需递增版本后重新构建。打包目录不进入 Git，不包含用户配置、缓存、凭据或 Skills。
+
+自动流程先创建 GitHub Release 上传四个附件，再发布 npm。若同名 Release 已存在则失败，不覆盖历史。采用本地 npm 登录发布时，同样先完成检查和打包，提交并推送源码，再为该提交创建对应标签的 Release 并上传上述附件；确认下载可用后才执行 npm 发布。不要使用 `--clobber` 覆盖旧包。已手动发布的版本不要再推送标签触发重复发布；自动流程失败后先核实已有资产和 npm 状态，再继续未完成步骤。
+
+GitHub ZIP 与 Figma Community 更新是不同渠道。本地开发插件需用户替换文件并重新打开，首次使用需导入 manifest，见 [插件安装与更新](plugin-install.md)。

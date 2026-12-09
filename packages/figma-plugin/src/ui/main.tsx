@@ -50,6 +50,8 @@ import { Select } from "./Select";
 import { McpInstallation } from "./McpInstallation";
 import { UpdateSettings } from "./UpdateSettings";
 import { useUpdates } from "./useUpdates";
+import { useUpdateNotice } from "./useUpdateNotice";
+import { UpdateDialog } from "./UpdateDialog";
 import { releaseUpdates } from "../../../shared/src/updates";
 import { EngineSettingsPanel } from "./EngineSettings";
 import {
@@ -224,10 +226,34 @@ function App() {
   );
   const mini = pluginWindow.mini;
   const compact = pluginWindow.size.width < 900;
+  const [updatePresent, setUpdatePresent] = useState(false);
+  const updateNotice = useUpdateNotice(
+    state.updates,
+    connected &&
+      updateCheck.checked &&
+      !updateCheck.busy &&
+      !state.activeRunId &&
+      !sending &&
+      !settingsActive &&
+      !switchPresent &&
+      !switchEngine &&
+      !historyModal &&
+      !mini &&
+      !(sidebar && compact) &&
+      !updatePresent,
+    api,
+    !input.trim(),
+  );
+  const updateActive = updateNotice.open || updatePresent;
   useEffect(() => setSidebar(false), [compact]);
   const sidebarRef = useRef<HTMLElement>(null);
   useFocusTrap(
-    sidebar && compact && !settingsActive && !historyModal && !switchPresent,
+    sidebar &&
+      compact &&
+      !settingsActive &&
+      !historyModal &&
+      !switchPresent &&
+      !updateActive,
     sidebarRef,
     () => setSidebar(false),
   );
@@ -624,6 +650,7 @@ function App() {
           settingsActive ||
           switchPresent ||
           historyModal ||
+          updateActive ||
           (compact && !sidebar)
         }
       >
@@ -687,6 +714,7 @@ function App() {
           settingsActive ||
           switchPresent ||
           historyModal ||
+          updateActive ||
           (sidebar && compact)
         }
       >
@@ -1114,7 +1142,7 @@ function App() {
       </main>
       <aside
         className="inspector"
-        inert={settingsActive || switchPresent || historyModal}
+        inert={settingsActive || switchPresent || historyModal || updateActive}
       >
         <div className="inspector-title">{t("设计上下文")}</div>
         <div className="context-card">
@@ -1162,7 +1190,9 @@ function App() {
       {embedded && !mini && (
         <button
           className="resize-handle"
-          disabled={settings || historyModal || (sidebar && compact)}
+          disabled={
+            settings || historyModal || updateActive || (sidebar && compact)
+          }
           aria-label={t("调整插件宽高，拖拽或使用方向键")}
           title={t("拖动调整宽高 \u00B7 方向键微调")}
           {...pluginWindow.handle}
@@ -1175,6 +1205,21 @@ function App() {
           {pluginWindow.size.width} × {pluginWindow.size.height}
         </output>
       )}
+      <UpdateDialog
+        key={updateNotice.release?.version}
+        release={updateNotice.release}
+        current={{
+          plugin: PRODUCT_VERSION,
+          runtime: state.updates?.current.runtime ?? "",
+          mcp: state.updates?.current.mcp ?? "",
+        }}
+        open={updateNotice.open}
+        busy={updateNotice.busy}
+        failed={updateNotice.failed}
+        onDismiss={(action) => void updateNotice.dismiss(action)}
+        onCloseOnce={updateNotice.closeOnce}
+        onPresenceChange={setUpdatePresent}
+      />
       <Modal
         open={settings}
         onClose={() => setSettings(false)}
@@ -1329,7 +1374,29 @@ function App() {
             connected={connected}
             busy={updateCheck.busy}
             failed={updateCheck.failed}
-            onCheck={() => void updateCheck.check()}
+            onCheck={() =>
+              void updateCheck.check().then((result) => {
+                const release = result?.cache?.history[0];
+                if (
+                  result?.status === "ready" &&
+                  release &&
+                  releaseUpdates(release, {
+                    plugin: PRODUCT_VERSION,
+                    ...result.current,
+                  }).length
+                ) {
+                  setSettings(false);
+                  updateNotice.show(release);
+                }
+              })
+            }
+            onDetails={() => {
+              const release = state.updates?.cache?.history[0];
+              if (release) {
+                setSettings(false);
+                updateNotice.show(release);
+              }
+            }}
           />
         </div>
         <div

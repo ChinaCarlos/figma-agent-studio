@@ -21,7 +21,10 @@ import {
   reconcileEnginePreferences,
 } from "../../shared/src/engines.js";
 import { apiAssistantConfigSchema } from "../../shared/src/api-assistants.js";
-import { updateCacheSchema } from "../../shared/src/updates.js";
+import {
+  updateCacheSchema,
+  updateNoticeSchema,
+} from "../../shared/src/updates.js";
 
 const storedAssistantSchema = apiAssistantConfigSchema
   .extend({
@@ -50,6 +53,7 @@ const documentSchema = z
     engines: engineSettingsSchema.default({ binaries: {} }),
     apiAssistants: z.array(storedAssistantSchema).max(30).default([]),
     updates: updateCacheSchema.optional(),
+    updateNotice: updateNoticeSchema.optional(),
   })
   .strict();
 type SettingsDocument = z.infer<typeof documentSchema>;
@@ -94,10 +98,10 @@ export class SettingsStore {
   read<K extends keyof SettingsDocument>(section: K): SettingsDocument[K] {
     return structuredClone(this.value[section]);
   }
-  update<K extends "engines" | "apiAssistants" | "preferences" | "updates">(
-    section: K,
-    value: SettingsDocument[K],
-  ) {
+  update<
+    K extends
+      "engines" | "apiAssistants" | "preferences" | "updates" | "updateNotice",
+  >(section: K, value: SettingsDocument[K]) {
     const next = documentSchema.parse({
       ...this.value,
       [section]: value,

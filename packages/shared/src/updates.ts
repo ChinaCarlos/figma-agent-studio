@@ -1,5 +1,5 @@
 import { z } from "zod/v3";
-import { valid, compare, prerelease, gt } from "semver";
+import { valid, compare, prerelease, gt, gte } from "semver";
 
 export const UPDATE_PACKAGE = "figma-agent-studio-mcp";
 export const UPDATE_GUIDE =
@@ -48,6 +48,48 @@ export const releaseHistorySchema = z
       });
   });
 export type Release = z.infer<typeof releaseSchema>;
+export const updateNoticeSchema = z
+  .object({
+    version,
+    ignored: z.boolean(),
+    remindAfter: z.string().datetime(),
+  })
+  .strict();
+export type UpdateNotice = z.infer<typeof updateNoticeSchema>;
+export const updateNoticeCommandSchema = z
+  .object({
+    version,
+    action: z.enum(["shown", "later", "ignore"]),
+  })
+  .strict();
+export function shouldNotify(
+  release: Release,
+  notice?: UpdateNotice,
+  now = Date.now(),
+) {
+  return (
+    notice?.version !== release.version ||
+    (!notice.ignored && Date.parse(notice.remindAfter) <= now)
+  );
+}
+export const RELEASE_REPOSITORY =
+  "https://github.com/ChinaCarlos/figma-agent-studio";
+export function releaseTag(value: string) {
+  return `${UPDATE_PACKAGE}-v${value}`;
+}
+export function releasePage(value: string) {
+  return `${RELEASE_REPOSITORY}/releases/tag/${releaseTag(value)}`;
+}
+export function pluginAssetName(value: string) {
+  return `figma-agent-studio-plugin-${value}.zip`;
+}
+// Keep the npm version.json schema compatible with beta.2 readers. Download
+// metadata and checksums are separate immutable assets in each GitHub release.
+export function pluginDownload(release: Release) {
+  return gte(release.version, "0.1.0-beta.3")
+    ? `${RELEASE_REPOSITORY}/releases/download/${releaseTag(release.version)}/${pluginAssetName(release.version)}`
+    : undefined;
+}
 export const updateCacheSchema = z
   .object({
     channel: z.enum(["stable", "beta"]),
@@ -72,6 +114,7 @@ export type UpdateState = {
   lastAttemptAt?: string;
   cache?: UpdateCache;
   error?: UpdateError;
+  notice?: UpdateNotice;
 };
 
 export function releaseUpdates(

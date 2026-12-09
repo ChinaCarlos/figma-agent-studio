@@ -46,7 +46,7 @@ Claude Code：
 claude mcp add --scope user --transport stdio figma_studio -- npx -y figma-agent-studio-mcp@beta
 ```
 
-如果已配置同名 `figma_studio`，只更新该项，保留其他 MCP 配置。Windows 客户端若不能直接启动 `npx`，使用 `command: "cmd"`，参数前加 `"/c", "npx"`。需要固定版本时用 `figma-agent-studio-mcp@0.1.0-beta.2`；使用 `@beta` 的客户端可在重启时获取该标签指向的版本。
+如果已配置同名 `figma_studio`，只更新该项，保留其他 MCP 配置。Windows 客户端若不能直接启动 `npx`，使用 `command: "cmd"`，参数前加 `"/c", "npx"`。需要固定版本时用 `figma-agent-studio-mcp@0.1.0-beta.3`；使用 `@beta` 的客户端可在重启时获取该标签指向的版本。
 
 也可以全局安装后将客户端的 command 设为 `figma-agent-studio-mcp`：
 

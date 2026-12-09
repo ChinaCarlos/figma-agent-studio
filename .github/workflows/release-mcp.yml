@@ -1,4 +1,4 @@
-name: Publish MCP to npm
+name: Publish plugin ZIP and MCP
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - "figma-agent-studio-mcp-v*"
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 concurrency:
@@ -34,9 +34,26 @@ jobs:
           if (process.env.GITHUB_REF_NAME !== `${pkg.name}-v${pkg.version}`) throw Error('Git tag and npm version differ');
           const tag = pkg.version.includes('-') ? 'beta' : 'latest';
           appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\n`);
           JS
       - run: pnpm check
       - run: pnpm verify:mcp
+      - name: Package versioned plugin
+        run: pnpm exec tsx scripts/package-plugin.ts
+      - name: Publish GitHub download assets before announcing the npm version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite versioned assets."
+            exit 1
+          fi
+          prerelease=()
+          if [[ "$VERSION" == *-* ]]; then prerelease+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/releases/"$VERSION"/* --verify-tag --title "Figma Agent Studio v$VERSION" --notes-file packages/mcp/CHANGELOG.md "${prerelease[@]}"
+      - name: Verify public plugin download
+        run: pnpm exec tsx scripts/verify-plugin-release.ts
       - name: Publish verified package
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

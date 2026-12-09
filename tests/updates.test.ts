@@ -247,3 +247,61 @@ test("unpublished channels, bad manifests and storage failures never report up t
   assert.equal((await working.check()).error, "storage");
   assert.equal(working.view().cache, undefined);
 });
+
+test("update reminders persist for a day, ignore only their release and never change after a failed write", async (t) => {
+  const { shouldNotify } = await import("../packages/shared/src/updates.js");
+  const root = folder(t),
+    settings = new SettingsStore(root),
+    item = release();
+  settings.update("updates", {
+    channel: "beta",
+    latestVersion: item.version,
+    history: [item],
+    lastCheckedAt: new Date().toISOString(),
+  });
+  const checker = new UpdateChecker(settings, {
+    runtime: "0.1.0-beta.2",
+    mcp: "0.1.0-beta.2",
+  });
+  assert.ok(shouldNotify(item));
+  const shown = checker.remember({
+    version: item.version,
+    action: "shown",
+  }).notice!;
+  assert.equal(shouldNotify(item, shown), false);
+  assert.equal(
+    shouldNotify(item, shown, Date.parse(shown.remindAfter) + 1),
+    true,
+  );
+  checker.remember({ version: item.version, action: "ignore" });
+  const restored = new UpdateChecker(
+    new SettingsStore(root),
+    checker.view().current,
+  );
+  assert.equal(restored.view().notice?.ignored, true);
+  assert.equal(
+    shouldNotify(item, restored.view().notice, Date.now() + 1000000000),
+    false,
+  );
+  assert.equal(
+    shouldNotify(release("0.1.0-beta.11"), restored.view().notice),
+    true,
+  );
+  assert.equal(
+    restored.remember({ version: item.version, action: "shown" }).notice
+      ?.ignored,
+    true,
+  );
+  assert.throws(
+    () => checker.remember({ version: "9.0.0", action: "ignore" }),
+    /Release changed/,
+  );
+  settings.update = () => {
+    throw Error("disk full");
+  };
+  assert.throws(
+    () => checker.remember({ version: item.version, action: "later" }),
+    /disk full/,
+  );
+  assert.equal(checker.view().notice?.ignored, true);
+});

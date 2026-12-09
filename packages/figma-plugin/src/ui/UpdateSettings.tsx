@@ -14,12 +14,14 @@ export function UpdateSettings({
   busy,
   failed,
   onCheck,
+  onDetails,
 }: {
   state?: UpdateState;
   connected: boolean;
   busy: boolean;
   failed: boolean;
   onCheck: () => void;
+  onDetails?: () => void;
 }) {
   const locale = useLocale();
   const release = state?.cache?.history[0];
@@ -108,6 +110,22 @@ export function UpdateSettings({
       )}
       {release && (
         <>
+          {onDetails && (
+            <button
+              type="button"
+              className="update-details-button"
+              disabled={!connected}
+              onClick={onDetails}
+            >
+              {t("查看版本详情与下载")}
+            </button>
+          )}
+          {state?.notice?.version === release.version &&
+            state.notice.ignored && (
+              <p className="settings-note">
+                {t("此版本已忽略，手动检查仍可查看。")}
+              </p>
+            )}
           <p className="settings-note">
             {t("npm 发布版本：{0}", release.version)}
             {pending.length > 0 &&

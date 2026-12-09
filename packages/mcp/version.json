@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.1.0-beta.3",
+    "channel": "beta",
+    "releasedAt": "2026-12-09",
+    "components": {
+      "plugin": "0.1.0-beta.3",
+      "runtime": "0.1.0-beta.3",
+      "mcp": "0.1.0-beta.3"
+    },
+    "notes": {
+      "zh-CN": [
+        "发现新版本时显示更新弹窗，支持稍后提醒、忽略此版本及手动查看。",
+        "GitHub Releases 提供按版本保留的插件 ZIP、校验文件与安装说明。",
+        "按组件展示更新方式，支持复制 MCP 更新命令；提醒偏好保存在 settings.json。"
+      ],
+      "en": [
+        "Show a new-version dialog with remind-later, ignore-version and manual review actions.",
+        "Publish versioned plugin ZIPs, checksums and installation instructions on GitHub Releases.",
+        "Explain updates per component and copy the MCP update command; persist reminder preferences in settings.json."
+      ]
+    }
+  },
+  {
     "version": "0.1.0-beta.2",
     "channel": "beta",
     "releasedAt": "2026-12-09",

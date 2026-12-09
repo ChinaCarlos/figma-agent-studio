@@ -86,3 +86,7 @@ await writeFile(
   ),
 );
 console.log("Plugin: dist/plugin/manifest.json");
+await writeFile(
+  resolve(root, "dist/plugin/build.json"),
+  JSON.stringify({ version: PRODUCT_VERSION }, null, 2) + "\n",
+);

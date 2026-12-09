@@ -3687,5 +3687,152 @@
     "ja": "更新があります",
     "ru": "Доступно обновление",
     "fr": "Mise à jour disponible"
+  },
+  "版本详情 {0}": {
+    "en": "Release details {0}",
+    "zh-TW": "版本詳情 {0}",
+    "ja": "バージョン詳細 {0}",
+    "ru": "Сведения о версии {0}",
+    "fr": "Détails de la version {0}"
+  },
+  "关闭更新提醒": {
+    "en": "Close update notice",
+    "zh-TW": "關閉更新提醒",
+    "ja": "更新通知を閉じる",
+    "ru": "Закрыть уведомление",
+    "fr": "Fermer la notification"
+  },
+  "下载后手动更新，重新打开插件生效。不会自动安装或中断当前任务。": {
+    "en": "Update manually after downloading, then reopen the plugin. Nothing is installed automatically and current tasks are not interrupted.",
+    "zh-TW": "下載後手動更新，重新開啟外掛程式生效。不會自動安裝或中斷目前任務。",
+    "ja": "ダウンロード後に手動で更新し、プラグインを開き直してください。自動インストールや実行中のタスクの中断は行いません。",
+    "ru": "После загрузки обновите файлы вручную и откройте плагин заново. Автоматической установки и прерывания задач не будет.",
+    "fr": "Après le téléchargement, mettez à jour manuellement puis rouvrez le plugin. Aucune installation automatique ni interruption des tâches."
+  },
+  "可更新": {
+    "en": "Update available",
+    "zh-TW": "可更新",
+    "ja": "更新あり",
+    "ru": "Доступно обновление",
+    "fr": "Mise à jour disponible"
+  },
+  "无需更新": {
+    "en": "No update needed",
+    "zh-TW": "無需更新",
+    "ja": "更新不要",
+    "ru": "Обновление не требуется",
+    "fr": "À jour"
+  },
+  "本次更新": {
+    "en": "What’s new",
+    "zh-TW": "本次更新",
+    "ja": "更新内容",
+    "ru": "Что нового",
+    "fr": "Nouveautés"
+  },
+  "下载插件 ZIP": {
+    "en": "Download plugin ZIP",
+    "zh-TW": "下載外掛程式 ZIP",
+    "ja": "プラグイン ZIP をダウンロード",
+    "ru": "Скачать ZIP плагина",
+    "fr": "Télécharger le ZIP du plugin"
+  },
+  "此历史版本未提供独立插件 ZIP，请查看更新指引。": {
+    "en": "This older release has no standalone plugin ZIP. See the update guide.",
+    "zh-TW": "此歷史版本未提供獨立外掛程式 ZIP，請查看更新指引。",
+    "ja": "この旧バージョンにはプラグイン ZIP がありません。更新ガイドをご覧ください。",
+    "ru": "Для этой старой версии нет отдельного ZIP плагина. См. инструкцию по обновлению.",
+    "fr": "Cette ancienne version ne propose pas de ZIP séparé. Consultez le guide de mise à jour."
+  },
+  "发布页面与校验文件": {
+    "en": "Release page & checksums",
+    "zh-TW": "發佈頁面與校驗檔案",
+    "ja": "リリースとチェックサム",
+    "ru": "Страница релиза и контрольные суммы",
+    "fr": "Version et sommes de contrôle"
+  },
+  "解压后替换原插件目录中的文件，保持目录路径不变，再关闭并重新打开插件。首次安装需导入 manifest.json。": {
+    "en": "Extract and replace the files in the original plugin folder, keeping its path unchanged. Close and reopen the plugin. For first-time installation, import manifest.json.",
+    "zh-TW": "解壓縮後替換原外掛程式目錄中的檔案，保持路徑不變，再關閉並重新開啟。首次安裝需匯入 manifest.json。",
+    "ja": "元のプラグインフォルダーに解凍してファイルを置き換え、パスを変えずに開き直してください。初回は manifest.json をインポートします。",
+    "ru": "Распакуйте файлы в исходную папку плагина, не меняя путь, затем закройте и откройте плагин. При первой установке импортируйте manifest.json.",
+    "fr": "Extrayez les fichiers dans le dossier initial sans changer son chemin, puis fermez et rouvrez le plugin. À la première installation, importez manifest.json."
+  },
+  "更新 Runtime / MCP": {
+    "en": "Update Runtime / MCP",
+    "zh-TW": "更新 Runtime / MCP",
+    "ja": "Runtime / MCP を更新",
+    "ru": "Обновить Runtime / MCP",
+    "fr": "Mettre à jour Runtime / MCP"
+  },
+  "Runtime 按更新指引升级。插件 ZIP 不包含本地服务。": {
+    "en": "Follow the guide to update Runtime. The plugin ZIP does not include the local service.",
+    "zh-TW": "Runtime 請依更新指引升級。外掛程式 ZIP 不包含本機服務。",
+    "ja": "ガイドに従って Runtime を更新してください。プラグイン ZIP にローカルサービスは含まれません。",
+    "ru": "Обновите Runtime по инструкции. ZIP плагина не содержит локальный сервис.",
+    "fr": "Suivez le guide pour mettre à jour Runtime. Le ZIP du plugin ne contient pas le service local."
+  },
+  "外部 MCP 使用 npx 时，重启客户端并确认版本；固定版本配置需手动修改。全局安装可使用以下命令：": {
+    "en": "For external MCP using npx, restart the client and verify the version. Update pinned versions manually. For a global installation, use:",
+    "zh-TW": "外部 MCP 使用 npx 時，重新啟動客戶端並確認版本；固定版本設定需手動修改。全域安裝可使用以下命令：",
+    "ja": "外部 MCP が npx を使う場合、クライアントを再起動してバージョンを確認してください。固定バージョンは手動変更が必要です。グローバルインストール用コマンド：",
+    "ru": "Если внешний MCP использует npx, перезапустите клиент и проверьте версию. Закреплённую версию измените вручную. Для глобальной установки:",
+    "fr": "Pour un MCP externe utilisant npx, redémarrez le client et vérifiez la version. Modifiez manuellement les versions fixes. Pour une installation globale :"
+  },
+  "MCP 更新命令": {
+    "en": "MCP update command",
+    "zh-TW": "MCP 更新命令",
+    "ja": "MCP 更新コマンド",
+    "ru": "Команда обновления MCP",
+    "fr": "Commande de mise à jour MCP"
+  },
+  "复制更新命令": {
+    "en": "Copy update command",
+    "zh-TW": "複製更新命令",
+    "ja": "更新コマンドをコピー",
+    "ru": "Копировать команду",
+    "fr": "Copier la commande"
+  },
+  "提醒偏好未保存，请重试；仅关闭本次后，下次打开可能再次提醒。": {
+    "en": "Reminder preferences were not saved. Retry, or close for now; the notice may appear again next time.",
+    "zh-TW": "提醒偏好未儲存，請重試；僅關閉本次後，下次開啟可能再次提醒。",
+    "ja": "通知設定を保存できませんでした。再試行するか、今回は閉じてください。次回再表示される場合があります。",
+    "ru": "Настройки уведомлений не сохранены. Повторите попытку или закройте окно; оно может появиться снова.",
+    "fr": "Les préférences n’ont pas été enregistrées. Réessayez ou fermez pour cette fois ; la notification pourrait réapparaître."
+  },
+  "仅关闭本次": {
+    "en": "Close for now",
+    "zh-TW": "僅關閉本次",
+    "ja": "今回は閉じる",
+    "ru": "Закрыть сейчас",
+    "fr": "Fermer pour cette fois"
+  },
+  "忽略此版本": {
+    "en": "Ignore this version",
+    "zh-TW": "忽略此版本",
+    "ja": "このバージョンを無視",
+    "ru": "Пропустить эту версию",
+    "fr": "Ignorer cette version"
+  },
+  "稍后提醒（24 小时）": {
+    "en": "Remind me in 24 hours",
+    "zh-TW": "稍後提醒（24 小時）",
+    "ja": "24 時間後に通知",
+    "ru": "Напомнить через 24 часа",
+    "fr": "Rappeler dans 24 heures"
+  },
+  "查看版本详情与下载": {
+    "en": "Release details & downloads",
+    "zh-TW": "查看版本詳情與下載",
+    "ja": "詳細とダウンロード",
+    "ru": "Сведения и загрузки",
+    "fr": "Détails et téléchargements"
+  },
+  "此版本已忽略，手动检查仍可查看。": {
+    "en": "This version is ignored. You can still check it manually.",
+    "zh-TW": "此版本已忽略，手動檢查仍可查看。",
+    "ja": "このバージョンは無視されています。手動確認は可能です。",
+    "ru": "Эта версия пропущена. Вы можете проверить её вручную.",
+    "fr": "Cette version est ignorée. Vous pouvez toujours la consulter manuellement."
   }
 }
