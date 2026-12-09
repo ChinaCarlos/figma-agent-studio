@@ -48,6 +48,9 @@ import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
 import { McpInstallation } from "./McpInstallation";
+import { UpdateSettings } from "./UpdateSettings";
+import { useUpdates } from "./useUpdates";
+import { releaseUpdates } from "../../../shared/src/updates";
 import { EngineSettingsPanel } from "./EngineSettings";
 import {
   ENGINE_NAMES,
@@ -99,7 +102,7 @@ const empty: StudioState = {
   deletedSessions: [],
   codex: { status: "checking" },
   targets: [],
-  version: "0.1.0",
+  version: PRODUCT_VERSION,
   skills: [],
 };
 function post(message: any) {
@@ -130,6 +133,14 @@ function App() {
   }, [locale]);
   const [state, setState] = useState<StudioState>(empty),
     [connected, setConnected] = useState(false);
+  const updateCheck = useUpdates(connected, state.updates, api);
+  const hasUpdate = Boolean(
+    state.updates &&
+    releaseUpdates(state.updates.cache?.history[0], {
+      plugin: PRODUCT_VERSION,
+      ...state.updates.current,
+    }).length,
+  );
   const [target, setTarget] = useState<Target>(),
     [targetId, setTargetId] = useState(""),
     [selected, setSelected] = useState<string | null>(null);
@@ -424,6 +435,8 @@ function App() {
           setError("");
         }
         if (m.type === "state") setState(m.state);
+        if (m.type === "updates.state")
+          setState((previous) => ({ ...previous, updates: m.updates }));
         if (m.type === "settings.state")
           setState((previous) => ({ ...previous, settings: m.settings }));
         if (m.type === "skills.state")
@@ -746,11 +759,18 @@ function App() {
             )}
             {!mini && (
               <button
-                className="icon-button"
+                className="icon-button settings-toggle"
                 aria-label={t("连接与设置")}
                 onClick={() => setSettings(true)}
               >
                 <Settings2 size={17} />
+                {hasUpdate && (
+                  <span
+                    className="update-dot"
+                    role="img"
+                    aria-label={t("有可用更新")}
+                  />
+                )}
               </button>
             )}
             <button
@@ -1304,6 +1324,13 @@ function App() {
               </button>
             ))}
           </fieldset>
+          <UpdateSettings
+            state={state.updates}
+            connected={connected}
+            busy={updateCheck.busy}
+            failed={updateCheck.failed}
+            onCheck={() => void updateCheck.check()}
+          />
         </div>
         <div
           className="settings-panel"

@@ -20,6 +20,8 @@ import { encode, decode } from "msgpackr";
 import { z } from "zod/v3";
 import { Bridge } from "./bridge.js";
 import { SettingsStore } from "./settings.js";
+import { UpdateChecker } from "./updates.js";
+import mcpMetadata from "../../mcp/package.json";
 import { HistoryStore } from "./history.js";
 import { createHandoff } from "./handoff.js";
 import { EngineRegistry } from "./engines/registry.js";
@@ -68,6 +70,10 @@ const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
 const skillLibrary = new SkillLibrary(join(local, "skills"));
 const settings = new SettingsStore(root);
+const updates = new UpdateChecker(settings, {
+  runtime: PRODUCT_VERSION,
+  mcp: mcpMetadata.version,
+});
 const engineRegistry = new EngineRegistry(
   root,
   local,
@@ -121,6 +127,7 @@ function state(): StudioState {
     codex,
     engines: engineRegistry.view(),
     settings: settings.snapshot(),
+    updates: updates.view(),
     engineSettings: engineRegistry.settings,
     apiAssistants: engineRegistry.apiAssistants.list(),
     mcpInstallation: {
@@ -151,6 +158,8 @@ function broadcastState() {
 }
 settings.onChange = () =>
   broadcast({ type: "settings.state", settings: settings.snapshot() });
+updates.onChange = () =>
+  broadcast({ type: "updates.state", updates: updates.view() });
 skillLibrary.onChange = () =>
   broadcast({ type: "skills.state", skills: skillLibrary.view() });
 function event(session: Session, run: Run, kind: string, data: any) {
@@ -441,7 +450,7 @@ const server = createServer(async (req, res) => {
         ok: true,
         service: "figma-agent-studio",
         protocol: PROTOCOL_VERSION,
-        version: "0.1.0",
+        version: PRODUCT_VERSION,
         codex,
       });
       return;
@@ -589,6 +598,14 @@ const server = createServer(async (req, res) => {
         ok: false,
         error: "Task credentials cannot control the runtime UI.",
       });
+      return;
+    }
+    if (path === "/api/updates" && req.method === "GET") {
+      reply(req, res, 200, { ok: true, data: updates.view() });
+      return;
+    }
+    if (path === "/api/updates/check" && req.method === "POST") {
+      reply(req, res, 200, { ok: true, data: await updates.check() });
       return;
     }
     if (

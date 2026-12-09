@@ -76,7 +76,7 @@ UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，
 
 输入框下方采用紧凑单排工具栏，依次放置附件、任务模式、生成效果选择、引擎、模型、推理强度与发送；控件高度约 28px，空间不足时换行，窄窗口隐藏辅助文案。模式说明仅使用柔和提示文字色，无底色、边框或图标。生成效果、目标文件与分组选择共用下拉组件，支持方向键、Enter、Escape、自动避让和选中标记。
 
-产品面向产品、运营与设计，副标题为“从想法到可编辑原型/UI”，工作空间入口为“原型 / UI 设计”。入口显示版本号与发布阶段，当前为 `v0.1.0 · Beta 测试版`。版本号读取 `package.json`，发布阶段在 `packages/shared/src/product.ts` 维护。
+产品面向产品、运营与设计，副标题为“从想法到可编辑原型/UI”，工作空间入口为“原型 / UI 设计”。入口显示版本号与发布阶段，当前为 `v0.1.0-beta.2 · Beta 测试版`。版本号读取 `package.json`，发布阶段由版本号推导。
 
 ## 整理对话
 
@@ -90,9 +90,13 @@ UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，
 
 运行时 助手标识有加载动画，输入框上方持续显示真实阶段和已用时间；对话中可展开公开摘要、工具记录和文件变化。等待权限或补充信息时显示“等待你的确认”。
 
+## 版本更新
+
+打开插件后，在首次连接本地 Runtime 时自动检查 npm 更新；“设置 → 通用 → 版本更新”支持手动检查、各组件版本、更新说明与历史记录。检查结果保存在 `settings.json`，失败保留上次结果并标注。详情见 [版本检查与更新](docs/updates.md)。
+
 ## 独立 MCP 接入
 
-独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，首次版本为 `0.1.0-beta.1`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](docs/mcp-release.md)。
+独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，当前版本为 `0.1.0-beta.2`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](docs/mcp-release.md)。
 
 外部客户端可使用以下配置，无需指定 MCP 脚本的本机绝对路径：
 
@@ -139,6 +143,7 @@ pnpm doctor    # 检查 Node、三种 CLI、构建与服务
 - [开发路线](docs/roadmap.md)
 - [验证记录](docs/verification.md)
 - [MCP npm 发布指南](docs/mcp-release.md)
+- [版本检查与更新](docs/updates.md)
 - [界面设计与交互约定](docs/ui-design.md)
 
 `.local/` 保存任务记录和 Agent 工作目录，已加入 Git 忽略规则。不会写入或提交模型认证文件。

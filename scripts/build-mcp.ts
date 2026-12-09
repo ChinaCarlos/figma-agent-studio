@@ -2,9 +2,11 @@ import { build } from "esbuild";
 import { mkdir, copyFile, chmod } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { prepareRelease } from "./release-metadata.js";
 
 const root = resolve(import.meta.dirname, "..");
 export async function buildMcp() {
+  prepareRelease(root);
   const output = resolve(root, "packages/mcp/dist/index.js");
   await build({
     entryPoints: [resolve(root, "packages/mcp/src/cli.ts")],

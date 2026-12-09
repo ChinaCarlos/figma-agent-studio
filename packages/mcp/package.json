@@ -1,6 +1,6 @@
 {
   "name": "figma-agent-studio-mcp",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Figma Agent Studio MCP Server：连接本地 Runtime，提供可编辑 UI、流程标注、Skills 检索与截图导出工具。",
   "type": "module",
   "bin": {
@@ -11,7 +11,8 @@
     "README.md",
     "LICENSE",
     "NOTICE.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "version.json"
   ],
   "scripts": {
     "build": "pnpm --dir ../.. build:mcp",

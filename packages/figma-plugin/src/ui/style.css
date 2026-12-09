@@ -1,4 +1,110 @@
 @import "./themes.css";
+.settings-toggle {
+  position: relative;
+}
+.update-dot {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.update-settings {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.update-settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.update-settings-heading h3 {
+  margin: 0;
+  font-size: 13px;
+}
+.update-channel {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 10px;
+}
+.update-settings-heading button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-left: auto;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.update-settings-heading button:disabled {
+  opacity: 0.6;
+}
+.update-versions {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  margin: 12px 0 8px;
+}
+.update-versions div {
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+}
+.update-versions dt {
+  color: var(--muted);
+}
+.update-versions dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.update-status {
+  font-size: 12px;
+  margin: 8px 0;
+}
+.update-status.has-update {
+  color: var(--accent-ink);
+}
+.update-history {
+  font-size: 12px;
+  margin: 10px 0;
+}
+.update-history summary {
+  cursor: pointer;
+  color: var(--accent-ink);
+}
+.update-history article {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.update-history time {
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.update-history ul {
+  padding-left: 18px;
+  margin: 5px 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.update-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
 :root {
   font-family:
     Inter,

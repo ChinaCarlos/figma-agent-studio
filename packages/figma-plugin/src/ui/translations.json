@@ -3519,5 +3519,173 @@
     "ja": "設定を保存できませんでした：{0}",
     "ru": "Не удалось сохранить настройки: {0}",
     "fr": "Impossible d’enregistrer les paramètres : {0}"
+  },
+  "版本更新": {
+    "en": "Updates",
+    "zh-TW": "版本更新",
+    "ja": "アップデート",
+    "ru": "Обновления",
+    "fr": "Mises à jour"
+  },
+  "正式版": {
+    "en": "Stable",
+    "zh-TW": "正式版",
+    "ja": "正式版",
+    "ru": "Стабильная версия",
+    "fr": "Version stable"
+  },
+  "插件": {
+    "en": "Plugin",
+    "zh-TW": "外掛",
+    "ja": "プラグイン",
+    "ru": "Плагин",
+    "fr": "Plugin"
+  },
+  "配套 MCP": {
+    "en": "Bundled MCP",
+    "zh-TW": "配套 MCP",
+    "ja": "付属 MCP",
+    "ru": "MCP в комплекте",
+    "fr": "MCP associé"
+  },
+  "检查更新": {
+    "en": "Check for updates",
+    "zh-TW": "檢查更新",
+    "ja": "更新を確認",
+    "ru": "Проверить обновления",
+    "fr": "Rechercher des mises à jour"
+  },
+  "打开插件后自动检查，也可手动检查更新。": {
+    "en": "Updates are checked when the plugin opens. You can also check manually.",
+    "zh-TW": "開啟外掛後自動檢查，也可手動檢查更新。",
+    "ja": "起動時に自動で確認します。手動でも更新を確認できます。",
+    "ru": "Обновления проверяются при открытии плагина. Доступна и ручная проверка.",
+    "fr": "La vérification est automatique à l’ouverture du plugin. Vous pouvez aussi la lancer manuellement."
+  },
+  "连接本地服务后检查更新。": {
+    "en": "Connect to the local service to check for updates.",
+    "zh-TW": "連線本機服務後檢查更新。",
+    "ja": "更新を確認するにはローカルサービスに接続してください。",
+    "ru": "Подключитесь к локальному сервису для проверки обновлений.",
+    "fr": "Connectez le service local pour vérifier les mises à jour."
+  },
+  "正在检查更新…": {
+    "en": "Checking for updates…",
+    "zh-TW": "正在檢查更新…",
+    "ja": "更新を確認中…",
+    "ru": "Проверка обновлений…",
+    "fr": "Recherche de mises à jour…"
+  },
+  "当前渠道暂无可用版本。": {
+    "en": "No release is available for this channel yet.",
+    "zh-TW": "目前管道暫無可用版本。",
+    "ja": "このチャネルにはまだリリースがありません。",
+    "ru": "Для этого канала пока нет доступной версии.",
+    "fr": "Aucune version n’est encore disponible pour ce canal."
+  },
+  "更新说明尚未就绪或格式无效，请稍后重试。": {
+    "en": "Release notes are not ready or are invalid. Try again later.",
+    "zh-TW": "更新說明尚未就緒或格式無效，請稍後重試。",
+    "ja": "更新情報が未公開または無効です。後で再試行してください。",
+    "ru": "Описание обновления ещё не готово или имеет неверный формат. Повторите позже.",
+    "fr": "Les notes de version ne sont pas prêtes ou sont invalides. Réessayez plus tard."
+  },
+  "检查结果无法保存，请检查本地服务目录权限。": {
+    "en": "Could not save the result. Check permissions on the local service folder.",
+    "zh-TW": "無法儲存檢查結果，請檢查本機服務目錄權限。",
+    "ja": "結果を保存できません。ローカルサービスのフォルダー権限を確認してください。",
+    "ru": "Не удалось сохранить результат. Проверьте права на папку локального сервиса.",
+    "fr": "Impossible d’enregistrer le résultat. Vérifiez les droits du dossier du service local."
+  },
+  "无法检查更新，请确认本地服务已更新并重试。": {
+    "en": "Could not check for updates. Update the local service and try again.",
+    "zh-TW": "無法檢查更新，請確認本機服務已更新並重試。",
+    "ja": "更新を確認できません。ローカルサービスを更新して再試行してください。",
+    "ru": "Не удалось проверить обновления. Обновите локальный сервис и повторите попытку.",
+    "fr": "Vérification impossible. Mettez à jour le service local et réessayez."
+  },
+  "无法连接 npm 或获取发布包，请稍后重试。": {
+    "en": "Could not reach npm or download the release. Try again later.",
+    "zh-TW": "無法連線 npm 或取得發行套件，請稍後重試。",
+    "ja": "npm に接続できないか、パッケージを取得できません。後で再試行してください。",
+    "ru": "Не удалось подключиться к npm или загрузить пакет. Повторите позже.",
+    "fr": "Impossible de joindre npm ou de télécharger le paquet. Réessayez plus tard."
+  },
+  "发现新版本 {0}": {
+    "en": "New version available: {0}",
+    "zh-TW": "發現新版本 {0}",
+    "ja": "新しいバージョン {0} があります",
+    "ru": "Доступна новая версия {0}",
+    "fr": "Nouvelle version disponible : {0}"
+  },
+  "本地版本高于当前发布版。": {
+    "en": "The local version is newer than the published release.",
+    "zh-TW": "本機版本高於目前發行版。",
+    "ja": "ローカル版は公開済みバージョンより新しいものです。",
+    "ru": "Локальная версия новее опубликованной.",
+    "fr": "La version locale est plus récente que la version publiée."
+  },
+  "已是当前渠道的最新版本。": {
+    "en": "You are up to date on this channel.",
+    "zh-TW": "已是目前管道的最新版本。",
+    "ja": "このチャネルの最新版です。",
+    "ru": "Установлена последняя версия этого канала.",
+    "fr": "Vous utilisez la dernière version de ce canal."
+  },
+  "上次成功检查：{0}": {
+    "en": "Last successful check: {0}",
+    "zh-TW": "上次成功檢查：{0}",
+    "ja": "前回の確認成功：{0}",
+    "ru": "Последняя успешная проверка: {0}",
+    "fr": "Dernière vérification réussie : {0}"
+  },
+  "显示上次检查结果": {
+    "en": "Showing the previous result",
+    "zh-TW": "顯示上次檢查結果",
+    "ja": "前回の確認結果を表示",
+    "ru": "Показан предыдущий результат",
+    "fr": "Affichage du résultat précédent"
+  },
+  "npm 发布版本：{0}": {
+    "en": "npm release: {0}",
+    "zh-TW": "npm 發行版本：{0}",
+    "ja": "npm 公開版：{0}",
+    "ru": "Версия в npm: {0}",
+    "fr": "Version npm : {0}"
+  },
+  "需要更新：{0}": {
+    "en": "Update needed: {0}",
+    "zh-TW": "需要更新：{0}",
+    "ja": "更新対象：{0}",
+    "ru": "Нужно обновить: {0}",
+    "fr": "À mettre à jour : {0}"
+  },
+  "更新说明与历史版本": {
+    "en": "Release notes and history",
+    "zh-TW": "更新說明與歷史版本",
+    "ja": "更新情報と履歴",
+    "ru": "Описание и история версий",
+    "fr": "Notes et historique des versions"
+  },
+  "查看更新方式": {
+    "en": "How to update",
+    "zh-TW": "查看更新方式",
+    "ja": "更新方法を見る",
+    "ru": "Как обновить",
+    "fr": "Comment mettre à jour"
+  },
+  "更新 MCP 不会替换插件或 Runtime，请按更新指引分别更新。": {
+    "en": "Updating MCP does not replace the plugin or Runtime. Follow the guide to update each component.",
+    "zh-TW": "更新 MCP 不會替換外掛或 Runtime，請依更新指引分別更新。",
+    "ja": "MCP を更新してもプラグインや Runtime は置き換わりません。ガイドに従って各コンポーネントを更新してください。",
+    "ru": "Обновление MCP не заменяет плагин или Runtime. Обновите компоненты по инструкции.",
+    "fr": "La mise à jour du MCP ne remplace ni le plugin ni le Runtime. Suivez le guide pour chaque composant."
+  },
+  "有可用更新": {
+    "en": "Update available",
+    "zh-TW": "有可用更新",
+    "ja": "更新があります",
+    "ru": "Доступно обновление",
+    "fr": "Mise à jour disponible"
   }
 }

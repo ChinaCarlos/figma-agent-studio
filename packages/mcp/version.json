@@ -1,0 +1,48 @@
+[
+  {
+    "version": "0.1.0-beta.2",
+    "channel": "beta",
+    "releasedAt": "2026-12-09",
+    "components": {
+      "plugin": "0.1.0-beta.2",
+      "runtime": "0.1.0-beta.2",
+      "mcp": "0.1.0-beta.2"
+    },
+    "notes": {
+      "zh-CN": [
+        "打开插件后自动检查 npm 更新，通用设置支持手动检查、更新说明与历史版本。",
+        "更新结果保存在本地 settings.json，联网失败保留上次成功结果，不影响设计任务。",
+        "统一插件、Runtime 和 MCP 发布版本，npm 包新增 version.json 数组与发布前一致性校验。",
+        "外部 MCP 安装入口使用 npm，输入区提示文字跟随主题主色。"
+      ],
+      "en": [
+        "Check npm for updates when the plugin opens; view release history and check manually in General settings.",
+        "Save update results in local settings.json and keep the last successful result when offline, without interrupting design tasks.",
+        "Align plugin, Runtime and MCP release versions; publish a version.json array and validate release consistency before publishing.",
+        "Use npm for external MCP setup and the theme accent color for composer hints."
+      ]
+    }
+  },
+  {
+    "version": "0.1.0-beta.1",
+    "channel": "beta",
+    "releasedAt": "2026-12-09",
+    "components": {
+      "plugin": "0.1.0",
+      "runtime": "0.1.0",
+      "mcp": "0.1.0-beta.1"
+    },
+    "notes": {
+      "zh-CN": [
+        "首次独立 npm Beta 包，支持 npx 和全局安装。",
+        "提供 --help、--version、--port，保留 44 个设计、Skills 检索和截图导出工具。",
+        "需配合本地 Runtime 和 Figma 插件使用，npm 包不自动安装或启动它们。"
+      ],
+      "en": [
+        "First standalone npm beta with npx and global installation support.",
+        "Add --help, --version and --port while preserving 44 design, skill lookup and screenshot tools.",
+        "Requires the local Runtime and Figma plugin; this package does not install or start them."
+      ]
+    }
+  }
+]

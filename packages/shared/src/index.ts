@@ -216,6 +216,7 @@ export type CodexStatus = {
   message?: string;
 };
 export type StudioState = {
+  updates?: import("./updates.js").UpdateState;
   settings?: import("./settings.js").SettingsSnapshot;
   apiAssistants?: import("./api-assistants.js").ApiAssistant[];
   mcpInstallation?: import("./mcp-installation.js").McpInstallation;

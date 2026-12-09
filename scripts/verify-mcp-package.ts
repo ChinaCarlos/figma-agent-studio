@@ -12,12 +12,16 @@ import { encode, decode } from "msgpackr";
 import { PNG } from "pngjs";
 import metadata from "../packages/mcp/package.json";
 import { buildMcp } from "./build-mcp.js";
+import { releaseHistorySchema } from "../packages/shared/src/updates.js";
 
 const exec = promisify(execFile);
 const root = resolve(import.meta.dirname, "..");
 const directory = await mkdtemp(join(tmpdir(), "studio-npm-"));
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-const npmEnv = { ...process.env, npm_config_cache: join(directory, "npm-cache") };
+const npmEnv = {
+  ...process.env,
+  npm_config_cache: join(directory, "npm-cache"),
+};
 let client: Client | undefined;
 const calls: string[] = [];
 const png = PNG.sync.write(new PNG({ width: 2, height: 2 }));
@@ -73,6 +77,7 @@ try {
       "README.md",
       "dist/index.js",
       "package.json",
+      "version.json",
     ],
   );
   const tarball = join(directory, packed.filename);
@@ -100,6 +105,15 @@ try {
     metadata.name,
     "dist/index.js",
   );
+  const releases = releaseHistorySchema.parse(
+    JSON.parse(
+      await readFile(
+        join(directory, "node_modules", metadata.name, "version.json"),
+        "utf8",
+      ),
+    ),
+  );
+  assert.equal(releases[0].version, metadata.version);
   const version = await exec(
     npm,
     ["exec", "--offline", "--", metadata.name, "--version"],

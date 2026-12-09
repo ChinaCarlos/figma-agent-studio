@@ -46,7 +46,7 @@ Claude Code：
 claude mcp add --scope user --transport stdio figma_studio -- npx -y figma-agent-studio-mcp@beta
 ```
 
-如果已配置同名 `figma_studio`，只更新该项，保留其他 MCP 配置。Windows 客户端若不能直接启动 `npx`，使用 `command: "cmd"`，参数前加 `"/c", "npx"`。需要固定版本时用 `figma-agent-studio-mcp@0.1.0-beta.1`；使用 `@beta` 的客户端可在重启时获取该标签指向的版本。
+如果已配置同名 `figma_studio`，只更新该项，保留其他 MCP 配置。Windows 客户端若不能直接启动 `npx`，使用 `command: "cmd"`，参数前加 `"/c", "npx"`。需要固定版本时用 `figma-agent-studio-mcp@0.1.0-beta.2`；使用 `@beta` 的客户端可在重启时获取该标签指向的版本。
 
 也可以全局安装后将客户端的 command 设为 `figma-agent-studio-mcp`：
 
@@ -76,6 +76,10 @@ npm install -g figma-agent-studio-mcp@beta
 工具列表以客户端实际发现的结果为准。MCP 握手和工具发现成功只说明进程启动正常；调用 `list_files` 能确认 Runtime 连通性，返回已连接文件后才能操作画布。连接失败会提示启动本地服务或检查端口，空列表表示尚未连接 Figma 插件。
 
 普通设置仍由 Runtime 的 `settings.json` 管理，Skills、会话和附件不写入 npm 包目录。本包没有安装后脚本，不自动执行下载的 Skills 脚本或修改全局客户端配置。
+
+## 版本更新记录
+
+发布包包含 [version.json](./version.json)，顶层为按版本从新到旧排列的 JSON 数组，记录组件版本、渠道、日期与更新说明。插件打开后由本地 Runtime 自动检查 npm，也可在“设置 → 通用 → 版本更新”手动检查。检查器只读取发布信息；更新 MCP 不会替换插件或 Runtime，具体步骤见 [更新指南](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/docs/updates.md)。
 
 ## 来源与许可证
 
