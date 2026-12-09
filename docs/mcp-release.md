@@ -41,7 +41,7 @@ npm whoami --registry=https://registry.npmjs.org/
 pnpm release:mcp
 ```
 
-`release:mcp` 先执行全量检查与独立包验证，再调用 `npm publish`。当前 `publishConfig.tag` 为 `beta`，不会将预发布版本标记为正式版。发布后确认注册表结果：
+`release:mcp` 先执行全量检查与独立包验证，再调用 `npm publish`。当前 `publishConfig.tag` 为 `beta`，客户端建议明确使用 `@beta` 或固定版本。发布后确认注册表结果：
 
 ```bash
 npm view figma-agent-studio-mcp@0.1.0-beta.1 version bin dist.integrity --registry=https://registry.npmjs.org/
@@ -50,6 +50,10 @@ npx -y figma-agent-studio-mcp@beta --version
 ```
 
 只有 npm 注册表能查询到对应版本，才能认定发布成功；本地打包、dry-run 或工作流文件存在都不等于已发布。
+
+首次发布可能返回 `Your package is being processed`，并暂时显示 `0.0.0-stage` 占位版本。此时请求已经接收，但目标版本还不能安装；等待 npm 处理后再执行上面的注册表与安装检查，不要重复发布同一版本。
+
+本次首次发布的注册表同时给目标版本设置了 `latest` 和 `beta` 标签；`latest` 是可变别名，不代表版本已通过正式版验收。产品发布阶段仍以 `0.1.0-beta.1` 的预发布版本号和更新记录为准。后续有正式版本后，分别维护 `latest` 与 `beta`。
 
 `npm whoami` 成功只代表已经登录。如果发布返回 `Two-factor authentication or granular access token with bypass 2fa enabled is required`，需要先在 npm 账号设置中启用双重认证，再按客户端提示验证；使用自动化 Token 时则需满足 npm 的发布认证要求。重新打包或更换包名不能解决这项账号要求。
 

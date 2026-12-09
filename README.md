@@ -92,9 +92,9 @@ UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，
 
 ## 独立 MCP 接入
 
-独立 npm 包为 `figma-agent-studio-mcp`，首次版本为 `0.1.0-beta.1`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](docs/mcp-release.md)。
+独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，首次版本为 `0.1.0-beta.1`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](docs/mcp-release.md)。
 
-发布到 npm 后，外部客户端可使用以下配置，无需指定 MCP 脚本的本机绝对路径：
+外部客户端可使用以下配置，无需指定 MCP 脚本的本机绝对路径：
 
 ```json
 {
