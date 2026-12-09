@@ -67,7 +67,7 @@ await writeFile(
   JSON.stringify(
     {
       name: PRODUCT_NAME,
-      id: "figma-agent-studio-local",
+      id: "1712386332913413893",
       api: "1.0.0",
       main: "code.js",
       ui: "index.html",

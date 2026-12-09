@@ -143,6 +143,7 @@ pnpm doctor    # 检查 Node、三种 CLI、构建与服务
 - [开发路线](docs/roadmap.md)
 - [验证记录](docs/verification.md)
 - [MCP npm 发布指南](docs/mcp-release.md)
+- [Figma Community 发布介绍与素材](docs/figma-community.md)
 - [版本检查与更新](docs/updates.md)
 - [界面设计与交互约定](docs/ui-design.md)
 
