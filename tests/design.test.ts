@@ -18,6 +18,85 @@ const home = {
   ],
 };
 
+test("nested miniature content respects font and stroke bounds", () => {
+  const make = (fontSize: number, strokeWidth: number) => ({
+    title: "Nested cover",
+    screens: [
+      {
+        ...home,
+        children: [
+          {
+            key: "cover",
+            type: "frame",
+            x: 0,
+            y: 0,
+            width: 80,
+            height: 120,
+            children: [
+              { ...home.children[0], key: "cover_title", fontSize },
+              {
+                key: "cover_line",
+                type: "vector",
+                x: 0,
+                y: 0,
+                width: 20,
+                height: 20,
+                path: "M 0 0 L 20 20",
+                stroke: "#191919",
+                strokeWidth,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  assert.doesNotThrow(() => validateDesign(make(8, 0.5)));
+  assert.throws(
+    () => validateDesign(make(7.99, 0.5)),
+    /fontSize must be at least 8/,
+  );
+  assert.throws(
+    () => validateDesign(make(8, 0.49)),
+    /strokeWidth must be at least 0.5/,
+  );
+});
+
+test("duplicate keys in different nested cards identify both conflicting locations", () => {
+  const card = (key: string, textKey: string) => ({
+    key,
+    type: "frame",
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+    children: [{ ...home.children[0], key: textKey }],
+  });
+  const payload = {
+    title: "Cards",
+    screens: [
+      { ...home, children: [card("first", "title"), card("second", "title")] },
+    ],
+  };
+  assert.throws(
+    () => validateDesign(payload),
+    (error) => {
+      assert.match(String(error), /Duplicate node key: home\/title/);
+      assert.match(
+        String(error),
+        /first at screens\[0\]\.children\[0\]\.children\[0\]/,
+      );
+      assert.match(
+        String(error),
+        /repeated at screens\[0\]\.children\[1\]\.children\[0\]/,
+      );
+      return true;
+    },
+  );
+  payload.screens[0].children[1].children[0].key = "second_title";
+  assert.doesNotThrow(() => validateDesign(payload));
+});
+
 test("scrim colors require RGB and preserve alpha through a separately validated opacity edit", () => {
   const scrim = {
     key: "scrim",

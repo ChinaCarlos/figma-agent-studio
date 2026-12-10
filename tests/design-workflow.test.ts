@@ -15,18 +15,16 @@ async function fixture(t: any, extra: Record<string, string> = {}) {
   t.after(() => rm(directory, { recursive: true, force: true }));
   const names = [
     "prototype-strategy",
+    "ui-art-direction",
+    "figma-native-ui",
     "ui-ux-pro-max",
-    "user-flow-diagram",
     "wireframe-spec",
     "layout-grid",
     "figma-flow-annotations",
-    "visual-hierarchy",
-    "typography-scale",
     "color-system",
-    "icon-system",
     "critique-composition",
   ];
-  const files: Record<string, string> = {
+  const files = {
     ...Object.fromEntries(
       names.map((name) => [
         `skills/${name}/SKILL.md`,
@@ -35,7 +33,7 @@ async function fixture(t: any, extra: Record<string, string> = {}) {
     ),
     ...extra,
   };
-  const library = new SkillLibrary(
+  return new SkillLibrary(
     directory,
     {
       tree: async ({ url }) => ({
@@ -47,67 +45,85 @@ async function fixture(t: any, extra: Record<string, string> = {}) {
     },
     [{ url: "https://github.com/example/skills", ref: "", subdir: "" }],
   );
-  return library;
 }
-test("profile preparation actually reads different bodies and records only loaded skills", async (t) => {
-  const library = await fixture(t);
-  for (const [style, count] of [
-    ["wireframe", 6],
-    ["visual", 10],
-  ] as const) {
+
+test("both fidelities bootstrap only the router, expose discovery metadata and leave specialties uncached", async (t) => {
+  const library = await fixture(t, {
+    "skills/ui-ux-pro-max/references/quick-reference.md":
+      "EXPENSIVE OPTIONAL REFERENCE".repeat(1000),
+    "skills/prototype-strategy/references/workflows.json": JSON.stringify({
+      version: 1,
+      profiles: { visual: ["color-system"], wireframe: ["wireframe-spec"] },
+    }),
+  });
+  for (const style of ["wireframe", "visual"] as const) {
     const loaded: string[] = [];
+    const reads: string[] = [];
     const result = await prepareDesignWorkflow(
-      library,
+      {
+        search: library.search.bind(library),
+        read: async (...args) => {
+          reads.push(args[2] ?? args[1]);
+          return library.read(...args);
+        },
+      },
       library.session(),
       style,
       (s) => loaded.push(s.name),
     );
-    assert.equal(result.names.length, count);
-    assert.deepEqual(result.names, loaded);
-    assert.equal(
-      result.names.includes("wireframe-spec"),
-      style === "wireframe",
+    assert.deepEqual(result.names, ["prototype-strategy"]);
+    assert.deepEqual(loaded, result.names);
+    assert.equal(reads.length, 1);
+    assert.equal(library.view().cached, 1);
+    assert.match(result.context, /Unique method for prototype-strategy/);
+    assert.match(result.context, /figma-native-ui/);
+    assert.doesNotMatch(
+      result.context,
+      /Unique method for (color-system|wireframe-spec|ui-ux-pro-max)/,
     );
-    assert.equal(result.names.includes("color-system"), style === "visual");
-    assert.equal(result.names.includes("icon-system"), style === "visual");
-    assert.match(result.context, /Unique method for/);
+    assert.doesNotMatch(result.context, /EXPENSIVE OPTIONAL REFERENCE/);
     assert.deepEqual(result.warnings, []);
   }
 });
-test("core repository manifest controls companions and routing reference is actually read", async (t) => {
-  const library = await fixture(t, {
-    "skills/prototype-strategy/references/workflows.json": JSON.stringify({
-      version: 1,
-      profiles: {
-        wireframe: ["wireframe-spec"],
-        visual: ["figma-flow-annotations", "missing-skill"],
-      },
-    }),
-    "skills/figma-flow-annotations/references/routing.md":
-      "Keep paths outside screen interiors.",
-    "skills/prototype-strategy/references/rendering-contract.md":
-      "Use the active color schema and preserve alpha separately.",
+
+test("explicit local router is used before an older remote skill with the same name", async (t) => {
+  const library = await fixture(t);
+  await library.importFile({
+    name: "SKILL.md",
+    data: Buffer.from(
+      "---\nname: prototype-strategy\ndescription: Route only needed UI methods.\n---\nLocal on-demand routing.",
+    ).toString("base64"),
   });
-  const readPaths: string[] = [];
+  const loaded: string[] = [];
   const result = await prepareDesignWorkflow(
     library,
     library.session(),
     "visual",
-    (s) => readPaths.push(s.path),
+    (s) => loaded.push(s.repository),
   );
-  assert.deepEqual(result.names, [
-    "prototype-strategy",
-    "ui-ux-pro-max",
-    "figma-flow-annotations",
-  ]);
-  assert.ok(readPaths.some((p) => p.endsWith("routing.md")));
-  assert.match(result.context, /Keep paths outside screen interiors/);
-  assert.match(result.context, /preserve alpha separately/);
-  assert.ok(readPaths.some((p) => p.endsWith("rendering-contract.md")));
-  assert.match(result.warnings.join(" "), /missing-skill/);
-  assert.equal(result.names.includes("missing-skill"), false);
+  assert.match(loaded[0], /^local:/);
+  assert.match(result.context, /Local on-demand routing/);
+  assert.doesNotMatch(result.context, /Unique method for prototype-strategy/);
 });
-test("disabled sources are not silently replaced and stale task preparation stops", async (t) => {
+
+test("oversized routing content does not become a hidden bulk preload", async (t) => {
+  const library = await fixture(t, {
+    "skills/prototype-strategy/SKILL.md":
+      "---\nname: prototype-strategy\ndescription: Route.\n---\n" +
+      "x".repeat(13000),
+  });
+  const result = await prepareDesignWorkflow(
+    library,
+    library.session(),
+    "visual",
+    () => assert.fail("must not emit a successful preload"),
+  );
+  assert.deepEqual(result.names, []);
+  assert.match(result.warnings.join(" "), /12,000/);
+  assert.ok(result.context.length < 13000);
+});
+
+test("disabled sources are not silently re-enabled; cancellation cannot emit a loaded event", async (t) => {
   const library = await fixture(t);
   library.enable(library.view().sources[0].id, false);
   const result = await prepareDesignWorkflow(
@@ -128,7 +144,27 @@ test("disabled sources are not silently replaced and stale task preparation stop
     ),
     /no longer active/,
   );
+  library.enable(library.view().sources[0].id, true);
+  let active = true;
+  await assert.rejects(
+    prepareDesignWorkflow(
+      {
+        search: library.search.bind(library),
+        read: async (...args) => {
+          const resource = await library.read(...args);
+          active = false;
+          return resource;
+        },
+      },
+      library.session(),
+      "visual",
+      () => assert.fail("cancelled"),
+      () => active,
+    ),
+    /no longer active/,
+  );
 });
+
 test("old callers default to visual and invalid style values are rejected", () => {
   assert.equal(savedOutputStyle(undefined), "visual");
   assert.equal(savedOutputStyle("wireframe"), "wireframe");

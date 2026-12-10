@@ -329,8 +329,10 @@ export async function handleBridgeRequest(
         const nodes = await resolveNodes(nodeIds, requestId);
         if (!Array.isArray(nodes)) return nodes;
         const depth = num(params.depth) ?? 2;
+        const includeStyles = bool(params.includeStyles) === true;
         return ok(requestId, {
-          nodes: nodes.map((n) => serializeNode(n, 0, depth)),
+          ...(includeStyles ? { styleDetailsVersion: 1 } : {}),
+          nodes: nodes.map((n) => serializeNode(n, 0, depth, includeStyles)),
         });
       }
 

@@ -104,7 +104,7 @@ Figma sandbox 跨嵌套 iframe 传递消息，以每个 UI 实例的随机 chann
 
 设置通过 `/api/skills` 管理来源、触发索引和下载，`/api/skills/catalog` 浏览目录。后台操作的真实进度通过 `skills.state` 广播。任务凭据不能操作设置接口，只允许 `/skills/search` 和 `/skills/read` 等任务端点；规划模式可读取技能但仍不能操作画布。成功读取生成 `skill.loaded` 事件，记录名称、仓库、版本和缓存命中，不将整份技能正文存入会话日志。
 
-design-workflow.ts 在每轮启动时读取 prototype-strategy 及其 workflows.json，按 outputStyle 预读相应基础技能；旧版仓库缺少清单时使用兼容选择，缺失正文明确提示。对选中的流程技能预读 routing.md（若存在）。正文总量有上限，逐个真实读取后记录 skill.loaded。Agent 复用这些正文，再检索并补充任务特有技能。这是项目 MCP 提供的渐进式读取机制，并非给每个远程技能注册 Codex 原生全局 Skill，也不会注入全部正文或修改用户的全局 Skill 配置。
+`design-workflow.ts` 每轮只读取 `prototype-strategy` 正文（最多 12,000 字符），其余基础候选只提供元信息。Agent 按任务阶段通过搜索 / 读取工具主动加载专项方法；不读取旧 workflows.json、不自动加载 Pro Max quick-reference。启动推荐目录优先采用显式本地导入的同名技能，普通搜索同分时也将本地来源排在前面，实际 ID 和版本仍明确区分。中文配色、字体、图标等查询补充英文设计词，搜索本身不会下载正文。禁用来源不会被偷偷重启；取消中的任务不得产生成功加载事件。缺失可选候选不强制下载或阻塞设计。
 
 ## MCP 工具声明与调用授权
 
@@ -138,4 +138,9 @@ apply_design 支持 vector 节点的路径、描边和宽度，用于可编辑�
 
 Skills 来源配置通过 defaultsVersion 做一次性迁移，为旧安装添加 UI UX Pro Max 官方公开来源，不覆盖已有仓库的启用状态；用户后续移除不会被重建。新增独立 MCP `search_ui_ux_pro_max` 对应 `/skills/patterns`，同样使用任务索引快照，返回候选行、来源版本、检索方式与缺失说明。宿主解析 CSV 并排序，不调用下载的脚本。design-system 查询关联同一产品类型的配色与 reasoning 行，避免任意拼凑。
 
-设计任务预读 UI UX Pro Max 与 quick-reference，模型按实际意图查询资料，并依据产品、品牌与中文字体约束确定视觉方案。需要原生平台检查时可按需读 pro-rules；不把原生移动端规范强制套给桌面网页。
+UI UX Pro Max 作为可选资料源，启动只给出目录信息。模型针对未解决的风格、字体、配色等问题读取并检索，优先遵循用户规范与已确定的视觉方案。需要原生平台检查时可按需读 pro-rules；不把原生移动端规范强制套给桌面网页。
+
+
+### 精确参考样式读取
+
+Bridge 的 `get_node` 默认序列化保持轻量。显式传入 `includeStyles: true` 时，在节点的 `style` 中返回可用字体、文本排版、填充、描边、圆角、效果、自动布局、样式引用及组件属性，响应带 `styleDetailsVersion: 1`。混合属性返回 `MIXED`；混合文本最多提供 80 个片段并指示截断。调用方应按代表节点浅层读取，不能把缺失字段当成已验证，也不能把原稿字体名当成当前环境已安装的字体。

@@ -33,7 +33,9 @@ export interface DesignNode {
 export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
   z
     .object({
-      key,
+      key: key.describe(
+        "Stable ID unique across ALL descendants of this screen, including nested frames. Prefix repeated component parts, e.g. friend_01_title and friend_02_title.",
+      ),
       type: z.enum(["frame", "text", "rectangle", "ellipse", "vector"]),
       name: z.string().max(160).optional(),
       x: z.number().min(-10000).max(10000),
@@ -41,7 +43,17 @@ export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
       width: z.number().positive().max(4000),
       height: z.number().positive().max(8000),
       text: z.string().max(3000).optional(),
-      fontSize: z.number().min(8).max(160).optional(),
+      fontSize: z
+        .number()
+        .min(
+          8,
+          "fontSize must be at least 8; simplify miniature content instead of shrinking text below the supported minimum.",
+        )
+        .max(160)
+        .optional()
+        .describe(
+          "Font size in canvas pixels, 8–160 inclusive. Do not shrink decorative labels below 8.",
+        ),
       bold: z.boolean().optional(),
       fill: color.optional(),
       color: color.optional(),
@@ -53,7 +65,17 @@ export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
         .regex(/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]+$/)
         .optional(),
       stroke: color.optional(),
-      strokeWidth: z.number().min(0.5).max(20).optional(),
+      strokeWidth: z
+        .number()
+        .min(
+          0.5,
+          "strokeWidth must be at least 0.5; omit stroke for no border.",
+        )
+        .max(20)
+        .optional()
+        .describe(
+          "Stroke width in canvas pixels, 0.5–20 inclusive. Omit stroke and strokeWidth for no border; never use 0.",
+        ),
       children: z.array(designNodeSchema).max(100).optional(),
     })
     .strict(),
@@ -104,22 +126,31 @@ export function validateDesign(input: unknown): Design {
     if (screens.has(screen.key))
       throw new Error(`Duplicate screen key: ${screen.key}`);
     const keys = new Set<string>();
+    const keyPaths = new Map<string, string>();
     screens.set(screen.key, keys);
-    function visit(nodes: DesignNode[], depth: number) {
+    function visit(nodes: DesignNode[], depth: number, parentPath: string) {
       if (depth > 10) throw new Error("Design nesting exceeds 10 levels.");
-      for (const node of nodes) {
+      for (const [index, node] of nodes.entries()) {
+        const nodePath = `${parentPath}[${index}]`;
         if (++count > 1200) throw new Error("Design exceeds 1,200 nodes.");
         if (keys.has(node.key))
-          throw new Error(`Duplicate node key: ${screen.key}/${node.key}`);
+          throw new Error(
+            `Duplicate node key: ${screen.key}/${node.key}; first at ${keyPaths.get(node.key)}, repeated at ${nodePath}. Keys must be unique across the entire screen, not only siblings. Rename the repeated component key and any affected flow endpoint.`,
+          );
         keys.add(node.key);
+        keyPaths.set(node.key, nodePath);
         if (node.type === "vector" && !node.path)
           throw new Error(`Vector path required: ${screen.key}/${node.key}`);
         if (node.children?.length && node.type !== "frame")
           throw new Error("Only frame nodes may have children.");
-        visit(node.children ?? [], depth + 1);
+        visit(node.children ?? [], depth + 1, `${nodePath}.children`);
       }
     }
-    visit(screen.children, 0);
+    visit(
+      screen.children,
+      0,
+      `screens[${design.screens.indexOf(screen)}].children`,
+    );
   }
   const flowKeys = new Set<string>();
   for (const flow of design.flows) {

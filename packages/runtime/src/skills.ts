@@ -633,11 +633,29 @@ export class SkillLibrary {
           .map((e) => [e.id, e]),
       ).values(),
     ];
-    const terms = query
-      .toLowerCase()
-      .split(/[\s,，]+/)
-      .filter(Boolean)
-      .slice(0, 20);
+    const aliases: [RegExp, string[]][] = [
+      [/配色|色彩|颜色/u, ["color", "palette"]],
+      [/字体|排版|字号/u, ["typography"]],
+      [/布局|间距|栅格/u, ["layout", "spacing"]],
+      [/图标/u, ["icon"]],
+      [/组件/u, ["component"]],
+      [/参考|规范|品牌/u, ["reference", "brand"]],
+      [/原型/u, ["wireframe", "prototype"]],
+      [/流程|标注/u, ["flow"]],
+      [/评审|检查|审查/u, ["critique"]],
+    ];
+    const terms = [
+      ...new Set([
+        ...query
+          .toLowerCase()
+          .split(/[\s,，]+/)
+          .filter(Boolean)
+          .slice(0, 20),
+        ...aliases
+          .filter(([pattern]) => pattern.test(query))
+          .flatMap(([, words]) => words),
+      ]),
+    ];
     const ranked = entries
       .map((entry) => ({
         entry,
@@ -653,7 +671,11 @@ export class SkillLibrary {
       }))
       .filter((r) => !terms.length || r.score > 0)
       .sort(
-        (a, b) => b.score - a.score || a.entry.name.localeCompare(b.entry.name),
+        (a, b) =>
+          b.score - a.score ||
+          Number(b.entry.repository.startsWith("local:")) -
+            Number(a.entry.repository.startsWith("local:")) ||
+          a.entry.name.localeCompare(b.entry.name),
       );
     return {
       total: ranked.length,

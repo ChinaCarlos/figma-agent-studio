@@ -139,27 +139,6 @@
     "ru": "Выполните pnpm start в папке проекта для подключения сервиса.",
     "fr": "Exécutez pnpm start dans le dossier du projet pour connecter le service."
   },
-  "设计一个活动": {
-    "en": "Design a campaign",
-    "zh-TW": "設計一個活動",
-    "ja": "キャンペーンを作る",
-    "ru": "Создать акцию",
-    "fr": "Créer une campagne"
-  },
-  "复杂活动 · 星愿游园会": {
-    "en": "Complex · Wish Carnival",
-    "zh-TW": "複雜活動 · 星願遊園會",
-    "ja": "複雑な企画 · 願いの祭典",
-    "ru": "Карнавал желаний · Сложный",
-    "fr": "Complexe · Carnaval des vœux"
-  },
-  "请设计一个语音房「星愿游园会」H5 复杂活动，包含 6 个主页面：活动首页、幸运扭蛋、心愿工坊、任务中心、兑换商店、星愿榜。先搜索并读取已安装的 spark-activity-design，以及复杂活动、视觉、交互和本次涉及模块的详细规范；若 Skill 不可用，请如实说明。玩法闭环：完成任务获得星愿券，扭蛋获取材料，工坊合成星光币，商店兑换语音房道具；榜单按累计获得星光币排名，兑换不扣榜单积分。演示数值自行合理设定，并在设计说明中注明。补齐规则、奖池、数量/确认、资源不足、奖励结果、记录、合成材料不足和累计领奖等弹窗，明确加载、提交中、失败、关闭返回及跨页状态刷新。使用中文，按当前选择的生成效果制作；彩色 UI 使用统一的粉紫与奶油金主题、主题场景、礼物插画或可编辑矢量图形，避免只有普通卡片或 emoji。先完善一个主页面和关键弹窗，再扩展整套界面。在当前 Figma 新建独立的「星愿游园会」设计区域，保留已有设计。只添加静态流程箭头、编号与简短操作说明；主页面和标注放在同一 Section，需要时仅锁定标注组，保证页面可编辑。完成后检查整体布局、文字、箭头和实际读取的 Skills，并说明验证结果。": {
-    "en": "Design a complex voice-room H5 campaign called Wish Carnival with 6 main pages: campaign home, lucky capsule draw, wish workshop, task center, exchange shop, and wish leaderboard. First search for and read the installed spark-activity-design skill and its complex-activity, visual, interaction, and relevant module references; disclose if unavailable. Loop: tasks earn tickets, draws grant materials, crafting creates starlight coins, and the shop exchanges coins for voice-room items. Rank by cumulative coins earned; spending does not reduce the score. Choose reasonable demo values and label them in the design notes. Include rules, prize pool, quantity/confirmation, shortage, reward result, records, missing crafting materials, and cumulative reward dialogs, with loading, submitting, failure, dismiss/return, and cross-page refresh states. Use English and honor the selected output style. For visual UI, use a coherent pink-violet and cream-gold theme with a scene, reward illustrations or editable vectors, not just generic cards or emoji. Establish one main screen and key dialog before expanding the set. Create a separate Wish Carnival area in the current Figma file and preserve existing designs. Use static arrows, numbered references, and short action labels only. Keep screens and annotations in one Section; lock only annotations if needed. Inspect layout, text, arrows and actual Skills loaded, then report verification.",
-    "zh-TW": "請設計語音房「星願遊園會」H5 複雜活動，包含 6 個主頁面：活動首頁、幸運扭蛋、心願工坊、任務中心、兌換商店、星願榜。先搜尋並讀取已安裝的 spark-activity-design，以及複雜活動、視覺、互動及涉及模組的詳細規範；不可用時如實說明。循環為任務獲券、扭蛋取得材料、工坊合成星光幣、商店兌換道具；榜單按累計獲得星光幣排名，兌換不扣積分。合理設定演示數值並註明。補齊規則、獎池、數量/確認、資源不足、獎勵結果、紀錄、合成材料不足及累計領獎彈窗，包含載入、提交中、失敗、關閉返回與跨頁狀態更新。使用繁體中文及目前選擇的生成效果；彩色 UI 採粉紫與奶油金主題、主題場景、禮物插畫或可編輯向量，避免只有普通卡片或 emoji。先完善主頁面和關鍵彈窗，再擴展整套介面。在目前 Figma 新建獨立區域並保留既有設計。僅加靜態箭頭、編號及簡短操作說明；頁面和標註放在同一 Section，需要時僅鎖標註組。檢查佈局、文字、箭頭和實際讀取的 Skills，說明驗證結果。",
-    "ja": "音声ルーム向けの複雑な H5 イベント「願いのカーニバル」を設計してください。メイン画面はホーム、カプセル抽選、工房、タスク、交換ショップ、ランキングの6つです。最初にインストール済みの spark-activity-design と複雑なイベント、ビジュアル、操作、対象モジュールの資料を検索して読み、利用できない場合は明示してください。タスクで券を獲得し、抽選で素材を得て、工房でコインを合成し、アイテムに交換します。ランキングは累計獲得コインで、交換しても減りません。妥当なデモ数値を設計メモに記載してください。ルール、賞品一覧、数量/確認、資源不足、報酬結果、履歴、合成素材不足、累積報酬のダイアログと、読み込み、送信中、失敗、閉じて戻る、画面間更新を含めてください。日本語で選択中の出力スタイルに従い、カラー UI はピンク/紫とクリーム/金を統一し、シーンや報酬イラスト、編集可能なベクターを使ってください。一般的なカードや emoji だけにしないでください。代表画面と主要ダイアログを先に整え、既存デザインを残して現在の Figma に独立エリアを作成してください。静的な矢印、番号、短い説明のみを使い、画面と注釈を同じ Section に置き、必要なら注釈だけをロックしてください。レイアウト、文字、矢印、実際に読んだ Skills を確認して報告してください。",
-    "ru": "Создайте сложную H5-акцию для голосовых комнат «Карнавал желаний»: главная, розыгрыш капсул, мастерская, задания, обменный магазин и рейтинг — 6 основных экранов. Сначала найдите и прочитайте установленный spark-activity-design и материалы сложных акций, визуального стиля, взаимодействий и нужных модулей; сообщите, если они недоступны. Задания дают билеты, розыгрыш — материалы, мастерская создаёт монеты, магазин обменивает их на предметы. Рейтинг учитывает все заработанные монеты; траты не уменьшают очки. Демонстрационные значения отметьте в примечаниях. Добавьте правила, призовой фонд, количество/подтверждение, нехватку ресурсов, результат, историю, нехватку материалов и накопительные награды; укажите загрузку, отправку, ошибки, закрытие/возврат и обновление связанных экранов. Используйте русский язык и выбранный стиль. Для цветного UI используйте единую розово-фиолетовую и кремово-золотую тему со сценой и иллюстрациями наград или редактируемыми векторами, а не только карточками или emoji. Сначала проработайте основной экран и диалог, затем остальные. Создайте отдельную область в текущем Figma, сохранив существующие дизайны. Используйте статические стрелки, номера и краткие подписи; разместите экраны и аннотации в одном Section, при необходимости блокируя только аннотации. Проверьте макет, текст, стрелки и фактически прочитанные Skills, сообщите результаты.",
-    "fr": "Concevez une campagne H5 complexe pour salons vocaux, « Carnaval des vœux », avec 6 écrans : accueil, tirage de capsules, atelier, missions, boutique d’échange et classement. Recherchez et lisez d’abord le skill installé spark-activity-design et ses références sur les campagnes complexes, le visuel, les interactions et les modules concernés ; signalez toute indisponibilité. Les missions donnent des tickets, le tirage des matériaux, l’atelier fabrique des pièces et la boutique les échange contre des objets. Le classement compte les pièces cumulées gagnées ; les dépenses ne réduisent pas le score. Indiquez les valeurs de démonstration dans les notes. Incluez règles, lots, quantité/confirmation, ressources insuffisantes, résultats, historique, matériaux manquants et récompenses cumulées, avec chargement, envoi, erreur, fermeture/retour et actualisation entre écrans. Utilisez le français et le style choisi. Pour le UI coloré, unifiez rose-violet et crème-or avec une scène et des illustrations de cadeaux ou vecteurs éditables, sans vous limiter aux cartes génériques ou emoji. Affinez un écran et un dialogue avant de développer l’ensemble. Créez une zone indépendante dans le Figma actuel en conservant les designs existants. Ajoutez seulement flèches statiques, références numérotées et brèves indications ; gardez écrans et annotations dans un même Section et ne verrouillez que les annotations si nécessaire. Vérifiez mise en page, textes, flèches et Skills réellement lus, puis rapportez les résultats."
-  },
   "梳理用户流程": {
     "en": "Map a user flow",
     "zh-TW": "梳理使用者流程",
@@ -4072,5 +4051,33 @@
     "ja": "この会話は利用できないか削除中です。新しい会話を開始してください。",
     "ru": "Чат недоступен или удаляется. Начните новый чат.",
     "fr": "Ce chat est indisponible ou en cours de suppression. Créez un nouveau chat."
+  },
+  "设计 APP 界面": {
+    "en": "Design an app",
+    "zh-TW": "設計 APP 介面",
+    "ja": "アプリ画面をデザイン",
+    "ru": "Дизайн приложения",
+    "fr": "Concevoir une app"
+  },
+  "从一个好用的页面开始": {
+    "en": "Start with a thoughtful screen",
+    "zh-TW": "從一個好用的頁面開始",
+    "ja": "使いやすい画面から始める",
+    "ru": "Начните с удобного экрана",
+    "fr": "Commencer par un écran bien conçu"
+  },
+  "请设计一个移动端阅读 APP 的首页、书籍详情和加入书架反馈，使用真实示例文案，体现清晰的信息层级和统一的组件风格。按当前选择的生成效果制作，先完善一个代表页面，再扩展其他页面和必要状态。按任务阶段自行选择相关 Skills，不预设品牌规范。页面和静态流程标注放在一个独立 Section，保留已有设计；完成后检查实际画面并说明验证结果。": {
+    "en": "Design a mobile reading app with a home screen, book details and add-to-library feedback. Use realistic example copy, clear information hierarchy and consistent components. Honor the selected output style. Refine one representative screen before expanding to other screens and relevant states. Select skills as needed at each stage; do not assume a brand system. Keep editable screens and static flow annotations in a separate Section, preserve existing designs, inspect the rendered result and report verification.",
+    "zh-TW": "請設計閱讀 APP 的首頁、書籍詳情和加入書架回饋，使用真實示例文案、清晰層級與一致元件。遵循目前生成效果，先完善代表頁面，再擴展其他頁面和必要狀態。按階段選擇 Skills，不預設品牌規範。可編輯頁面與靜態流程標註放在獨立 Section，保留既有設計，檢查實際畫面並說明驗證結果。",
+    "ja": "読書アプリのホーム、書籍詳細、本棚への追加フィードバックを設計してください。実際の文言例、明確な情報階層、一貫したコンポーネントを使い、選択中の出力スタイルに従ってください。代表画面を整えてから他の画面と必要な状態へ展開します。段階ごとに必要な Skills を選び、ブランド規則を仮定しないでください。編集可能な画面と静的なフロー注釈を独立した Section に配置し、既存デザインを保ち、実際の表示と検証結果を確認してください。",
+    "ru": "Создайте мобильное приложение для чтения: главный экран, сведения о книге и результат добавления в библиотеку. Используйте реалистичные тексты, ясную иерархию и единые компоненты. Следуйте выбранному стилю. Сначала доработайте один экран, затем остальные и необходимые состояния. Выбирайте Skills по этапам, не выдумывая брендовые стандарты. Поместите редактируемые экраны и статические подписи переходов в отдельный Section, сохраните существующие дизайны, проверьте результат и сообщите о проверке.",
+    "fr": "Concevez une app mobile de lecture : accueil, détail du livre et confirmation d’ajout à la bibliothèque. Utilisez des textes réalistes, une hiérarchie claire et des composants cohérents. Respectez le style sélectionné. Affinez un écran représentatif avant les autres écrans et états utiles. Choisissez les Skills selon chaque étape, sans inventer de règles de marque. Placez les écrans éditables et les annotations statiques dans un Section distinct, préservez les designs existants et vérifiez le rendu."
+  },
+  "正在准备按需 Skills 目录…": {
+    "en": "Preparing the on-demand skill catalog…",
+    "zh-TW": "正在準備按需 Skills 目錄…",
+    "ja": "必要に応じたスキル一覧を準備中…",
+    "ru": "Подготовка каталога навыков…",
+    "fr": "Préparation du catalogue de compétences…"
   }
 }

@@ -250,7 +250,8 @@ export function registerTools(
     },
     {
       name: "get_node",
-      description: "Get details for specific nodes.",
+      description:
+        "Get details for specific nodes. Set includeStyles=true for exact available design properties and mixed text runs. styleDetailsVersion=1 confirms support; older plugins return geometry/text summaries only. Use shallow reads of representative nodes to avoid oversized trees.",
       inputSchema: schemas.getNodeSchema,
     },
     {

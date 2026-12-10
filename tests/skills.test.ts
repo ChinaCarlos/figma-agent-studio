@@ -248,3 +248,27 @@ test("overlapping sources count shared cached revisions once", async (t) => {
   assert.equal(library.view().cached, 1);
   assert.equal(library.view().sources[0].cachedCount, 1);
 });
+
+test("Chinese design queries discover English skills without downloading their bodies", async (t) => {
+  const { library, remote, sourceId } = await setup(t);
+  remote.repos[url] = {
+    "skills/color/SKILL.md": skill("color-system"),
+    "skills/type/SKILL.md": skill("typography-scale"),
+    "skills/icon/SKILL.md": skill("icon-system"),
+  };
+  await library.refresh(sourceId);
+  const snapshot = library.session();
+  assert.equal(
+    (await library.search(snapshot, "配色")).skills[0].name,
+    "color-system",
+  );
+  assert.equal(
+    (await library.search(snapshot, "字体")).skills[0].name,
+    "typography-scale",
+  );
+  assert.equal(
+    (await library.search(snapshot, "图标")).skills[0].name,
+    "icon-system",
+  );
+  assert.equal(library.view().cached, 0);
+});

@@ -55,6 +55,12 @@ export const getNodeSchema = z.object({
   fileKey: fileKeySchema,
   nodeIds: z.array(z.string()).min(1),
   depth: z.number().int().min(0).max(20).optional(),
+  includeStyles: z
+    .boolean()
+    .optional()
+    .describe(
+      "Include exact available typography, paint, corner, stroke, effect and Auto Layout properties. Use shallow reads of representative nodes for reference extraction; omitted properties are not verified.",
+    ),
 });
 
 export const getStylesSchema = z.object({

@@ -454,7 +454,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
   void (async () => {
     try {
       event(current.session, run, "status", {
-        message: `正在读取「${outputStyleLabels[input.outputStyle]}」所需的 Skills…`,
+        message: "正在准备按需 Skills 目录…",
       });
       const workflow = await prepareDesignWorkflow(
         skillLibrary,

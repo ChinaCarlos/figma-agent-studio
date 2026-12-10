@@ -10,7 +10,82 @@ export interface SerializedNode {
   opacity?: number;
   characters?: string;
   fills?: string;
+  style?: Record<string, unknown>;
   children?: SerializedNode[];
+}
+
+/** Opt-in reference data; default selection/document payloads stay compact. */
+function serializeStyle(node: SceneNode): Record<string, unknown> {
+  const style: Record<string, unknown> = {};
+  const properties = [
+    "fontName",
+    "fontSize",
+    "fontWeight",
+    "lineHeight",
+    "letterSpacing",
+    "textAlignHorizontal",
+    "textAlignVertical",
+    "textAutoResize",
+    "textCase",
+    "textDecoration",
+    "paragraphSpacing",
+    "fills",
+    "strokes",
+    "strokeWeight",
+    "strokeAlign",
+    "cornerRadius",
+    "topLeftRadius",
+    "topRightRadius",
+    "bottomLeftRadius",
+    "bottomRightRadius",
+    "effects",
+    "layoutMode",
+    "layoutWrap",
+    "primaryAxisSizingMode",
+    "counterAxisSizingMode",
+    "primaryAxisAlignItems",
+    "counterAxisAlignItems",
+    "itemSpacing",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+    "clipsContent",
+    "textStyleId",
+    "fillStyleId",
+    "strokeStyleId",
+    "effectStyleId",
+    "boundVariables",
+    "componentProperties",
+  ];
+  const source = node as unknown as Record<string, unknown>;
+  for (const key of properties) {
+    if (!(key in node)) continue;
+    const value = source[key];
+    if (value !== undefined)
+      style[key] = value === figma.mixed ? "MIXED" : value;
+  }
+  if (
+    node.type === "TEXT" &&
+    [
+      node.fontName,
+      node.fontSize,
+      node.lineHeight,
+      node.letterSpacing,
+      node.fills,
+    ].some((value) => value === figma.mixed)
+  ) {
+    const runs = node.getStyledTextSegments([
+      "fontName",
+      "fontSize",
+      "lineHeight",
+      "letterSpacing",
+      "fills",
+    ]);
+    style.textRuns = runs.slice(0, 80);
+    style.textRunsTruncated = runs.length > 80;
+  }
+  return style;
 }
 
 function summarizeFills(
@@ -36,6 +111,7 @@ export function serializeNode(
   node: SceneNode,
   depth = 0,
   maxDepth = 2,
+  includeStyles = false,
 ): SerializedNode {
   const base: SerializedNode = {
     id: node.id,
@@ -50,6 +126,7 @@ export function serializeNode(
   if ("visible" in node) base.visible = node.visible;
   if ("opacity" in node) base.opacity = node.opacity;
   if (node.type === "TEXT") base.characters = node.characters;
+  if (includeStyles) base.style = serializeStyle(node);
 
   if ("fills" in node && node.fills !== figma.mixed) {
     const summary = summarizeFills(node as GeometryMixin & MinimalBlendMixin);
@@ -59,7 +136,7 @@ export function serializeNode(
   if (depth < maxDepth && "children" in node) {
     const parent = node as ChildrenMixin;
     base.children = parent.children.map((child) =>
-      serializeNode(child, depth + 1, maxDepth),
+      serializeNode(child, depth + 1, maxDepth, includeStyles),
     );
   } else if (
     "children" in node &&
