@@ -17,6 +17,40 @@ export async function assertManagedEdit(
   const nodes = await Promise.all(
     nodeIds.map((id) => figma.getNodeByIdAsync(id)),
   );
+  if (scope.referenceRootIds?.length) {
+    const roots = await Promise.all(
+      scope.referenceRootIds.map((id) => figma.getNodeByIdAsync(id)),
+    );
+    for (const root of roots) {
+      if (
+        !root ||
+        root.removed ||
+        root.type === "PAGE" ||
+        root.type === "DOCUMENT"
+      )
+        throw Error("引用节点已删除或不可用，请重新选择。");
+      let page: BaseNode = root;
+      while (page.parent && page.type !== "PAGE") page = page.parent;
+      if (page !== figma.currentPage)
+        throw Error("引用属于其他页面，请切回原页面。");
+    }
+    for (const node of nodes) {
+      let allowed = false;
+      if (!node || node.removed)
+        throw Error("引用节点已删除或不可用，请重新选择。");
+      for (
+        let parent: BaseNode | null = node;
+        parent && parent.type !== "PAGE";
+        parent = parent.parent
+      )
+        if (roots.includes(parent)) allowed = true;
+      let page: BaseNode = node;
+      while (page.parent && page.type !== "PAGE") page = page.parent;
+      if (!allowed || page !== figma.currentPage)
+        throw Error("修改超出本轮引用范围，请重新选择需要修改的节点。");
+    }
+    return;
+  }
   for (const node of nodes) {
     if (!node || node.removed || !node.getPluginData("studio.key"))
       throw new Error(

@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.1.0-beta.5",
+    "channel": "beta",
+    "releasedAt": "2026-12-10",
+    "components": {
+      "plugin": "0.1.0-beta.5",
+      "runtime": "0.1.0-beta.5",
+      "mcp": "0.1.0-beta.5"
+    },
+    "notes": {
+      "zh-CN": [
+        "在插件输入框引用 Figma 图层：无选区时置灰提示，单选直接添加，多选支持勾选、全选与清空；不新增右键菜单。",
+        "选区引用支持预览、定位与移除，固定节点 ID 并在发送前回读，限制本轮修改为引用节点及其子图层的属性。",
+        "按文件和页面保存会话草稿、附件与引用，重开恢复；拒绝其他窗口的过期写入，删除会话时清理关联草稿。",
+        "插件断线增加短暂重连等待，过期任务不能继续写入；完善六语言文案和复杂活动起始提示。",
+        "插件使用固定 ID 1712386332913413893。MCP 工具接口保持兼容，同步发布版本与 version.json 更新记录。"
+      ],
+      "en": [
+        "Reference Figma layers from the composer: show a hint when nothing is selected, add one layer directly, or choose multiple layers from a checklist. No extra context-menu command.",
+        "Preview, locate and remove pinned references. Refresh their IDs before sending and restrict this turn’s property edits to referenced nodes and descendants.",
+        "Persist conversation drafts, attachments and references per file and page; restore on reopen, reject stale writes and clean up drafts when a chat is deleted.",
+        "Allow a short plugin reconnection window and reject expired task writes; improve six-language copy and the complex campaign starter.",
+        "Use plugin ID 1712386332913413893. Keep MCP tool interfaces compatible and publish synchronized release metadata in version.json."
+      ]
+    }
+  },
+  {
     "version": "0.1.0-beta.4",
     "channel": "beta",
     "releasedAt": "2026-12-09",

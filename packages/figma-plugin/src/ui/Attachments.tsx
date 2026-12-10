@@ -35,6 +35,19 @@ export function useAttachments(report: (error: unknown) => void) {
       if (item.preview) URL.revokeObjectURL(item.preview);
     update([]);
   }
+  function restore(uploads: AttachmentUpload[]) {
+    clear();
+    update(
+      uploads.map((item) => ({
+        ...item,
+        id: createChannelId(),
+        size: Math.floor((item.data.length * 3) / 4),
+        preview: item.mime.startsWith("image/")
+          ? `data:${item.mime};base64,${item.data}`
+          : undefined,
+      })),
+    );
+  }
   useEffect(
     () => () => {
       for (const item of current.current)
@@ -100,6 +113,7 @@ export function useAttachments(report: (error: unknown) => void) {
     add,
     remove,
     clear,
+    restore,
     reading: items.some((a) => a.data === undefined),
     uploads: (): AttachmentUpload[] =>
       current.current.map(({ name, mime, data }) => {

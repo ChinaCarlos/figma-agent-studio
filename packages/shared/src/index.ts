@@ -149,6 +149,7 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
 }
 export type Target = {
   scopedEditsVersion?: 1;
+  selectionContextVersion?: 1;
   instanceId: string;
   fileKey: string;
   fileName: string;
@@ -176,6 +177,7 @@ export type Run = {
   startedAt: string;
   error?: string;
   attachments?: Attachment[];
+  selectionReferences?: import("./selection-context.js").SelectionReference[];
 };
 export type Attachment = {
   id: string;

@@ -1,5 +1,6 @@
 import { windowSettingsSchema } from "../../../shared/src/settings";
 import { assertManagedEdit } from "./managed-edits";
+import { captureSelection } from "./selection-context";
 import { getFileKey, handleBridgeRequest } from "../legacy/bridge/handlers";
 import {
   DEFAULT_WINDOW_SIZE,
@@ -28,6 +29,7 @@ function postToUI(message: Record<string, unknown>) {
 function context() {
   return {
     scopedEditsVersion: 1,
+    selectionContextVersion: 1,
     instanceId,
     fileKey: getFileKey(),
     fileName: figma.root.name,
@@ -100,7 +102,9 @@ figma.ui.onmessage = async (message: any) => {
         let data: any;
         if (message.editScope)
           await assertManagedEdit(tool, nodeIds, message.editScope);
-        if (tool === "apply_design")
+        if (tool === "capture_selection")
+          data = await captureSelection(nodeIds, params?.preview !== false);
+        else if (tool === "apply_design")
           data = await applyDesign(params.designId, params.design, runId);
         else if (tool === "read_design") data = readDesign(params.designId);
         else if (tool === "refresh_annotations")

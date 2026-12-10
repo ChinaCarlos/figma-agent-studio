@@ -12,4 +12,4 @@ export const MANAGED_NODE_EDIT_TOOLS = new Set([
   "set_node_visibility",
 ]);
 
-export type DesignEditScope = { designId: string };
+export type DesignEditScope = { designId: string; referenceRootIds?: string[] };

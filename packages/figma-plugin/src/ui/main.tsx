@@ -89,6 +89,10 @@ import {
   useAttachments,
 } from "./Attachments";
 import { SkillsSettings } from "./SkillsSettings";
+import { SelectionPicker } from "./SelectionPicker";
+import { SelectionReferences } from "./SelectionReferences";
+import { useComposerDraft } from "./useComposerDraft";
+import type { SelectionReference } from "../../../shared/src/selection-context";
 import { progressLabel, RunProgress } from "./RunProgress";
 import {
   createChannelId,
@@ -198,6 +202,8 @@ function App() {
   }
   const [input, setInput] = useState(""),
     [settings, setSettings] = useState(false);
+  const [references, setReferences] = useState<SelectionReference[]>([]);
+  const [capturing, setCapturing] = useState(false);
   const [settingsPresent, setSettingsPresent] = useState(false);
   const settingsActive = settings || settingsPresent;
   const settingsTabs = [
@@ -314,6 +320,7 @@ function App() {
       setSelected(null);
       setInput("");
       attachments.clear();
+      setReferences([]);
     }
   }, [selected, state.sessions]);
   const selectedTarget =
@@ -372,6 +379,105 @@ function App() {
     s.runs.some((r) => r.id === state.activeRunId),
   );
   const activeRun = activeSession?.runs.find((r) => r.id === state.activeRunId);
+  const composerValue = {
+    sessionId: selected,
+    prompt: input,
+    references,
+    attachments: attachments.items
+      .filter((item) => item.data !== undefined)
+      .map(({ name, mime, data }) => ({ name, mime, data: data! })),
+  };
+  const composerLatest = useRef(composerValue);
+  composerLatest.current = composerValue;
+  const composerTarget = useRef(selectedTarget);
+  composerTarget.current = selectedTarget;
+  const composerDraft = useComposerDraft(
+    selectedTarget,
+    connected,
+    composerValue,
+    (draft) => {
+      setSelected(draft.sessionId);
+      setInput(draft.prompt);
+      setReferences(draft.references);
+      attachments.restore(draft.attachments);
+    },
+    api,
+    report,
+  );
+  async function captureReference(nodeIds: string[]) {
+    if (
+      !selectedTarget ||
+      !canGenerate ||
+      !composerDraft.ready ||
+      capturing ||
+      sending ||
+      !nodeIds.length
+    )
+      return false;
+    setCapturing(true);
+    const originalSession = selected;
+    try {
+      await composerDraft.flush();
+      const reference: SelectionReference = await api(
+        "/api/selection/capture",
+        {
+          instanceId: selectedTarget.instanceId,
+          pageId: selectedTarget.pageId,
+          id: createChannelId(),
+          nodeIds,
+        },
+      );
+      const current = composerLatest.current;
+      if (
+        current.sessionId !== originalSession ||
+        composerTarget.current?.fileKey !== selectedTarget.fileKey ||
+        composerTarget.current?.pageId !== selectedTarget.pageId
+      )
+        throw Error(t("对话已切换，请在当前对话重新添加选区。"));
+      const signature = (r: SelectionReference) =>
+        `${r.fileKey}/${r.pageId}/${r.nodes
+          .map((n) => n.id)
+          .sort()
+          .join(",")}`;
+      const next = [
+        ...current.references.filter(
+          (r) => r.id !== reference.id && signature(r) !== signature(reference),
+        ),
+        reference,
+      ];
+      if (next.length > 4)
+        throw Error(t("每条消息最多引用 4 组选区，请先移除一组。"));
+      setReferences(next);
+      await composerDraft.flush({ ...current, references: next });
+      setSidebar(false);
+      textArea.current?.focus();
+      return true;
+    } catch (error) {
+      report(error);
+      return false;
+    } finally {
+      setCapturing(false);
+    }
+  }
+  async function focusReference(reference: SelectionReference) {
+    try {
+      const matches = state.targets.filter(
+        (target) =>
+          target.fileKey === reference.fileKey &&
+          target.pageId === reference.pageId,
+      );
+      if (matches.length !== 1)
+        throw Error(t("请在引用对应的 Figma 页面打开插件后重试。"));
+      await api("/api/focus", {
+        instanceId: matches[0].instanceId,
+        fileKey: reference.fileKey,
+        pageId: reference.pageId,
+        nodeIds: reference.nodes.map((node) => node.id),
+      });
+    } catch (error) {
+      report(error);
+    }
+  }
   async function api(path: string, body?: any) {
     const response = await fetch(endpoint + path, {
       method: body === undefined ? "GET" : "POST",
@@ -548,6 +654,8 @@ function App() {
       (!input.trim() && !attachments.items.length) ||
       attachments.reading ||
       sending ||
+      capturing ||
+      (selectedTarget && !composerDraft.ready) ||
       running ||
       session?.deletionPending
     )
@@ -560,9 +668,11 @@ function App() {
     setSending(true);
     setError("");
     try {
+      if (selectedTarget) await composerDraft.flush();
       const result = await api("/api/run", {
         prompt: input,
         attachments: attachments.uploads(),
+        references,
         mode: effectiveMode,
         outputStyle,
         modelSelection,
@@ -572,6 +682,7 @@ function App() {
       });
       setInput("");
       attachments.clear();
+      setReferences([]);
       setSidebar(false);
       const latest = await api("/api/state");
       setState(latest);
@@ -598,9 +709,9 @@ function App() {
     {
       icon: <Layers size={19} />,
       label: t("设计一个活动"),
-      title: t("双十一语音房道具商店"),
+      title: t("复杂活动 · 星愿游园会"),
       prompt: t(
-        "帮我设计一个双十一语音房卖道具的 H5 小活动，包含商品列表、购买确认、成功和余额不足弹窗，以及活动规则。使用中文，加上静态流程箭头和操作说明。",
+        "请设计一个语音房「星愿游园会」H5 复杂活动，包含 6 个主页面：活动首页、幸运扭蛋、心愿工坊、任务中心、兑换商店、星愿榜。先搜索并读取已安装的 spark-activity-design，以及复杂活动、视觉、交互和本次涉及模块的详细规范；若 Skill 不可用，请如实说明。玩法闭环：完成任务获得星愿券，扭蛋获取材料，工坊合成星光币，商店兑换语音房道具；榜单按累计获得星光币排名，兑换不扣榜单积分。演示数值自行合理设定，并在设计说明中注明。补齐规则、奖池、数量/确认、资源不足、奖励结果、记录、合成材料不足和累计领奖等弹窗，明确加载、提交中、失败、关闭返回及跨页状态刷新。使用中文，按当前选择的生成效果制作；彩色 UI 使用统一的粉紫与奶油金主题、主题场景、礼物插画或可编辑矢量图形，避免只有普通卡片或 emoji。先完善一个主页面和关键弹窗，再扩展整套界面。在当前 Figma 新建独立的「星愿游园会」设计区域，保留已有设计。只添加静态流程箭头、编号与简短操作说明；主页面和标注放在同一 Section，需要时仅锁定标注组，保证页面可编辑。完成后检查整体布局、文字、箭头和实际读取的 Skills，并说明验证结果。",
       ),
     },
     {
@@ -674,6 +785,7 @@ function App() {
             setSelected(null);
             setInput("");
             attachments.clear();
+            setReferences([]);
             setSidebar(false);
           }}
         >
@@ -698,6 +810,7 @@ function App() {
             setSelected(id);
             setInput("");
             attachments.clear();
+            setReferences([]);
             setSidebar(false);
           }}
           onCommand={async (command) => {
@@ -894,6 +1007,7 @@ function App() {
                   run={run}
                   sessionId={session.id}
                   focus={focus}
+                  focusReference={focusReference}
                   approve={async (data) => {
                     try {
                       await api("/api/approval", data);
@@ -975,8 +1089,20 @@ function App() {
                 disabled={sending || running}
               />
             )}
+            <SelectionReferences
+              items={references}
+              remove={(id) =>
+                setReferences((items) => items.filter((item) => item.id !== id))
+              }
+              focus={focusReference}
+              disabled={sending}
+            />
             <textarea
-              disabled={sending || Boolean(session?.deletionPending)}
+              disabled={
+                sending ||
+                Boolean(selectedTarget && !composerDraft.ready) ||
+                Boolean(session?.deletionPending)
+              }
               ref={textArea}
               aria-label={t("描述你的设计想法")}
               placeholder={
@@ -999,6 +1125,14 @@ function App() {
             />
             <div className="composer-toolbar">
               <div className="composer-options">
+                <SelectionPicker
+                  key={`${selectedTarget?.instanceId}/${selectedTarget?.pageId}/${selected}`}
+                  nodes={selectedTarget?.selection ?? []}
+                  connected={canGenerate}
+                  ready={composerDraft.ready && !sending}
+                  busy={capturing}
+                  add={captureReference}
+                />
                 <label
                   className="icon-button attachment-button"
                   title={t("添加图片或文件 \u00B7 支持拖拽与粘贴图片")}
@@ -1105,6 +1239,8 @@ function App() {
                       (!input.trim() && !attachments.items.length) ||
                       attachments.reading ||
                       sending ||
+                      capturing ||
+                      Boolean(selectedTarget && !composerDraft.ready) ||
                       !cliReady ||
                       Boolean(session?.deletionPending)
                     }
@@ -1556,11 +1692,13 @@ function RunView({
   run,
   sessionId,
   focus,
+  focusReference,
   approve,
 }: {
   run: Run;
   sessionId: string;
   focus: (ids: string[]) => void;
+  focusReference: (reference: SelectionReference) => void;
   approve: (data: any) => void;
 }) {
   const derived = useMemo(() => {
@@ -1643,6 +1781,10 @@ function RunView({
     <article className="run">
       <div className="user-message">
         {run.prompt}
+        <SelectionReferences
+          items={run.selectionReferences ?? []}
+          focus={focusReference}
+        />
         {Boolean(run.attachments?.length) && (
           <MessageAttachments
             items={run.attachments!}

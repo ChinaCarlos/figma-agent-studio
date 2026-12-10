@@ -146,19 +146,19 @@
     "ru": "Создать акцию",
     "fr": "Créer une campagne"
   },
-  "双十一语音房道具商店": {
-    "en": "11.11 voice-room shop",
-    "zh-TW": "雙十一語音房道具商店",
-    "ja": "11.11 ボイスルームショップ",
-    "ru": "Магазин голосовой комнаты 11.11",
-    "fr": "Boutique vocale du 11.11"
+  "复杂活动 · 星愿游园会": {
+    "en": "Complex · Wish Carnival",
+    "zh-TW": "複雜活動 · 星願遊園會",
+    "ja": "複雑な企画 · 願いの祭典",
+    "ru": "Карнавал желаний · Сложный",
+    "fr": "Complexe · Carnaval des vœux"
   },
-  "帮我设计一个双十一语音房卖道具的 H5 小活动，包含商品列表、购买确认、成功和余额不足弹窗，以及活动规则。使用中文，加上静态流程箭头和操作说明。": {
-    "en": "Design a mobile 11.11 campaign selling voice-room items, with a product list, purchase confirmation, success and insufficient-balance dialogs, and event rules. Use English, static flow arrows and action labels.",
-    "zh-TW": "幫我設計一個雙十一語音房賣道具的 H5 小活動，包含商品列表、購買確認、成功和餘額不足彈窗，以及活動規則。使用中文，加上靜態流程箭頭和操作說明。",
-    "ja": "11.11 のボイスルームアイテム販売用モバイル企画を設計してください。商品一覧、購入確認、成功、残高不足、ルールを含め、日本語の静的フロー矢印と操作説明を付けてください。",
-    "ru": "Создайте мобильную акцию 11.11 для продажи предметов голосовой комнаты: каталог, подтверждение покупки, успех, недостаточный баланс и правила. Используйте русский язык и статические стрелки с подписями.",
-    "fr": "Concevez une campagne mobile du 11.11 pour des objets de salon vocal : catalogue, confirmation, succès, solde insuffisant et règles. Utilisez le français et des flèches statiques avec des libellés."
+  "请设计一个语音房「星愿游园会」H5 复杂活动，包含 6 个主页面：活动首页、幸运扭蛋、心愿工坊、任务中心、兑换商店、星愿榜。先搜索并读取已安装的 spark-activity-design，以及复杂活动、视觉、交互和本次涉及模块的详细规范；若 Skill 不可用，请如实说明。玩法闭环：完成任务获得星愿券，扭蛋获取材料，工坊合成星光币，商店兑换语音房道具；榜单按累计获得星光币排名，兑换不扣榜单积分。演示数值自行合理设定，并在设计说明中注明。补齐规则、奖池、数量/确认、资源不足、奖励结果、记录、合成材料不足和累计领奖等弹窗，明确加载、提交中、失败、关闭返回及跨页状态刷新。使用中文，按当前选择的生成效果制作；彩色 UI 使用统一的粉紫与奶油金主题、主题场景、礼物插画或可编辑矢量图形，避免只有普通卡片或 emoji。先完善一个主页面和关键弹窗，再扩展整套界面。在当前 Figma 新建独立的「星愿游园会」设计区域，保留已有设计。只添加静态流程箭头、编号与简短操作说明；主页面和标注放在同一 Section，需要时仅锁定标注组，保证页面可编辑。完成后检查整体布局、文字、箭头和实际读取的 Skills，并说明验证结果。": {
+    "en": "Design a complex voice-room H5 campaign called Wish Carnival with 6 main pages: campaign home, lucky capsule draw, wish workshop, task center, exchange shop, and wish leaderboard. First search for and read the installed spark-activity-design skill and its complex-activity, visual, interaction, and relevant module references; disclose if unavailable. Loop: tasks earn tickets, draws grant materials, crafting creates starlight coins, and the shop exchanges coins for voice-room items. Rank by cumulative coins earned; spending does not reduce the score. Choose reasonable demo values and label them in the design notes. Include rules, prize pool, quantity/confirmation, shortage, reward result, records, missing crafting materials, and cumulative reward dialogs, with loading, submitting, failure, dismiss/return, and cross-page refresh states. Use English and honor the selected output style. For visual UI, use a coherent pink-violet and cream-gold theme with a scene, reward illustrations or editable vectors, not just generic cards or emoji. Establish one main screen and key dialog before expanding the set. Create a separate Wish Carnival area in the current Figma file and preserve existing designs. Use static arrows, numbered references, and short action labels only. Keep screens and annotations in one Section; lock only annotations if needed. Inspect layout, text, arrows and actual Skills loaded, then report verification.",
+    "zh-TW": "請設計語音房「星願遊園會」H5 複雜活動，包含 6 個主頁面：活動首頁、幸運扭蛋、心願工坊、任務中心、兌換商店、星願榜。先搜尋並讀取已安裝的 spark-activity-design，以及複雜活動、視覺、互動及涉及模組的詳細規範；不可用時如實說明。循環為任務獲券、扭蛋取得材料、工坊合成星光幣、商店兌換道具；榜單按累計獲得星光幣排名，兌換不扣積分。合理設定演示數值並註明。補齊規則、獎池、數量/確認、資源不足、獎勵結果、紀錄、合成材料不足及累計領獎彈窗，包含載入、提交中、失敗、關閉返回與跨頁狀態更新。使用繁體中文及目前選擇的生成效果；彩色 UI 採粉紫與奶油金主題、主題場景、禮物插畫或可編輯向量，避免只有普通卡片或 emoji。先完善主頁面和關鍵彈窗，再擴展整套介面。在目前 Figma 新建獨立區域並保留既有設計。僅加靜態箭頭、編號及簡短操作說明；頁面和標註放在同一 Section，需要時僅鎖標註組。檢查佈局、文字、箭頭和實際讀取的 Skills，說明驗證結果。",
+    "ja": "音声ルーム向けの複雑な H5 イベント「願いのカーニバル」を設計してください。メイン画面はホーム、カプセル抽選、工房、タスク、交換ショップ、ランキングの6つです。最初にインストール済みの spark-activity-design と複雑なイベント、ビジュアル、操作、対象モジュールの資料を検索して読み、利用できない場合は明示してください。タスクで券を獲得し、抽選で素材を得て、工房でコインを合成し、アイテムに交換します。ランキングは累計獲得コインで、交換しても減りません。妥当なデモ数値を設計メモに記載してください。ルール、賞品一覧、数量/確認、資源不足、報酬結果、履歴、合成素材不足、累積報酬のダイアログと、読み込み、送信中、失敗、閉じて戻る、画面間更新を含めてください。日本語で選択中の出力スタイルに従い、カラー UI はピンク/紫とクリーム/金を統一し、シーンや報酬イラスト、編集可能なベクターを使ってください。一般的なカードや emoji だけにしないでください。代表画面と主要ダイアログを先に整え、既存デザインを残して現在の Figma に独立エリアを作成してください。静的な矢印、番号、短い説明のみを使い、画面と注釈を同じ Section に置き、必要なら注釈だけをロックしてください。レイアウト、文字、矢印、実際に読んだ Skills を確認して報告してください。",
+    "ru": "Создайте сложную H5-акцию для голосовых комнат «Карнавал желаний»: главная, розыгрыш капсул, мастерская, задания, обменный магазин и рейтинг — 6 основных экранов. Сначала найдите и прочитайте установленный spark-activity-design и материалы сложных акций, визуального стиля, взаимодействий и нужных модулей; сообщите, если они недоступны. Задания дают билеты, розыгрыш — материалы, мастерская создаёт монеты, магазин обменивает их на предметы. Рейтинг учитывает все заработанные монеты; траты не уменьшают очки. Демонстрационные значения отметьте в примечаниях. Добавьте правила, призовой фонд, количество/подтверждение, нехватку ресурсов, результат, историю, нехватку материалов и накопительные награды; укажите загрузку, отправку, ошибки, закрытие/возврат и обновление связанных экранов. Используйте русский язык и выбранный стиль. Для цветного UI используйте единую розово-фиолетовую и кремово-золотую тему со сценой и иллюстрациями наград или редактируемыми векторами, а не только карточками или emoji. Сначала проработайте основной экран и диалог, затем остальные. Создайте отдельную область в текущем Figma, сохранив существующие дизайны. Используйте статические стрелки, номера и краткие подписи; разместите экраны и аннотации в одном Section, при необходимости блокируя только аннотации. Проверьте макет, текст, стрелки и фактически прочитанные Skills, сообщите результаты.",
+    "fr": "Concevez une campagne H5 complexe pour salons vocaux, « Carnaval des vœux », avec 6 écrans : accueil, tirage de capsules, atelier, missions, boutique d’échange et classement. Recherchez et lisez d’abord le skill installé spark-activity-design et ses références sur les campagnes complexes, le visuel, les interactions et les modules concernés ; signalez toute indisponibilité. Les missions donnent des tickets, le tirage des matériaux, l’atelier fabrique des pièces et la boutique les échange contre des objets. Le classement compte les pièces cumulées gagnées ; les dépenses ne réduisent pas le score. Indiquez les valeurs de démonstration dans les notes. Incluez règles, lots, quantité/confirmation, ressources insuffisantes, résultats, historique, matériaux manquants et récompenses cumulées, avec chargement, envoi, erreur, fermeture/retour et actualisation entre écrans. Utilisez le français et le style choisi. Pour le UI coloré, unifiez rose-violet et crème-or avec une scène et des illustrations de cadeaux ou vecteurs éditables, sans vous limiter aux cartes génériques ou emoji. Affinez un écran et un dialogue avant de développer l’ensemble. Créez une zone indépendante dans le Figma actuel en conservant les designs existants. Ajoutez seulement flèches statiques, références numérotées et brèves indications ; gardez écrans et annotations dans un même Section et ne verrouillez que les annotations si nécessaire. Vérifiez mise en page, textes, flèches et Skills réellement lus, puis rapportez les résultats."
   },
   "梳理用户流程": {
     "en": "Map a user flow",
@@ -3841,5 +3841,236 @@
     "ja": "リポジトリにアクセスできる GitHub アカウントでブラウザーにログインしてください。404 の場合はログインと権限をご確認ください。",
     "ru": "Войдите в GitHub в браузере с аккаунтом, имеющим доступ к репозиторию. При ошибке 404 проверьте вход и права доступа.",
     "fr": "Connectez-vous à GitHub dans votre navigateur avec un compte autorisé à accéder au dépôt. En cas de 404, vérifiez votre connexion et vos droits."
+  },
+  "引用的 Figma 选区": {
+    "en": "Referenced Figma selections",
+    "zh-TW": "引用的 Figma 選區",
+    "ja": "参照する Figma 選択範囲",
+    "ru": "Выбранные элементы Figma",
+    "fr": "Sélections Figma référencées"
+  },
+  "选区 · {0} 个节点": {
+    "en": "Selection · {0} nodes",
+    "zh-TW": "選區 · {0} 個節點",
+    "ja": "選択範囲 · {0} ノード",
+    "ru": "Выбор · {0} узлов",
+    "fr": "Sélection · {0} nœuds"
+  },
+  "选区捕获预览": {
+    "en": "Captured selection preview",
+    "zh-TW": "選區擷取預覽",
+    "ja": "選択範囲のプレビュー",
+    "ru": "Предпросмотр выбора",
+    "fr": "Aperçu de la sélection capturée"
+  },
+  "预览包含周边内容；修改范围仍以引用节点为准。": {
+    "en": "Preview includes surrounding content; edits remain limited to referenced nodes.",
+    "zh-TW": "預覽包含周邊內容；修改範圍仍以引用節點為準。",
+    "ja": "プレビューには周辺も含みますが、編集対象は参照ノードのみです。",
+    "ru": "Окружение показано для контекста; изменения ограничены выбранными узлами.",
+    "fr": "L’aperçu inclut le contexte ; seuls les nœuds référencés peuvent être modifiés."
+  },
+  "发送前会检查节点；切换画布选区不会替换此引用。": {
+    "en": "Nodes are checked before sending. Changing the canvas selection keeps this reference.",
+    "zh-TW": "傳送前會檢查節點；切換畫布選區不會替換此引用。",
+    "ja": "送信前にノードを確認します。キャンバスの選択変更では参照は変わりません。",
+    "ru": "Узлы проверяются перед отправкой. Новый выбор на холсте не заменит ссылку.",
+    "fr": "Les nœuds sont vérifiés avant l’envoi. Changer la sélection ne remplace pas cette référence."
+  },
+  "定位选区": {
+    "en": "Locate selection",
+    "zh-TW": "定位選區",
+    "ja": "選択範囲を表示",
+    "ru": "Найти выделение",
+    "fr": "Localiser la sélection"
+  },
+  "定位选区：{0}": {
+    "en": "Locate selection: {0}",
+    "zh-TW": "定位選區：{0}",
+    "ja": "選択範囲を表示：{0}",
+    "ru": "Найти выделение: {0}",
+    "fr": "Localiser la sélection : {0}"
+  },
+  "移除选区：{0}": {
+    "en": "Remove selection: {0}",
+    "zh-TW": "移除選區：{0}",
+    "ja": "選択範囲を削除：{0}",
+    "ru": "Убрать выделение: {0}",
+    "fr": "Retirer la sélection : {0}"
+  },
+  "添加当前 Figma 选区": {
+    "en": "Add current Figma selection",
+    "zh-TW": "新增目前 Figma 選區",
+    "ja": "現在の Figma 選択範囲を追加",
+    "ru": "Добавить текущий выбор Figma",
+    "fr": "Ajouter la sélection Figma actuelle"
+  },
+  "每条消息最多引用 4 组选区，请先移除一组。": {
+    "en": "A message can reference up to 4 selections. Remove one first.",
+    "zh-TW": "每則訊息最多引用 4 組選區，請先移除一組。",
+    "ja": "1 件のメッセージで参照できる選択範囲は 4 組までです。先に 1 組を削除してください。",
+    "ru": "В сообщении допускается до 4 выделений. Сначала уберите одно.",
+    "fr": "Un message peut référencer 4 sélections. Retirez-en une d’abord."
+  },
+  "请在引用对应的 Figma 页面打开插件后重试。": {
+    "en": "Open the plugin on the referenced Figma page and try again.",
+    "zh-TW": "請在引用對應的 Figma 頁面開啟外掛後重試。",
+    "ja": "参照先の Figma ページでプラグインを開いて再試行してください。",
+    "ru": "Откройте плагин на нужной странице Figma и повторите.",
+    "fr": "Ouvrez le plugin sur la page Figma référencée, puis réessayez."
+  },
+  "对话已切换，请在当前对话重新添加选区。": {
+    "en": "The chat changed. Add the selection again in the current chat.",
+    "zh-TW": "對話已切換，請在目前對話重新新增選區。",
+    "ja": "チャットが切り替わりました。現在のチャットで選択範囲を追加してください。",
+    "ru": "Чат изменился. Добавьте выбор в текущий чат заново.",
+    "fr": "La conversation a changé. Ajoutez la sélection dans le chat actuel."
+  },
+  "请先在 Figma 中选择图层。": {
+    "en": "Select layers in Figma first.",
+    "zh-TW": "請先在 Figma 中選擇圖層。",
+    "ja": "先に Figma でレイヤーを選択してください。",
+    "ru": "Сначала выберите слои в Figma.",
+    "fr": "Sélectionnez d’abord des calques dans Figma."
+  },
+  "请重开新版 Figma 插件后添加选区。": {
+    "en": "Reopen the updated Figma plugin before adding a selection.",
+    "zh-TW": "請重新開啟新版 Figma 外掛後新增選區。",
+    "ja": "更新済みの Figma プラグインを開き直してください。",
+    "ru": "Повторно откройте обновлённый плагин Figma.",
+    "fr": "Rouvrez le plugin Figma mis à jour."
+  },
+  "引用节点已删除或不可用，请重新选择。": {
+    "en": "A referenced node was deleted or is unavailable. Select it again.",
+    "zh-TW": "引用節點已刪除或無法使用，請重新選擇。",
+    "ja": "参照ノードが削除されたか利用できません。再選択してください。",
+    "ru": "Узел удалён или недоступен. Выберите заново.",
+    "fr": "Un nœud référencé a été supprimé ou est indisponible. Sélectionnez à nouveau."
+  },
+  "一次最多引用 32 个节点，请选择父级画板或减少选区。": {
+    "en": "Reference up to 32 nodes at once. Select a parent frame or fewer nodes.",
+    "zh-TW": "一次最多引用 32 個節點，請選擇父層畫板或減少選區。",
+    "ja": "一度に参照できるのは 32 ノードまでです。親フレームを選択するか数を減らしてください。",
+    "ru": "Можно выбрать до 32 узлов. Выберите родительский фрейм или меньше узлов.",
+    "fr": "Limite de 32 nœuds. Sélectionnez un cadre parent ou moins de nœuds."
+  },
+  "引用属于其他页面，请切回原页面。": {
+    "en": "The reference belongs to another page. Switch back to its page.",
+    "zh-TW": "引用屬於其他頁面，請切回原頁面。",
+    "ja": "参照は別のページにあります。元のページに戻ってください。",
+    "ru": "Ссылка относится к другой странице. Вернитесь на неё.",
+    "fr": "La référence appartient à une autre page. Revenez à cette page."
+  },
+  "引用属于其他文件或页面，请切回原页面或移除引用。": {
+    "en": "The reference belongs to another file or page. Switch back or remove it.",
+    "zh-TW": "引用屬於其他檔案或頁面，請切回原頁面或移除引用。",
+    "ja": "参照は別のファイルまたはページにあります。戻るか参照を削除してください。",
+    "ru": "Ссылка на другой файл или страницу. Вернитесь или удалите ссылку.",
+    "fr": "La référence appartient à un autre fichier ou une autre page. Revenez-y ou retirez-la."
+  },
+  "修改超出本轮引用范围，请重新选择需要修改的节点。": {
+    "en": "The edit is outside this turn’s referenced nodes. Select the intended nodes again.",
+    "zh-TW": "修改超出本輪引用範圍，請重新選擇需要修改的節點。",
+    "ja": "編集対象が今回の参照範囲外です。対象ノードを再選択してください。",
+    "ru": "Изменение вне выбранных узлов этого запроса. Выберите нужные узлы.",
+    "fr": "La modification dépasse les nœuds référencés pour ce tour. Sélectionnez les bons nœuds."
+  },
+  "草稿已在另一窗口更新，请先复制当前输入，再重新打开插件后重试。": {
+    "en": "The draft changed in another window. Copy your current input, then reopen the plugin to try again.",
+    "zh-TW": "草稿已在另一視窗更新，請先複製目前輸入，再重新開啟外掛後重試。",
+    "ja": "別のウィンドウで下書きが更新されました。現在の入力をコピーしてから、プラグインを開き直してください。",
+    "ru": "Черновик изменён в другом окне. Скопируйте текущий текст и снова откройте плагин.",
+    "fr": "Le brouillon a changé dans une autre fenêtre. Copiez votre saisie, puis rouvrez le plugin."
+  },
+  "正在恢复草稿，请稍后再试。": {
+    "en": "Restoring the draft. Please try again shortly.",
+    "zh-TW": "正在還原草稿，請稍後再試。",
+    "ja": "下書きを復元しています。しばらくしてからもう一度お試しください。",
+    "ru": "Восстанавливаем черновик. Повторите попытку чуть позже.",
+    "fr": "Restauration du brouillon en cours. Réessayez dans un instant."
+  },
+  "正在添加选区…": {
+    "en": "Adding selection…",
+    "zh-TW": "正在新增選區…",
+    "ja": "選択範囲を追加中…",
+    "ru": "Добавление выделения…",
+    "fr": "Ajout de la sélection…"
+  },
+  "正在准备对话，请稍后再试。": {
+    "en": "Preparing the chat. Please try again shortly.",
+    "zh-TW": "正在準備對話，請稍後再試。",
+    "ja": "会話を準備中です。少しお待ちください。",
+    "ru": "Подготовка чата. Попробуйте чуть позже.",
+    "fr": "Préparation du chat. Réessayez dans un instant."
+  },
+  "选择要添加的图层（{0} 个已选中）": {
+    "en": "Choose layers to add ({0} selected)",
+    "zh-TW": "選擇要新增的圖層（已選取 {0} 個）",
+    "ja": "追加するレイヤーを選択（{0} 個選択中）",
+    "ru": "Выберите слои для добавления (выделено: {0})",
+    "fr": "Choisir les calques à ajouter ({0} sélectionnés)"
+  },
+  "添加选中图层：{0}": {
+    "en": "Add selected layer: {0}",
+    "zh-TW": "新增選取的圖層：{0}",
+    "ja": "選択したレイヤーを追加：{0}",
+    "ru": "Добавить выбранный слой: {0}",
+    "fr": "Ajouter le calque sélectionné : {0}"
+  },
+  "选择要添加的图层": {
+    "en": "Choose layers to add",
+    "zh-TW": "選擇要新增的圖層",
+    "ja": "追加するレイヤーを選択",
+    "ru": "Выберите слои для добавления",
+    "fr": "Choisir les calques à ajouter"
+  },
+  "关闭图层列表": {
+    "en": "Close layer list",
+    "zh-TW": "關閉圖層清單",
+    "ja": "レイヤー一覧を閉じる",
+    "ru": "Закрыть список слоёв",
+    "fr": "Fermer la liste des calques"
+  },
+  "已勾选 {0} / {1}": {
+    "en": "{0} / {1} checked",
+    "zh-TW": "已勾選 {0} / {1}",
+    "ja": "{0} / {1} 個選択",
+    "ru": "Выбрано {0} / {1}",
+    "fr": "{0} / {1} cochés"
+  },
+  "清空勾选": {
+    "en": "Clear",
+    "zh-TW": "清空勾選",
+    "ja": "選択解除",
+    "ru": "Снять выбор",
+    "fr": "Tout décocher"
+  },
+  "每次最多添加 32 个图层，请勾选需要的节点。": {
+    "en": "Choose up to 32 layers to add at a time.",
+    "zh-TW": "每次最多新增 32 個圖層，請勾選需要的節點。",
+    "ja": "一度に追加できるレイヤーは 32 個までです。",
+    "ru": "Выберите до 32 слоёв для добавления за один раз.",
+    "fr": "Choisissez jusqu’à 32 calques à ajouter à la fois."
+  },
+  "选择图层：{0}（{1}）": {
+    "en": "Select layer: {0} ({1})",
+    "zh-TW": "選取圖層：{0}（{1}）",
+    "ja": "レイヤーを選択：{0}（{1}）",
+    "ru": "Выбрать слой: {0} ({1})",
+    "fr": "Sélectionner le calque : {0} ({1})"
+  },
+  "添加到对话（{0}）": {
+    "en": "Add to chat ({0})",
+    "zh-TW": "新增至對話（{0}）",
+    "ja": "会話に追加（{0}）",
+    "ru": "Добавить в чат ({0})",
+    "fr": "Ajouter au chat ({0})"
+  },
+  "该对话不可用或正在删除，请新建对话。": {
+    "en": "This chat is unavailable or being deleted. Start a new chat.",
+    "zh-TW": "此對話無法使用或正在刪除，請建立新對話。",
+    "ja": "この会話は利用できないか削除中です。新しい会話を開始してください。",
+    "ru": "Чат недоступен или удаляется. Начните новый чат.",
+    "fr": "Ce chat est indisponible ou en cours de suppression. Créez un nouveau chat."
   }
 }

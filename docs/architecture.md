@@ -38,6 +38,14 @@ flowchart LR
 
 自定义助手的公开配置由 `runtime/api-assistants.ts` 管理，密钥存入系统凭据服务。`engines/api-client.ts` 处理请求和流式协议；`engines/api.ts` 管理工具循环、取消及本地上下文。CLI 适配器仍只使用各自原生协议。具体协议和附件限制见 [自定义 API 助手](custom-api-assistants.md)。
 
+## 固定选区上下文
+
+`SelectionPicker` 读取 Bridge 持续上报的当前选区；无选区时仅显示提示，多选时由用户勾选最多 32 个节点。`/api/selection/capture` 转发至插件主线程，采集节点 ID、路径、结构摘要与可选预览，不创建临时分组或修改原图层。每条消息最多携带 4 组固定引用，切换画布选区不替换已添加的引用。
+
+`/api/run` 在设计模式下重新检查引用文件、页面与节点。运行期将 `referenceRootIds` 放入宿主生成的编辑范围，插件在执行属性操作前验证整批节点均为引用根或后代；拒绝其他页面、祖先、兄弟节点、整页重建和创建 / 删除操作。预览只供 UI 展示，模型接收结构摘要并按需通过截图工具检查；规划模式不访问画布。
+
+`useComposerDraft` 通过 `/api/composer` 保存当前文件 / 页面的会话、输入、附件和引用。`ComposerStore` 使用本地 `.local/composer-drafts.json`、原子重命名及版本比较拒绝旧窗口覆盖；它属于对话数据，普通配置仍使用 `settings.json`。会话删除同步清理对应草稿。插件短时断线有 10 秒重连等待，重连只接受同一文件 / 页面；旧画布请求失败后必须回读，停止后的任务令牌不能继续调用。
+
 ## Codex 集成
 
 每轮由主机启动官方 `codex app-server`，使用真实客户端名称 `figma_agent_studio`。继承用户的模型服务配置与认证；通过子进程参数关闭其他已配置 MCP，只加载本任务的项目 MCP。没有写全局配置。

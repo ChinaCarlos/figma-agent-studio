@@ -101,6 +101,13 @@ export class Bridge {
         throw new Error(
           "Reopen the updated Figma Agent Studio plugin to enable scoped automatic edits.",
         );
+      if (
+        editScope.referenceRootIds?.length &&
+        peer.target.selectionContextVersion !== 1
+      )
+        throw Error(
+          "Reopen the updated plugin to enable selection-scoped edits.",
+        );
     }
     const requestId = randomUUID();
     return new Promise<any>((resolve, reject) => {

@@ -20,6 +20,13 @@ import { encode, decode } from "msgpackr";
 import { z } from "zod/v3";
 import { Bridge } from "./bridge.js";
 import { SettingsStore } from "./settings.js";
+import { ComposerStore, composerSchema } from "./composer.js";
+import {
+  selectionReferencesSchema,
+  selectionReferenceSchema,
+  selectionRootIds,
+  selectionPrompt,
+} from "../../shared/src/selection-context.js";
 import { UpdateChecker } from "./updates.js";
 import mcpMetadata from "../../mcp/package.json";
 import { HistoryStore } from "./history.js";
@@ -68,6 +75,7 @@ if (config.host !== "127.0.0.1")
 mkdirSync(local, { recursive: true, mode: 0o700 });
 const bridge = new Bridge();
 const history = new HistoryStore(join(local, "sessions.json"));
+const composers = new ComposerStore(join(local, "composer-drafts.json"));
 const skillLibrary = new SkillLibrary(join(local, "skills"));
 const settings = new SettingsStore(root);
 const updates = new UpdateChecker(settings, {
@@ -114,6 +122,41 @@ let active:
     }
   | undefined;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let reconnectGrace:
+  { runId: string; timer: ReturnType<typeof setTimeout> } | undefined;
+function adoptReconnectedTarget(target: Target) {
+  if (
+    !active?.session.target ||
+    !reconnectGrace ||
+    reconnectGrace.runId !== active.run.id
+  )
+    return;
+  const bound = active.session.target;
+  if (bound.fileKey !== target.fileKey || bound.pageId !== target.pageId)
+    return;
+  active.session.target = target;
+  clearTimeout(reconnectGrace.timer);
+  reconnectGrace = undefined;
+  event(active.session, active.run, "status", {
+    message: "Figma 插件已重新连接，继续当前任务。",
+  });
+}
+async function resolveTaskTarget(session: Session, run: Run) {
+  const deadline = Date.now() + 8000;
+  while (true) {
+    try {
+      return bridge.resolveSessionTarget(session.target!);
+    } catch (error) {
+      if (
+        reconnectGrace?.runId !== run.id ||
+        Date.now() >= deadline ||
+        run.status !== "running"
+      )
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+  }
+}
 let serial = Date.now();
 function save() {
   if (saveTimer) clearTimeout(saveTimer);
@@ -178,6 +221,10 @@ function event(session: Session, run: Run, kind: string, data: any) {
 async function finish(status: Run["status"], message?: string) {
   if (!active || active.finishing) return;
   const current = active;
+  if (reconnectGrace?.runId === current.run.id) {
+    clearTimeout(reconnectGrace.timer);
+    reconnectGrace = undefined;
+  }
   current.finishing = true;
   scopes.delete(current.token);
   for (const approval of approvals.values())
@@ -222,6 +269,7 @@ async function body(req: IncomingMessage) {
 }
 const targetSchema = z.object({
   scopedEditsVersion: z.literal(1).optional(),
+  selectionContextVersion: z.literal(1).optional(),
   instanceId: z.string().min(1).max(100),
   fileKey: z.string().max(200),
   fileName: z.string().max(300),
@@ -235,6 +283,7 @@ const runSchema = z.object({
   sessionId: z.string().optional(),
   prompt: z.string().trim().max(12000),
   attachments: uploadsSchema,
+  references: selectionReferencesSchema,
   mode: z.enum(["design", "plan"]),
   outputStyle: outputStyleSchema.default("visual"),
   instanceId: z.string().optional(),
@@ -296,6 +345,34 @@ async function startRun(input: z.infer<typeof runSchema>) {
       session.target.pageId !== target.pageId)
   )
     throw new Error("当前会话绑定了另一个文件或页面，请新建对话。");
+  const references = [];
+  for (const reference of input.references) {
+    if (target) {
+      if (target.selectionContextVersion !== 1)
+        throw Error("请重开新版 Figma 插件后添加选区。");
+      if (
+        reference.fileKey !== target.fileKey ||
+        reference.pageId !== target.pageId
+      )
+        throw Error("引用属于其他文件或页面，请切回原页面或移除引用。");
+      const fresh = await bridge.request(
+        target,
+        "capture_selection",
+        reference.nodes.map((n) => n.id),
+        { preview: false },
+      );
+      references.push({ ...reference, nodes: fresh.nodes });
+    } else references.push(reference);
+  }
+  // Capture requests may yield while another client starts a run.
+  if (active) throw Error("已有任务正在执行，请等待完成或停止当前任务。");
+  if (
+    session &&
+    (session.deletedAt ||
+      session.deletionPending ||
+      history.deleting.has(session.id))
+  )
+    throw Error("该对话不可用或正在删除，请新建对话。");
   if (!session) {
     session = {
       id: randomUUID(),
@@ -325,6 +402,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
     startedAt: new Date().toISOString(),
   };
   run.attachments = saveUploads(local, session.id, run.id, uploads);
+  run.selectionReferences = references;
   if (!sessions.includes(session)) sessions.unshift(session);
   session.runs.push(run);
   const cwd = taskDirectory(local, session.id);
@@ -403,7 +481,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
           message: `部分 Skills 未能加载：${workflow.warnings.join("；")}`,
         });
       const developerInstructions = `${instructions()}\n\n${workflow.context}`;
-      const text = `${current.session.handoffContext && !current.session.threadId ? current.session.handoffContext + "\n\n" : ""}${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}`;
+      const text = `${current.session.handoffContext && !current.session.threadId ? current.session.handoffContext + "\n\n" : ""}${input.prompt || "请分析所附材料并帮助我完善设计需求。"}\n\nTask context: mode=${input.mode}; outputStyle=${input.outputStyle}; designId=${current.session.designId}; target=${target ? JSON.stringify(target) : "No Figma target; planning only."}\n\n${turnInstructions(input.mode, input.outputStyle)}${selectionPrompt(references)}`;
       await agent.run({
         text,
         instructions: developerInstructions,
@@ -555,13 +633,34 @@ const server = createServer(async (req, res) => {
         throw new Error(
           "This task cannot access the Figma canvas in planning mode.",
         );
-      const target = scope?.session.target ?? bridge.select(rpc.fileKey);
+      const target = scope?.session.target
+        ? await resolveTaskTarget(scope.session, scope.run)
+        : bridge.select(rpc.fileKey);
+      // A task may be stopped while waiting for the plugin to reconnect.
+      if (
+        scope &&
+        (scopes.get(token) !== scope || scope.run.status !== "running")
+      )
+        throw Error("Task scope has expired");
       if (!target) throw new Error("No Figma target");
       if (scope && rpc.fileKey && rpc.fileKey !== target.fileKey)
         throw new Error("File outside task scope");
       if (!scope && active && !READ_TOOLS.has(rpc.tool))
         throw new Error(
           "The design agent is writing; wait before making external edits.",
+        );
+      const referenceRootIds = selectionRootIds(
+        scope?.run.selectionReferences ?? [],
+      );
+      if (
+        scope &&
+        referenceRootIds.length &&
+        !READ_TOOLS.has(rpc.tool) &&
+        !MANAGED_NODE_EDIT_TOOLS.has(rpc.tool) &&
+        !["set_selection", "scroll_and_zoom_into_view"].includes(rpc.tool)
+      )
+        throw Error(
+          "本轮已限定选区，请使用节点属性工具局部修改；不能重建、删除或修改其他图层。",
         );
       const params = { ...rpc.params };
       if (
@@ -578,7 +677,10 @@ const server = createServer(async (req, res) => {
         params,
         scope?.run.id,
         scope && MANAGED_NODE_EDIT_TOOLS.has(rpc.tool)
-          ? { designId: scope.session.designId }
+          ? {
+              designId: scope.session.designId,
+              ...(referenceRootIds.length ? { referenceRootIds } : {}),
+            }
           : undefined,
       );
       if (scope && !READ_TOOLS.has(rpc.tool))
@@ -598,6 +700,87 @@ const server = createServer(async (req, res) => {
         ok: false,
         error: "Task credentials cannot control the runtime UI.",
       });
+      return;
+    }
+    if (
+      path === "/api/composer" &&
+      ["GET", "POST"].includes(req.method ?? "")
+    ) {
+      const query = new URL(req.url!, "http://localhost").searchParams;
+      const context = z
+        .object({
+          fileKey: z.string().min(1).max(200),
+          pageId: z.string().min(1).max(100),
+        })
+        .parse(Object.fromEntries(query));
+      const key = composers.key(context.fileKey, context.pageId);
+      let draft = composers.read(key);
+      if (req.method === "POST") {
+        const input = z
+          .object({
+            revision: z.number().int().nonnegative(),
+            draft: composerSchema,
+          })
+          .parse(await body(req));
+        if (
+          input.draft.sessionId &&
+          !sessions.some(
+            (s) =>
+              s.id === input.draft.sessionId &&
+              !s.deletedAt &&
+              !s.deletionPending &&
+              (!s.target ||
+                (s.target.fileKey === context.fileKey &&
+                  s.target.pageId === context.pageId)),
+          )
+        )
+          throw Error("该对话不可用或属于其他页面，请新建对话。");
+        draft = composers.write(key, input.revision, input.draft);
+      } else if (!draft.revision) {
+        draft.sessionId =
+          sessions.find(
+            (s) =>
+              !s.deletedAt &&
+              !s.deletionPending &&
+              s.target?.fileKey === context.fileKey &&
+              s.target.pageId === context.pageId,
+          )?.id ?? null;
+      }
+      reply(req, res, 200, { ok: true, data: draft });
+      return;
+    }
+    if (path === "/api/selection/capture" && req.method === "POST") {
+      const input = z
+        .object({
+          instanceId: z.string(),
+          pageId: z.string(),
+          id: z.string().min(1).max(100),
+          nodeIds: z.array(z.string()).max(32).optional(),
+        })
+        .parse(await body(req));
+      const target = bridge.select(undefined, input.instanceId);
+      if (target.pageId !== input.pageId)
+        throw Error("引用属于其他页面，请切回原页面。");
+      if (target.selectionContextVersion !== 1)
+        throw Error("请重开新版 Figma 插件后添加选区。");
+      const captured = await bridge.request(
+        target,
+        "capture_selection",
+        input.nodeIds,
+        {},
+      );
+      const reference = selectionReferenceSchema.parse({
+        ...captured,
+        id: input.id,
+        fileKey: target.fileKey,
+        fileName: target.fileName,
+        pageId: target.pageId,
+        pageName: target.pageName,
+        preview: captured.image
+          ? `data:image/png;base64,${Buffer.from(captured.image).toString("base64")}`
+          : undefined,
+      });
+      reply(req, res, 200, { ok: true, data: reference });
       return;
     }
     if (path === "/api/updates" && req.method === "GET") {
@@ -825,6 +1008,7 @@ const server = createServer(async (req, res) => {
                 recursive: true,
                 force: true,
               });
+              composers.removeSession(id);
             },
           );
         } finally {
@@ -874,6 +1058,8 @@ const server = createServer(async (req, res) => {
         .object({
           sessionId: z.string().optional(),
           instanceId: z.string().optional(),
+          fileKey: z.string().optional(),
+          pageId: z.string().optional(),
           nodeIds: z.array(z.string()).min(1).max(50),
         })
         .refine((value) => Boolean(value.sessionId || value.instanceId))
@@ -886,6 +1072,11 @@ const server = createServer(async (req, res) => {
       const target = session?.target
         ? bridge.resolveSessionTarget(session.target)
         : bridge.select(undefined, input.instanceId);
+      if (
+        (input.fileKey && input.fileKey !== target.fileKey) ||
+        (input.pageId && input.pageId !== target.pageId)
+      )
+        throw Error("引用属于其他文件或页面，请切回原页面或移除引用。");
       await bridge.request(
         target,
         "scroll_and_zoom_into_view",
@@ -962,6 +1153,7 @@ wss.on("connection", (ws) => {
         if (message.target) {
           peer.target = targetSchema.parse(message.target);
           bridge.add(peer.target, peerSend);
+          adoptReconnectedTarget(peer.target);
         }
         peer.ready = true;
         clearTimeout(timer);
@@ -976,6 +1168,7 @@ wss.on("connection", (ws) => {
           throw new Error("Instance identity changed");
         peer.target = target;
         bridge.add(target, peerSend);
+        adoptReconnectedTarget(target);
         broadcastState();
       }
       if (message.type === "bridge.response" && peer.target)
@@ -990,11 +1183,23 @@ wss.on("connection", (ws) => {
     peers.delete(ws);
     if (peer.target && bridge.remove(peer.target.instanceId, peerSend)) {
       if (active?.session.target?.instanceId === peer.target.instanceId) {
-        bridge.cancel(active.run.id);
-        finish(
-          "interrupted",
-          "Figma 连接中断，请重新连接并检查已有画布后继续。",
-        );
+        const current = active;
+        if (reconnectGrace) clearTimeout(reconnectGrace.timer);
+        event(current.session, current.run, "status", {
+          message: "等待 Figma 插件重新连接…",
+        });
+        reconnectGrace = {
+          runId: current.run.id,
+          timer: setTimeout(() => {
+            if (active === current) {
+              bridge.cancel(current.run.id);
+              void finish(
+                "interrupted",
+                "Figma 连接中断，请重新连接并检查已有画布后继续。",
+              );
+            }
+          }, 10000),
+        };
       }
     }
     broadcastState();
