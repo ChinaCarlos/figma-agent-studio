@@ -2,6 +2,13 @@
 
 本文件随实际验证更新。自动化协议测试不代表在真实 Figma 中完成了点击、图层移动或绘图验证。
 
+## 2026-12-10：beta.5 发布核验
+
+- 功能与发版提交为 [`5289a1f`](https://github.com/ChinaCarlos/figma-agent-studio/commit/5289a1f7ca01b146fa19b504010cdbc960a2c3ff)，已推送 `main`。GitHub [beta.5 Release](https://github.com/ChinaCarlos/figma-agent-studio/releases/tag/figma-agent-studio-mcp-v0.1.0-beta.5) 指向该提交，包含独立插件 ZIP、`version.json`、`downloads.json` 和 `SHA256SUMS`；未覆盖 beta.3 / beta.4。
+- 授权下载实际返回 328,426 字节，SHA-256 为 `ff4aec54a1b5ea87a862666420afa07af2408449ad47213f765d30f9a2bb4f3f`，与本地构建一致。[GitHub Actions](https://github.com/ChinaCarlos/figma-agent-studio/actions/runs/48488742542) 全量检查、独立包验证与下载校验成功；因 Release 已存在，工作流按约定跳过 npm 发布，不能将 CI 成功当作 npm 发布成功。
+- npm 官方认证后已发布 `figma-agent-studio-mcp@0.1.0-beta.5`，注册表 `beta` 标签指向 beta.5，`latest` 保持 beta.1。公开 tarball 的 SHA-512 与注册表一致，7 项发布文件白名单、内置入口和完整 `version.json` 均与本地构建一致；初次 404 被 CDN 缓存时先通过不复用缓存的下载 URL 完成内容核验；等待缓存过期后，在全新临时目录和 npm 缓存中执行正常 npm exec 安装，实际返回 `0.1.0-beta.5`。
+- 本地 Runtime 已更新至 beta.5；在保留的可见内置预览页刷新后实际显示 `v0.1.0-beta.5`，无选区按钮仍禁用，控制台无错误。Figma 开发插件需重开加载新构建，未代替用户发布 Figma Community 商店更新。
+
 ## 2026-12-10：beta.5 选区引用与节点列表
 
 - `pnpm check` 通过发布元数据校验、类型检查、116 项测试和插件 / Runtime / MCP 构建。新增覆盖草稿恢复、断线恢复时避免覆盖草稿、过期写入拒绝、已删除会话草稿清理，以及引用节点的后代范围与跨页面校验。
