@@ -1,6 +1,6 @@
 # MCP npm 发布指南
 
-独立发布 `packages/mcp`，包名为 `figma-agent-studio-mcp`。主仓库保持 `private: true`，UI、Runtime、用户配置与 Skills 文件不随该包分发。当前版本 `0.1.0-beta.5` 使用 `beta` 标签；从 beta.2 开始，插件、Runtime 与 MCP 采用统一发布版本。
+独立发布 `packages/mcp`，包名为 `figma-agent-studio-mcp`。根 `package.json` 保持 `private: true`（防止误发整个工作区到 npm；GitHub 仓库已公开），UI、Runtime、用户配置与 Skills 文件不随该包分发。当前版本 `0.1.0-beta.5` 使用 `beta` 标签；从 beta.2 开始，插件、Runtime 与 MCP 采用统一发布版本。
 
 ## 发布内容与运行条件
 
@@ -41,7 +41,7 @@ npm whoami --registry=https://registry.npmjs.org/
 pnpm release:mcp
 ```
 
-`release:mcp` 先执行全量检查与独立包验证，再通过已登录的 gh 核验私有 GitHub 插件 ZIP 已可下载且与本地构建的 SHA-256 一致，最后调用 `npm publish`。因此需要先完成文末的 GitHub Release 上传步骤，并确保 gh auth login 已登录有权限的账号；CI 使用 GITHUB_TOKEN，不传给插件。不存在或内容不一致时拒绝发布 npm。当前 `publishConfig.tag` 为 `beta`，客户端建议明确使用 `@beta` 或固定版本。发布后确认注册表结果：
+`release:mcp` 先执行全量检查与独立包验证，再通过已登录的 gh 核验 GitHub 插件 ZIP 已可下载且与本地构建的 SHA-256 一致，最后调用 `npm publish`。因此需要先完成文末的 GitHub Release 上传步骤，并确保 gh auth login 已登录有权限的账号；CI 使用 GITHUB_TOKEN，不传给插件。不存在或内容不一致时拒绝发布 npm。当前 `publishConfig.tag` 为 `beta`，客户端建议明确使用 `@beta` 或固定版本。发布后确认注册表结果：
 
 ```bash
 npm view figma-agent-studio-mcp@0.1.0-beta.5 version bin dist.integrity --registry=https://registry.npmjs.org/
@@ -62,7 +62,7 @@ npx -y figma-agent-studio-mcp@beta --version
 1. 同步修改根 `package.json` 与 `packages/mcp/package.json` 的版本，并在 `packages/mcp/version.json` 数组开头添加新记录；填写组件版本、渠道、日期及中英文说明，保留历史。构建会自动生成 CHANGELOG，不手工维护两份记录。
 2. `pnpm check:release` 校验版本、渠道、数组顺序和发布清单；通过全量检查及独立包验证后，将源码提交并推送到 GitHub。
 3. 配置发布认证后，创建并推送与包版本完全一致的 Git 标签，例如当前版本 `figma-agent-studio-mcp-v0.1.0-beta.5`。
-4. `.github/workflows/release-mcp.yml` 校验标签、重新验证后发布，预发布版本使用 `beta`，正式版本使用 `latest`。当前源码仓库私有，不请求 npm 的公开来源证明；只有源码仓库公开时才启用 `--provenance`。
+4. `.github/workflows/release-mcp.yml` 校验标签、重新验证后发布，预发布版本使用 `beta`，正式版本使用 `latest`。工作流根据仓库可见性决定是否启用 `--provenance`；当前仓库已公开，会请求 npm 来源证明。
 
 发布认证可在 npm 包设置中为 `ChinaCarlos/figma-agent-studio` 的 `release-mcp.yml` 配置 GitHub Actions Trusted Publisher（OIDC）；或在 GitHub Actions Secret 中设置有该包发布权限、符合账号双重认证策略的 `NPM_TOKEN`。不要把 Token 放进工作流或项目 `.npmrc`。首次创建包通常先采用本机登录发布，再为后续版本配置可信发布。
 

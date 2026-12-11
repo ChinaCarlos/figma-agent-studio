@@ -29,3 +29,9 @@
 下拉选择使用 Radix UI React Select（MIT），用于一致的键盘导航、焦点和弹层行为；弹窗使用 Radix UI React Presence（MIT）管理退出动画完成后的卸载。
 
 自定义 API 助手使用 `@napi-rs/keyring` 2.1.2（MIT）访问操作系统凭据服务。该依赖只在本地 Runtime 使用，插件包不包含密钥或原生凭据模块。
+
+## 官网与文档
+
+官网使用 Rspress 2（MIT）、React（MIT）和 Lucide 图标（ISC）。信息组织参考 figma-agent-kit 文档站，首页组件与样式为本项目编写；截图来自本项目已有的 `release-assets/figma-community/` 宣传素材，不使用虚构用户评价或统计数据。第三方库的许可证由各依赖包保留。
+
+官网繁体中文转换使用 OpenCC.js（MIT），并保留代码示例。视觉方向参考 [Anthropic frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) 的指导，鼠标追光交互参考 [Magic UI](https://github.com/magicuidesign/magicui)（MIT）的机制；本项目的 CSS 3D、追光、动效开关与布局独立实现，未拷贝上述组件源码。

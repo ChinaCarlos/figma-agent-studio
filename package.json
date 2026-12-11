@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@10.12.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "tsx scripts/dev.ts",
@@ -22,7 +22,11 @@
     "pack:mcp": "npm pack ./packages/mcp",
     "verify:mcp": "tsx scripts/verify-mcp-package.ts",
     "release:mcp": "pnpm check && pnpm verify:mcp && tsx scripts/verify-plugin-release.ts && npm publish ./packages/mcp --access public --registry=https://registry.npmjs.org/",
-    "pack:plugin": "pnpm build && tsx scripts/package-plugin.ts"
+    "pack:plugin": "pnpm build && tsx scripts/package-plugin.ts",
+    "docs:dev": "pnpm --filter figma-agent-studio-docs dev",
+    "docs:build": "pnpm --filter figma-agent-studio-docs build",
+    "docs:preview": "pnpm --filter figma-agent-studio-docs preview",
+    "docs:check": "pnpm --filter figma-agent-studio-docs typecheck && pnpm docs:build && node scripts/check-docs-site.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.337",
@@ -68,5 +72,15 @@
     "onlyBuiltDependencies": [
       "esbuild"
     ]
+  },
+  "license": "MIT",
+  "description": "Figma design assistant with local AI agents, on-demand skills and an MCP bridge.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChinaCarlos/figma-agent-studio.git"
+  },
+  "homepage": "https://chinacarlos.github.io/figma-agent-studio/",
+  "bugs": {
+    "url": "https://github.com/ChinaCarlos/figma-agent-studio/issues"
   }
 }

@@ -19,7 +19,7 @@
 
 ## 下载与校验
 
-本项目保留为私有仓库。请先在浏览器登录具有 `ChinaCarlos/figma-agent-studio` 仓库访问权限的 GitHub 账号，再打开 Release 下载链接。未登录或未获授权时 GitHub 可能显示 404；下载链接不会携带访问 Token，插件也不会索取或保存 GitHub 凭据。
+项目仓库与 Release 附件已公开，无需具有仓库权限的 GitHub 账号即可下载。请从 [GitHub Releases](https://github.com/ChinaCarlos/figma-agent-studio/releases) 选择对应版本；若显示 404，检查版本标签与文件名是否存在，或返回发布页重新选择。插件不会索取或保存 GitHub Token。
 
 每个 GitHub Release 使用独立版本标签及 ZIP 文件名，历史包不覆盖。Release 同时提供 `version.json`、`downloads.json` 和 `SHA256SUMS`。可将 ZIP 的 SHA-256 与校验文件比较。
 

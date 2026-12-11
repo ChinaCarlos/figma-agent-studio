@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <title>Figma Agent Studio</title>
+  <rect x="10" y="10" width="50" height="50" rx="12" fill="#8138F5"/>
+  <rect x="68" y="10" width="50" height="50" rx="12" fill="#AB7BF5"/>
+  <rect x="10" y="68" width="50" height="50" rx="12" fill="#B991FA"/>
+  <rect x="68" y="68" width="50" height="50" rx="12" fill="#8138F5"/>
+</svg>

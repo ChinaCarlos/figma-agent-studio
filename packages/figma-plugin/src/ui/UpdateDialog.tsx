@@ -181,7 +181,7 @@ export function UpdateDialog({
       {zip && (
         <p className="settings-note">
           {t(
-            "下载需要在浏览器登录有仓库权限的 GitHub 账号。若显示 404，请先确认登录与访问权限。",
+            "插件 ZIP 可从公开发布页下载。若显示 404，请返回发布页检查版本和附件。",
           )}
         </p>
       )}

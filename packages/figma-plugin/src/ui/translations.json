@@ -3814,13 +3814,6 @@
     "ru": "Эта версия пропущена. Вы можете проверить её вручную.",
     "fr": "Cette version est ignorée. Vous pouvez toujours la consulter manuellement."
   },
-  "下载需要在浏览器登录有仓库权限的 GitHub 账号。若显示 404，请先确认登录与访问权限。": {
-    "en": "Sign in to GitHub in your browser with an account that has repository access. If you see 404, check your sign-in and permissions.",
-    "zh-TW": "下載需要在瀏覽器登入有儲存庫權限的 GitHub 帳號。若顯示 404，請先確認登入與存取權限。",
-    "ja": "リポジトリにアクセスできる GitHub アカウントでブラウザーにログインしてください。404 の場合はログインと権限をご確認ください。",
-    "ru": "Войдите в GitHub в браузере с аккаунтом, имеющим доступ к репозиторию. При ошибке 404 проверьте вход и права доступа.",
-    "fr": "Connectez-vous à GitHub dans votre navigateur avec un compte autorisé à accéder au dépôt. En cas de 404, vérifiez votre connexion et vos droits."
-  },
   "引用的 Figma 选区": {
     "en": "Referenced Figma selections",
     "zh-TW": "引用的 Figma 選區",
@@ -4079,5 +4072,12 @@
     "ja": "必要に応じたスキル一覧を準備中…",
     "ru": "Подготовка каталога навыков…",
     "fr": "Préparation du catalogue de compétences…"
+  },
+  "插件 ZIP 可从公开发布页下载。若显示 404，请返回发布页检查版本和附件。": {
+    "en": "Download the plugin ZIP from the public release page. If you see a 404, check the version and assets on that page.",
+    "zh-TW": "外掛 ZIP 可從公開發佈頁下載。若顯示 404，請返回發佈頁檢查版本與附件。",
+    "ja": "プラグインの ZIP は公開リリースページからダウンロードできます。404 が表示された場合は、バージョンと添付ファイルを確認してください。",
+    "ru": "ZIP плагина доступен на открытой странице релиза. При ошибке 404 проверьте версию и файлы на этой странице.",
+    "fr": "Le ZIP du plugin est disponible sur la page publique des versions. En cas d’erreur 404, vérifiez la version et les fichiers sur cette page."
   }
 }

@@ -21,7 +21,7 @@
 
 从 `0.1.0-beta.3` 起，每个 [GitHub Release](https://github.com/ChinaCarlos/figma-agent-studio/releases) 提供对应版本的 `figma-agent-studio-plugin-<版本号>.zip`、`downloads.json` 和 `SHA256SUMS`。旧版本不覆盖；beta.1 / beta.2 没有独立 ZIP。插件下载按钮只打开下载地址，不自动解压或安装。解压替换原插件目录后重新打开即可，详见 [安装说明](plugin-install.md)。
 
-仓库保持私有，只有获授权成员可以下载。请先在浏览器登录有仓库权限的 GitHub 账号；未登录或没有权限时可能显示 404。插件不接收 GitHub Token，链接中也不嵌入凭据。beta.3 只发布了 GitHub ZIP，npm 从 beta.2 升级至 beta.4。
+仓库与插件 ZIP 已公开，可以直接从发布页下载。若直链返回 404，请检查该版本是否已发布及附件名称是否正确。插件不接收 GitHub Token。历史上 beta.3 只发布了 GitHub ZIP，npm 从 beta.2 升级至 beta.4。
 
 提醒状态单独保存在 `settings.json` 的 `updateNotice` 字段，包含版本、是否忽略和下次提醒时间，重装插件后保留。
 

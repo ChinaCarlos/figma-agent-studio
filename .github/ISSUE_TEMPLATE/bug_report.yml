@@ -1,0 +1,39 @@
+name: Bug 反馈
+description: 报告可复现的错误或交互问题
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "请先阅读常见问题。日志与截图需要脱敏；不要上传 API Key、settings.json、.local 或客户资料。安全问题请使用 Security → Report a vulnerability。"
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境与版本
+      description: 系统、Node、插件 / Runtime / MCP 版本、助手类型和安装方式。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开插件开始，列出能够复现问题的最小操作。
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 预期与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 脱敏日志或截图
+      description: 可附 pnpm doctor 结果；请先检查是否包含路径、凭据或私人内容。
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 提交前检查
+      options:
+        - label: 我已搜索已有 Issue，并删除日志、截图中的密钥与敏感内容。
+          required: true

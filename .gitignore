@@ -7,3 +7,18 @@ dist/
 /settings.json
 /settings.json.*.tmp
 *.tgz
+
+# Generated documentation website
+docs-site/doc_build/
+docs-site/.rspress/
+docs-site/pages/guide/
+docs-site/generated/
+docs-site/pages/public/
+
+docs-site/pages/en/
+docs-site/pages/zh-TW/
+docs-site/pages/ja/
+docs-site/pages/ru/
+docs-site/pages/fr/
+
+docs-site/pages/zh/

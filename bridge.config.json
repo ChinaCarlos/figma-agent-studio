@@ -1,5 +1,6 @@
 {
   "host": "127.0.0.1",
   "runtimePort": 21998,
-  "uiPort": 21999
+  "uiPort": 21999,
+  "docsPort": 22000
 }

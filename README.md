@@ -1,116 +1,77 @@
+<div align="center">
+
+<img src="release-assets/figma-community/icon.svg" width="72" height="72" alt="Figma Agent Studio" />
+
 # Figma Agent Studio
 
-中文名称为“原型设计助手”，面向运营、产品和设计人员，在 Figma 中用对话完成设计：输入想法，由本地 Codex、Claude Code、Cursor CLI 或自定义 API 助手结合设计 Skills 生成可编辑页面、弹窗与流程标注，再通过对话继续修改。
+**原型设计助手 · 从想法到可编辑原型 / UI**
 
-这是一个独立的新项目。参考 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit) 的 MCP 与插件执行架构，复用其基础工具代码；设计规则来自 [designer-skills](https://github.com/ChinaCarlos/designer-skills)。来源和许可证见 [第三方说明](docs/third-party.md)。
+为产品、运营和设计人员打造的开源 Figma AI 工作空间。用自然语言描述需求，连接你自己的 AI 助手与设计 Skills，在 Figma 中生成、检查并继续修改。
 
-## 产品边界
+[![Website](https://img.shields.io/badge/官网-使用文档-7357F5)](https://chinacarlos.github.io/figma-agent-studio/)
+[![npm beta](https://img.shields.io/npm/v/figma-agent-studio-mcp/beta?label=MCP%20beta&color=7357F5)](https://www.npmjs.com/package/figma-agent-studio-mcp)
+[![CI](https://github.com/ChinaCarlos/figma-agent-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/ChinaCarlos/figma-agent-studio/actions/workflows/ci.yml)
+[![Pages](https://github.com/ChinaCarlos/figma-agent-studio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/ChinaCarlos/figma-agent-studio/actions/workflows/deploy-pages.yml)
+[![MIT License](https://img.shields.io/badge/License-MIT-222222)](LICENSE)
 
-- UI 专注 AI 聊天、任务计划、公开思考摘要、执行记录、设计结果和连接设置。
-- 保留独立的 Figma 插件与 MCP Server；外部 Agent 可以操作同一个插件。
-- 不提供图层命名、智能分组两个独立功能。
-- 切图、截图和文件导出通过 MCP 提供，UI 没有导出入口。
-- 默认交互产物是静态、可编辑的箭头和文字；不自动创建可点击原型。
-- 公开推理摘要是否出现取决于模型与服务。界面不伪造内部思考过程。
+[快速开始](docs/quick-start.md) · [使用文档](https://chinacarlos.github.io/figma-agent-studio/zh/guide/quick-start.html) · [插件下载](https://github.com/ChinaCarlos/figma-agent-studio/releases) · [反馈问题](https://github.com/ChinaCarlos/figma-agent-studio/issues/new/choose) · [参与贡献](CONTRIBUTING.md)
 
-## 启动
+</div>
 
-需要 Node.js 22+、pnpm 10、Git。模型可选择已安装并登录的 Codex、Claude Code、Cursor Agent CLI，也可在设置中添加兼容 OpenAI Chat Completions 的 API 助手。CLI 沿用本机认证与代理；自定义助手使用单独保存的配置和密钥。
+![Figma Agent Studio 对话设计界面](release-assets/figma-community/carousel-01-home.png)
+
+> 项目处于 Beta 阶段。上图为已发布版本的演示截图；主分支会继续迭代，界面与技能数量以实际版本为准。模型服务需要你自己的账号或 API 配置。
+
+## 可以做什么
+
+| 场景           | 能力                                                                |
+| -------------- | ------------------------------------------------------------------- |
+| 从需求开始     | 先讨论方案，或直接生成原生可编辑的 Figma 页面、弹窗与组件           |
+| 选择输出效果   | 灰度原型用于结构评审，彩色 UI 用于配色、字体和图标的进一步设计      |
+| 继续改设计     | 引用选中图层，附上截图或文件，在当前对话中描述局部修改              |
+| 讲清交互       | 用可编辑的静态箭头与文字标注页面和弹窗流转                          |
+| 使用自己的 AI  | Codex、Claude Code、Cursor Agent CLI，以及多个兼容 API 的自定义助手 |
+| 使用自己的规范 | GitHub 技能索引、按需下载、本地缓存，也支持上传 SKILL.md / ZIP      |
+| 接入外部工具   | 独立 MCP Server 提供 Figma 读取、编辑、截图和导出能力               |
+| 日常工作       | 会话分组与批量管理、14 套主题、6 种界面语言、可伸缩窗口及 mini 模式 |
+
+静态流程标注不等于可点击的 Figma 原型。AI 输出仍需设计评审；插件展示真实运行事件和模型提供的公开摘要，不展示或虚构内部思考过程。
+
+## 快速开始
+
+需要 **Node.js 22.12+、pnpm 10、Git、Figma Desktop**。选择并登录一个支持的 CLI（默认 Codex），或者启动后在设置里添加自己的 API 助手。
 
 ```bash
-pnpm install
+git clone https://github.com/ChinaCarlos/figma-agent-studio.git
+cd figma-agent-studio
+pnpm install --frozen-lockfile
 pnpm build
 pnpm start
 ```
 
-本地服务默认地址为 `http://127.0.0.1:21998`。打开此地址可以预览 React 聊天界面；浏览器不直接拥有 Figma 画布权限。
+1. 保持终端中的 Runtime 运行，默认地址为 `http://127.0.0.1:21998`。
+2. 在 Figma Desktop 中选择 **Plugins → Development → Import plugin from manifest**，导入 `dist/plugin/manifest.json`。
+3. 打开 **Figma Agent Studio**，检查顶部助手与 Figma Bridge 状态。
+4. 在“设置 → AI 助手”检查登录和模型；在“Skills 技能库”建立索引。
+5. 选择“生成到 Figma”和“彩色 UI”或“纯原型”，描述需求并发送。
 
-网页和 Figma 插件启动后自动连接本地服务，无需填写配对码。CLI 的模型认证由对应 CLI 处理；API 助手的请求由本地 Runtime 发起。
+已有 Runtime 的用户，也可从 [Releases](https://github.com/ChinaCarlos/figma-agent-studio/releases) 下载构建好的插件 ZIP。**ZIP 仅包含插件，npm 包仅包含 MCP 适配器，两者都不能代替 Runtime。** 详细步骤见 [快速开始](docs/quick-start.md) 和 [插件安装与更新](docs/plugin-install.md)。浏览器预览只显示聊天界面，编辑画布仍需要打开 Figma 插件。
 
-“通用”集中设置语言、插件窗口大小与主题；外观不再单列。
+## 一套画布，连接自己的助手
 
-顶部统一显示当前助手与 Figma Bridge 状态。“MCP 配置”查看本地服务和画布；“AI 助手”设置集中展示三个 CLI 的安装、登录和模型检查状态，支持重新检测、选择新对话默认引擎与填写高级可执行文件路径。“可启动”不等于模型一定可用，实际模型检查失败或需要登录会明确显示。
+```text
+Figma 插件（React 对话 UI + 画布执行）
+                    ↕ 本机连接
+本地 Runtime（会话 / Skills / 配置 / 任务范围）
+       ↕                  ↕                  ↕
+Codex / Claude / Cursor   自定义 API 助手      外部 MCP 客户端
+```
 
-“AI 助手”还支持添加、编辑和删除多个自定义 API 助手。名称由用户填写，最多 6 个字符；填写 Base URL、API Key 和模型后可测试真实回复、流式输出及工具调用。密钥保存在本机系统密钥库，公开配置保存在服务安装目录的 `settings.json`。详细用法、图片支持与上下文限制见 [自定义 API 助手](docs/custom-api-assistants.md)。
+CLI 引擎使用各自的官方协议与本机认证，互不共享原生会话 ID；API 助手由 Runtime 调用用户配置的地址。普通设置在服务目录 `settings.json`，会话与 Skills 在 `.local/`，自定义 API Key 在操作系统凭据服务。模型调用会按所选服务发送任务上下文，详见 [数据与安全](SECURITY.md)。
 
-输入框右下方依次选择引擎、模型与推理强度。默认助手、各助手的模型与强度选择以及 CLI 路径统一保存在服务安装目录的 `settings.json`，插件和网页读取同一份配置。模型列表来自各 CLI 原生协议，Cursor 将强度编码为模型变体，不展示不受支持的独立强度控件。运行时暂时锁定切换，停止后可修改。
+## 外部 MCP 接入（可选）
 
-已有对话切换助手，会先确认并创建关联对话，复制最近对话摘要和附件，沿用目标设计；保留原对话，不复用其他引擎的原生会话 ID。CLI 续聊使用原生上下文；API 助手由本地 Runtime 管理有界对话历史。更多实现与版本限制见 [多引擎说明](docs/multi-engine.md)。
-
-## 在 Figma 使用
-
-1. 在 Figma Desktop 打开要编辑的设计文件。
-2. 选择开发插件的“从 manifest 导入”，选择本项目的 `dist/plugin/manifest.json`。
-3. 打开 **Figma Agent Studio**，插件会自动连接已启动的本地服务。
-4. 确认顶部显示正确的文件和页面。
-5. 选择“生成到 Figma”，再选择“生成效果”：默认彩色 UI，也可切换纯原型；输入需求并发送。只讨论方案时选择“仅规划”。
-
-**纯原型**生成灰度结构、真实文案和流程说明；**彩色 UI**增加统一配色、字体层级、可编辑矢量图标和视觉检查。生成效果会保存，并随每轮任务记录，独立于聊天主题和“仅规划 / 生成到 Figma”。
-
-模式采用并排按钮，旁边显示当前模式的作用；未连接 Figma 时禁用生成。外观设置提供 14 套主题：极简白（首次默认）、深夜黑，以及火花橙、热力红、电光紫、晴空青、青柠绿、跃动蓝、薄荷绿、甜莓粉、星河靛、日光金、珊瑚橘和曜石墨。拖动插件右下角可调整宽高；也可使用紧凑 / 宽屏预设，或聚焦缩放柄后用方向键微调（Shift 加快）。主题、语言、生成效果、任务模式和窗口尺寸会在下次打开时恢复；统一从服务安装目录的 `settings.json` 恢复，不再读写浏览器或 Figma 的旧配置缓存。窄窗口将历史记录收进抽屉，支持关闭按钮、外侧遮罩和 Escape。
-
-界面默认英语，设置中可切换简体中文、繁體中文（台灣）、日本語、Русский、Français。语言影响控件、说明、日期格式和内置建议，不翻译既有用户消息、模型回复或 Skills 原文。弹窗支持进出动画，设置 Tab 有滑动选中背景和内容淡入；系统减少动态效果时关闭动画。顶部助手和 Bridge 状态点独立于主题，成功为绿色、未连接或异常为红色。
-
-点击顶部右侧的 mini 模式按钮，可将插件收为 400 × 52 的状态栏，只保留名称、助手 / Bridge 状态和恢复按钮；任务进行时显示实际进度或待确认状态。再次点击恢复按钮回到原来的窗口宽高。切换不会关闭 Bridge、停止任务或清空对话及输入草稿；模式会在下次打开时恢复。网页预览显示同样的状态栏，但不会改变浏览器窗口大小。
-
-生成时保持插件打开。停止任务会终止后续操作，已经写入的图层保留；插件断开后等待同一文件、同一页面重新连接，超过 10 秒仍未恢复则中止任务。断开时正在执行的画布调用可能返回失败，Agent 必须回读后继续，不盲目重试。切换页面不会把后续内容自动写到新页面。
-
-### 引用当前选中的图层
-
-在 Figma 中选中图层，点击插件输入框工具栏的“添加当前 Figma 选区”按钮。没有选中图层时按钮置灰，悬浮或键盘聚焦会提示先选择图层；有选区且连接就绪时，按钮使用主题高亮色。选中一个节点时点击直接添加；选中多个时点击展开节点列表，可逐项勾选、全选或清空，再点击“添加到对话”。列表显示节点名称、类型与 ID，重名图层也可区分；切换页面、会话或画布选区时关闭列表，避免误加旧选区。列表支持 Escape 关闭、键盘操作与外侧点击关闭。插件不再提供右键菜单中的添加入口。
-
-添加后选区作为固定引用放在输入框上方。可以展开查看捕获时的预览和节点清单、定位原图层、移除引用。预览可能包含父容器中的周边内容，但修改范围仅包含明确引用的节点及其子图层。继续选择其他图层不会替换已添加的引用；同一组选区重复添加会刷新该引用。每条消息最多 4 组选区，每组最多 32 个节点。超过 32 个时需在列表中手动选择，不能直接全选；多选无法找到合适预览容器时，仍保留结构信息。
-
-添加选区不会发送消息或自动修改画布。填写修改要求再发送，Runtime 会重新检查文件、页面及节点是否存在；局部修改支持设计师原有图层，限制为指定节点和子图层的属性修改，不允许通过整页重生成、删除或重新挂载扩大范围。只规划模式使用已捕获的摘要，不访问或修改实时画布。预览用于界面查看，模型接收节点 ID、路径和结构摘要，视觉模型通过现有截图工具按需读取最新效果；不会把预览伪装成已完成的视觉检查。
-
-任务运行中可用选区按钮准备下一轮引用，不重启 Bridge、不改变当前任务范围。重新打开插件时依靠 Runtime 恢复对话、输入、附件及引用。草稿作为对话数据保存在 `.local/composer-drafts.json`，不写入普通配置 `settings.json`；永久删除对话时清理关联草稿。两个窗口同时编辑同一草稿时会拒绝过期写入并提示，不静默覆盖。
-
-## Skills 技能库
-
-在设置中打开 **Skills 技能库**。默认配置 [designer-skills](https://github.com/ChinaCarlos/designer-skills) 与 [UI UX Pro Max Skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 两个来源地址，不随项目内置任何技能正文。
-
-- **在线索引**：点击“建立索引”，或由 Agent 首次检索时自动建立。读取名称、用途、路径与提交版本，并展开市场清单中的关联仓库。当前默认集合实际索引到 276 个技能（2026-12-08），数量随远端内容变化。
-- **按需缓存**：任务开始只预读轻量 `prototype-strategy`，提供候选技能的名称、用途和版本。Agent 根据需求与当前阶段主动读取相关正文，不固定加载 6 / 10 个技能，也不自动加载 Pro Max quick-reference。首次读取时下载该技能目录与仓库根许可证。之后复用本地缓存；会话中展示实际读取的技能名称。
-- **手动下载**：展开技能目录，搜索并下载单个技能，或点击“下载全部”提前缓存整个来源。
-- **手动更新**：点击“更新索引”获取最新版本。新版本在下次使用时下载，也可再次点击“下载全部”。不会定时自动更新；正在运行的任务继续使用自己的版本。
-- **自定义来源**：输入 GitHub 公开仓库 HTTPS 地址，可指定分支、标签、提交及子目录。支持普通 `SKILL.md` 目录与 Claude 插件市场清单。可以启用、停用或移除来源。
-- **本地上传**：在“添加技能来源”中切到“本地上传”，选择 `SKILL.md` 或 ZIP，确认导入。ZIP 可包含多个技能目录和 references / assets / scripts 等资源；上传最多 10 MB，解压后最多 25 MB、1000 个文件和目录。导入成功自动启用，AI 通过同一套搜索与读取工具按需调用。
-- **格式说明**：悬浮、聚焦或点击上传入口旁的“格式说明”，查看标准目录树、英文 YAML 与指令模板。`SKILL.md` 须使用 UTF-8，包含有效的 `name`、`description` 和正文，单份最多 512 KB；ZIP 内按标准大小写命名，引用使用相对路径。
-- **本地卸载**：可停用或查看已安装技能目录；点击“卸载”后需再次确认，删除导入副本且不改动原始文件。正在运行的 Studio 任务引用此包时拒绝卸载，任务结束后重试。更新本地包请卸载旧版后重新上传，重复的同内容包会提示。
-
-索引及缓存保存在 `.local/skills/`，本地导入副本位于其 `imports/` 子目录，不进入 Git、不写全局 Codex Skills。GitHub 不可达时，可继续使用已有索引、完整缓存和已导入的技能；未缓存的远程技能仍需下载，模型接口始终需要可用。索引失败保留上次可用版本，下载失败不会把不完整目录标记为已缓存。移除 GitHub 来源保留旧缓存，避免影响正在进行的任务；本地技能包卸载则清理其导入文件。
-
-基础能力如何组合、适配来源与验证方法见 [基础设计工作流](docs/foundation-design.md)。本地导入同名技能优先进入启动推荐目录，便于在发布 GitHub 前验证；正式使用远端更新时需移除旧的本地预览包。
-
-索引阶段需要在线读取 `SKILL.md` 的元信息，传输时会收到正文，但不会持久化或向模型注入全部正文。技能目录内文件随技能缓存；目录外参考文件由 Agent 按需读取同一仓库、同一版本。下载不执行脚本、不安装依赖；技能依赖的第三方工具不保证在当前 Agent 中可用。当前不支持私有仓库认证或 GitHub Enterprise。
-
-UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，按任务读取正文和参考文件。新增 `search_ui_ux_pro_max` 提供配色、风格、字体、图标、产品模式及 UX 的只读检索，使用固定版本 CSV 和宿主关键词排序，不执行远程脚本，也不等同于上游 Python 生成器。仅在具体的配色、字体或产品模式问题未解决时检索；已有用户规范或明确视觉方向时无需调用。可以在设置中停用、移除和手动更新，不会在移除后自动添加回来。
-
-输入框下方采用紧凑单排工具栏，依次放置附件、任务模式、生成效果选择、引擎、模型、推理强度与发送；控件高度约 28px，空间不足时换行，窄窗口隐藏辅助文案。模式说明仅使用柔和提示文字色，无底色、边框或图标。生成效果、目标文件与分组选择共用下拉组件，支持方向键、Enter、Escape、自动避让和选中标记。
-
-产品面向产品、运营与设计，副标题为“从想法到可编辑原型/UI”，工作空间入口为“原型 / UI 设计”。入口显示版本号与发布阶段，当前为 `v0.1.0-beta.5 · Beta 测试版`。版本号读取 `package.json`，发布阶段由版本号推导。
-
-## 整理对话
-
-“最近的对话”右侧提供新建分组和批量管理入口。批量操作固定在列表底部，删除使用红底白字；成功删除后自动退出勾选模式，恢复普通列表，失败时保留选择和错误提示。分组支持重命名、折叠与展开；进入批量管理后可勾选对话，批量移动到指定分组或删除。
-
-删除前弹窗展示所选对话、数量与影响，二次确认后按所属引擎清理本地原生会话，再清理上传附件、本地任务文件和聊天记录。Codex 使用 `thread/delete`；Claude Code 使用 SDK 的本地 `deleteSession`；Cursor ACP 会话位于独立任务目录，随任务目录清理。不声称清除服务商云端数据或所有全局缓存。删除后无法恢复；失败的条目保留并提示重试。旧版回收站只在仍有旧数据时显示，可恢复或明确永久删除。删除分组仅将对话移回未分组。运行中的对话不可删除，所有操作都不会删除 Figma 图层。分组及归属由本地服务持久化并同步到已连接客户端，兼容原有历史数据。
-
-## 图片、附件与运行进度
-
-输入框支持文件选择、拖入文件和粘贴图片，发送前可预览和移除。每条消息最多 8 个附件，单个最多 10 MB，合计最多 25 MB。图片支持 PNG、JPEG、WebP，并作为所选 CLI 的原生图片输入；普通文件保存在会话工作目录，由 Agent 按需读取。具体文档格式能否解析取决于本机工具，无法读取时会反馈实际错误。
-
-运行时 助手标识有加载动画，输入框上方持续显示真实阶段和已用时间；对话中可展开公开摘要、工具记录和文件变化。等待权限或补充信息时显示“等待你的确认”。
-
-## 版本更新
-
-打开插件后，在首次连接本地 Runtime 时自动检查 npm 更新；“设置 → 通用 → 版本更新”支持手动检查、各组件版本、更新说明与历史记录。检查结果保存在 `settings.json`，失败保留上次结果并标注。详情见 [版本检查与更新](docs/updates.md)。
-
-## 独立 MCP 接入
-
-独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，当前版本为 `0.1.0-beta.5`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](docs/mcp-release.md)。
-
-外部客户端可使用以下配置，无需指定 MCP 脚本的本机绝对路径：
+插件内的助手会自动接入设计工具。只有在外部 Codex、Claude Code 或 Cursor 中使用这套 Figma 工具时，才需要手动配置 MCP：
 
 ```json
 {
@@ -123,44 +84,49 @@ UI UX Pro Max 首次使用下载完整技能目录、设计数据及许可证，
 }
 ```
 
-可直接打开“设置 → MCP 配置 → 安装 MCP Server”，选择 Codex、Claude Code 或 Cursor：前两者复制安装命令，Cursor 复制 JSON；也可复制英文安装提示词交给对应 AI 助手检查并安装。配置统一使用 `npx -y figma-agent-studio-mcp@beta`，自动携带当前 Runtime 的 `FIGMA_STUDIO_PORT`，不再依赖本机 MCP 构建脚本的绝对路径。Windows 自动使用 `cmd /c npx`。剪贴板不可用时提供可选中的内容以便手动复制。插件内部助手自动接入，无需重复安装。
+先启动 Runtime、打开插件，再启动 MCP 客户端。Windows、自定义端口与各客户端安装命令见 [MCP 安装说明](packages/mcp/README.md)。
 
-需要 Node.js 22+（含 npm / npx）；首次启动需联网下载包及依赖。先启动本地服务并连接 Figma 插件，然后在本机终端配置外部客户端：
+## 文档导航
+
+官网默认英文与暗黑主题，支持六种语言、功能截图预览与全文搜索；可切换中文阅读。
+
+| 入门与使用                             | 配置与扩展                                       | 开发与维护                            |
+| -------------------------------------- | ------------------------------------------------ | ------------------------------------- |
+| [快速开始](docs/quick-start.md)        | [多引擎](docs/multi-engine.md)                   | [贡献指南](CONTRIBUTING.md)           |
+| [完整使用手册](docs/user-guide.md)     | [自定义 API 助手](docs/custom-api-assistants.md) | [开发指南](docs/development.md)       |
+| [使用场景与提示示例](docs/examples.md) | [Skills 使用指南](docs/skills.md)                | [架构与数据流](docs/architecture.md)  |
+| [常见问题](docs/faq.md)                | [本地配置与备份](docs/settings.md)               | [官网与自动部署](docs/website.md)     |
+| [插件安装](docs/plugin-install.md)     | [版本检查与更新](docs/updates.md)                | [发布 MCP / ZIP](docs/mcp-release.md) |
+
+## 开发
 
 ```bash
-codex mcp add figma_studio -- npx -y figma-agent-studio-mcp@beta
-claude mcp add --scope user --transport stdio figma_studio -- npx -y figma-agent-studio-mcp@beta
+pnpm dev          # Runtime + 插件 UI 开发服务
+pnpm check        # 发布元数据、类型、测试与产品构建
+pnpm doctor       # 环境与 CLI 检查
+pnpm docs:dev     # 官网与文档（端口来自 bridge.config.json）
+pnpm docs:check   # 官网类型、构建与静态链接检查
 ```
 
-已有同名 `figma_studio` 时只更新该项，保留其他服务器。上面是不带自定义端口的示例；修改过端口时优先使用插件内生成的命令 / JSON。npm 入口使用构建时嵌入的默认端口，可通过 `FIGMA_STUDIO_PORT` 或 `--port` 修改连接端口。开发者仍可使用源码构建的 `node dist/mcp/index.js`，该入口默认读取本项目 `bridge.config.json`。
+运行 `pnpm dev` 前停止占用同一端口的 Runtime。Figma 主线程变更后需要重新构建并打开插件；网页交互测试不能替代实际画布验收。
 
-由本项目启动的 Agent 会自动使用本地构建并携带内部任务凭据，用户无需配置。生成模式中的本会话页面与流程标注按任务授权执行；其他需确认的 MCP 操作会显示“允许本次 / 拒绝”。复制安装内容本身不会执行安装，也不改写全局 CLI 模型或 MCP 配置。各协议的接入与限制见多引擎说明。
-
-原有读取、创建、修改、组合、截图和导出工具继续保留。新增 `apply_design`、`read_design`、`refresh_annotations`、`set_node_locked`，以及 `search_design_skills`、`read_design_skill`。技能工具不依赖 Figma 画布连接，可用于仅规划模式。基本图层分组工具属于绘图能力，不对应独立的“智能分组”产品入口。
-
-## 开发与检查
-
-```bash
-pnpm dev        # 本地服务 + UI 开发预览（21999）
-pnpm check      # 类型检查、协议测试、生产构建
-pnpm doctor    # 检查 Node、三种 CLI、构建与服务
+```text
+packages/
+  figma-plugin/   Figma 主线程与 React UI
+  runtime/        本地服务、会话与各 Agent 适配器
+  mcp/            可独立发布的 stdio MCP
+  shared/         共享协议与类型
+docs/            中文使用与开发文档（唯一正文来源）
+docs-site/       Rspress 官网、主题与页面入口
+scripts/         构建、校验、发布与文档同步
+tests/           自动化测试
+vendor/          上游来源与许可证
 ```
 
-`pnpm dev` 前先停止已有服务，避免占用同一端口。Figma 主线程改动需要重新运行 `pnpm build` 并重开插件。浏览器 UI 检查不代替真实 Figma 绘图验收。
+欢迎提交问题、改进文档或贡献代码。请先阅读 [贡献指南](CONTRIBUTING.md) 与 [社区行为约定](CODE_OF_CONDUCT.md)；安全问题请按 [安全政策](SECURITY.md) 私下报告。当前规划见 [路线图](docs/roadmap.md)，验证范围见 [验证记录](docs/verification.md)。
 
-## 项目文档
+## 许可证与致谢
 
-- [产品需求与验收](docs/requirements.md)
-- [架构与数据流](docs/architecture.md)
-- [开发路线](docs/roadmap.md)
-- [验证记录](docs/verification.md)
-- [MCP npm 发布指南](docs/mcp-release.md)
-- [Figma Community 发布介绍与素材](docs/figma-community.md)
-- [版本检查与更新](docs/updates.md)
-- [界面设计与交互约定](docs/ui-design.md)
+本项目采用 [MIT License](LICENSE)。保留 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit) 的基础桥接代码与版权声明；设计技能来源包括 [designer-skills](https://github.com/ChinaCarlos/designer-skills) 和 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)。Skills 按需下载，不随插件内置。官网使用 [Rspress](https://rspress.rs/)，结构参考 figma-agent-kit 文档站；其他依赖与复用范围见 [第三方说明](docs/third-party.md)。
 
-`.local/` 保存任务记录和 Agent 工作目录，已加入 Git 忽略规则。不会写入或提交模型认证文件。
-
-普通配置的字段、保存规则与数据边界见 [本地配置](docs/settings.md)。Skills 的来源、索引与文件继续使用 `.local/skills/`；会话及附件仍在 `.local/`，不放入 `settings.json`。
-
-从 beta.3 起，新版本会在空闲时弹窗提醒，支持下载插件 ZIP、稍后提醒及忽略此版本。每版 ZIP 在 [GitHub Releases](https://github.com/ChinaCarlos/figma-agent-studio/releases) 独立保留，安装方式见 [插件安装与更新](docs/plugin-install.md)。
+本项目是社区项目，与 Figma、OpenAI、Anthropic 或 Cursor 无官方隶属关系。
