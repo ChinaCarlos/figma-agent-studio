@@ -43,6 +43,7 @@ export function SitePreferences() {
     <div className="site-preferences">
       <select
         aria-label="Language"
+        disabled={!mounted}
         value={lang}
         onChange={(event) => switchLanguage(event.target.value)}
       >
@@ -54,6 +55,7 @@ export function SitePreferences() {
       </select>
       <button
         type="button"
+        disabled={!mounted}
         aria-label={
           displayedTheme === "dark"
             ? "Switch to light theme"
