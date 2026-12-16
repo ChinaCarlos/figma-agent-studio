@@ -1,3 +1,4 @@
+import { settingsOf } from "./design-system.js";
 import {
   createServer,
   type IncomingMessage,
@@ -82,7 +83,7 @@ import {
   mergePreferences,
   preferencesPatchSchema,
 } from "../../shared/src/settings.js";
-import { selectionSnapshot } from "./preview/source.js";
+import { captureImages, selectionSnapshot } from "./preview/source.js";
 import { PreviewManager } from "./preview/manager.js";
 import { createPreviewApi } from "./preview/api.js";
 const local = join(root, ".local");
@@ -156,6 +157,24 @@ const previewApi = createPreviewApi(previews, {
   locale: () => settings.read("preferences").language,
   valid: (r) => active?.run === r && !active.finishing,
   event,
+  patch: async (s, r, input, dry) => {
+    const target = await resolveTaskTarget(s, r);
+    if (!target?.designSystemVersion)
+      throw Error("Reopen the updated Figma plugin to patch a managed design");
+    if (active?.run !== r || active.finishing) throw Error("Task ended");
+    return bridge.request(
+      target,
+      "studio.patch",
+      [],
+      {
+        designId: r.project!.designId,
+        input,
+        dry,
+        system: settingsOf(previews.systems.current(r)!),
+      },
+      r.id,
+    );
+  },
   snapshot: async (s, r, previous) => {
     if (!s.target) throw Error("No Figma target");
     const target = r
@@ -180,13 +199,29 @@ const previewApi = createPreviewApi(previews, {
     }
     if (target.previewSnapshotVersion !== 1)
       throw Error("请重新打开新版 Figma 插件后再生成交互预览。");
-    return bridge.request(
-      target,
-      "studio.snapshot",
-      [],
-      { designId: s.designId },
-      r?.id,
-    );
+    const snapshot: import("../../shared/src/preview.js").PreviewSnapshot =
+      await bridge.request(
+        target,
+        "studio.snapshot",
+        [],
+        { designId: s.designId },
+        r?.id,
+      );
+    const assets = new Map<string, string>();
+    for (const screen of snapshot.design.screens) {
+      function visit(n: import("../../shared/src/index.js").DesignNode) {
+        const key = screen.key + "/" + n.key;
+        if (n.imageHash && snapshot.ids?.[key])
+          assets.set(key, snapshot.ids[key]);
+        n.children?.forEach(visit);
+      }
+      screen.children.forEach(visit);
+    }
+    if (assets.size)
+      snapshot.images = await captureImages(assets, (tool, nodes, params) =>
+        bridge.request(target, tool, nodes, params, r?.id),
+      );
+    return snapshot;
   },
 });
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
@@ -341,6 +376,7 @@ async function body(req: IncomingMessage) {
 const targetSchema = z.object({
   scopedEditsVersion: z.literal(1).optional(),
   selectionContextVersion: z.literal(1).optional(),
+  designSystemVersion: z.literal(1).optional(),
   previewSnapshotVersion: z.literal(1).optional(),
   previewSelectionVersion: z.literal(1).optional(),
   instanceId: z.string().min(1).max(100),
@@ -864,7 +900,12 @@ const server = createServer(async (req, res) => {
         throw Error(
           "本轮已限定选区，请使用节点属性工具局部修改；不能重建、删除或修改其他图层。",
         );
+      if (rpc.tool === "studio.patch")
+        throw Error("Patch via the scoped design tools");
       const params = { ...rpc.params };
+      const system = scope && previews.systems.current(scope.run);
+      if (rpc.tool === "apply_design" && system && target.designSystemVersion)
+        params.system = settingsOf(system);
       if (
         ["apply_design", "read_design", "refresh_annotations"].includes(
           rpc.tool,
@@ -896,6 +937,10 @@ const server = createServer(async (req, res) => {
         hasCanvasWrite(scope.run)
       )
         event(scope.session, scope.run, "canvas.checked", { tool: rpc.tool });
+      if (scope && scopes.has(token) && rpc.tool === "apply_design" && system) {
+        previews.systems.commit(scope.session.id, scope.run);
+        event(scope.session, scope.run, "design.applied", system);
+      }
       if (scope && scopes.has(token) && !READ_TOOLS.has(rpc.tool))
         event(scope.session, scope.run, "canvas", {
           tool: rpc.tool,

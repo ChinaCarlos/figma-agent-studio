@@ -2,6 +2,12 @@ import { t } from "./i18n";
 import type { PreviewReport } from "../../../shared/src/preview-report";
 
 const labels: Record<string, string> = {
+  get_design_contract: "读取项目设计规范",
+  update_design_contract: "调整项目设计规范",
+  inspect_design_styles: "统计画面样式",
+  get_component_specs: "读取组件样式",
+  preview_design_changes: "预检图层改动",
+  apply_design_patch: "局部更新图层",
   begin_design_task: "确定项目和交付内容",
   get_preview_status: "检查已有预览和服务",
   inspect_preview_source: "识别选区中的画板",

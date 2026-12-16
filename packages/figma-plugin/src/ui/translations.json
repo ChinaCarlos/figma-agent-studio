@@ -5724,5 +5724,159 @@
     "ja": "静的検査のみです。操作はプレビューで確認してください。",
     "ru": "Проверены только привязки. Проверьте действия в предпросмотре.",
     "fr": "Seules les liaisons sont vérifiées. Testez les interactions dans l’aperçu."
+  },
+  "项目设计规范": {
+    "en": "Project design system",
+    "zh-TW": "專案設計規範",
+    "ja": "プロジェクトのデザイン規約",
+    "ru": "Дизайн-система проекта",
+    "fr": "Système graphique du projet"
+  },
+  "用户指定": {
+    "en": "User",
+    "zh-TW": "使用者指定",
+    "ja": "ユーザー指定",
+    "ru": "Пользователь",
+    "fr": "Utilisateur"
+  },
+  "设计稿": {
+    "en": "Design",
+    "zh-TW": "設計稿",
+    "ja": "デザイン",
+    "ru": "Макет",
+    "fr": "Maquette"
+  },
+  "项目规范": {
+    "en": "Project",
+    "zh-TW": "專案規範",
+    "ja": "プロジェクト",
+    "ru": "Проект",
+    "fr": "Projet"
+  },
+  "AI 推断": {
+    "en": "AI estimate",
+    "zh-TW": "AI 推斷",
+    "ja": "AI 推定",
+    "ru": "Оценка ИИ",
+    "fr": "Estimation IA"
+  },
+  "参考截图": {
+    "en": "Screenshot",
+    "zh-TW": "參考截圖",
+    "ja": "スクリーンショット",
+    "ru": "Снимок",
+    "fr": "Capture"
+  },
+  "基础值": {
+    "en": "Default",
+    "zh-TW": "基礎值",
+    "ja": "既定値",
+    "ru": "По умолчанию",
+    "fr": "Par défaut"
+  },
+  "紧凑工作区": {
+    "en": "Compact workspace",
+    "zh-TW": "緊湊工作區",
+    "ja": "コンパクトな作業領域",
+    "ru": "Компактная панель",
+    "fr": "Espace compact"
+  },
+  "移动端内容页": {
+    "en": "Mobile editorial",
+    "zh-TW": "行動版內容頁",
+    "ja": "モバイル記事",
+    "ru": "Мобильная страница",
+    "fr": "Page mobile"
+  },
+  "活动页": {
+    "en": "Campaign",
+    "zh-TW": "活動頁",
+    "ja": "キャンペーン",
+    "ru": "Акция",
+    "fr": "Campagne"
+  },
+  "响应式网页": {
+    "en": "Responsive web",
+    "zh-TW": "響應式網頁",
+    "ja": "レスポンシブ Web",
+    "ru": "Адаптивный сайт",
+    "fr": "Web adaptatif"
+  },
+  "圆角": {
+    "en": "Radius",
+    "zh-TW": "圓角",
+    "ja": "角丸",
+    "ru": "Радиус",
+    "fr": "Rayon"
+  },
+  "本次变更": {
+    "en": "Changed",
+    "zh-TW": "本次變更",
+    "ja": "変更内容",
+    "ru": "Изменения",
+    "fr": "Modifications"
+  },
+  "规范差异": {
+    "en": "Conflicting values",
+    "zh-TW": "規範差異",
+    "ja": "値の競合",
+    "ru": "Конфликты",
+    "fr": "Valeurs en conflit"
+  },
+  "参数与来源": {
+    "en": "Tokens and sources",
+    "zh-TW": "參數與來源",
+    "ja": "トークンと出所",
+    "ru": "Параметры и источники",
+    "fr": "Valeurs et sources"
+  },
+  "复制规范 JSON": {
+    "en": "Copy design JSON",
+    "zh-TW": "複製規範 JSON",
+    "ja": "規約 JSON をコピー",
+    "ru": "Скопировать JSON",
+    "fr": "Copier le JSON"
+  },
+  "读取项目设计规范": {
+    "en": "Read project design system",
+    "zh-TW": "讀取專案設計規範",
+    "ja": "プロジェクトのデザイン仕様を確認",
+    "ru": "Прочитать спецификацию проекта",
+    "fr": "Lire les règles du projet"
+  },
+  "调整项目设计规范": {
+    "en": "Adjust project design system",
+    "zh-TW": "調整專案設計規範",
+    "ja": "デザイン仕様を調整",
+    "ru": "Изменить спецификацию проекта",
+    "fr": "Ajuster les règles du projet"
+  },
+  "统计画面样式": {
+    "en": "Inspect design styles",
+    "zh-TW": "統計畫面樣式",
+    "ja": "画面スタイルを集計",
+    "ru": "Изучить стили макета",
+    "fr": "Analyser les styles"
+  },
+  "读取组件样式": {
+    "en": "Read component styles",
+    "zh-TW": "讀取元件樣式",
+    "ja": "コンポーネントのスタイルを確認",
+    "ru": "Прочитать стили компонентов",
+    "fr": "Lire les styles de composants"
+  },
+  "预检图层改动": {
+    "en": "Check layer changes",
+    "zh-TW": "預檢圖層變更",
+    "ja": "レイヤーの変更を確認",
+    "ru": "Проверить изменения слоёв",
+    "fr": "Vérifier les modifications des calques"
+  },
+  "局部更新图层": {
+    "en": "Update affected layers",
+    "zh-TW": "局部更新圖層",
+    "ja": "対象レイヤーを更新",
+    "ru": "Обновить нужные слои",
+    "fr": "Mettre à jour les calques concernés"
   }
 }

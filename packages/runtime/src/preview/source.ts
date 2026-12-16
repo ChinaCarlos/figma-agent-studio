@@ -94,6 +94,34 @@ function native(node: RawNode, assets: Map<string, string>): PreviewSnapshot {
     const fill = color(s.fills);
     if (text) {
       item.text = n.characters ?? "";
+      const font = s.fontName as { family?: string } | undefined;
+      if (
+        typeof font?.family === "string" &&
+        /^[\p{L}\p{N}\p{M} ._-]{1,80}$/u.test(font.family)
+      )
+        item.fontFamily = font.family;
+      const w = s.fontWeight;
+      if (typeof w === "number" && w >= 100 && w <= 900)
+        item.fontWeight = Math.round(w);
+      const line = s.lineHeight as { unit: string; value: number } | undefined;
+      if (line?.unit === "PIXELS" && line.value > 0 && line.value <= 512)
+        item.lineHeight = line.value;
+      const tracking = s.letterSpacing as
+        { unit: string; value: number } | undefined;
+      if (
+        tracking?.unit === "PIXELS" &&
+        tracking.value >= -20 &&
+        tracking.value <= 100
+      )
+        item.letterSpacing = tracking.value;
+      if (
+        s.textAlignHorizontal === "CENTER" ||
+        s.textAlignHorizontal === "RIGHT" ||
+        s.textAlignHorizontal === "LEFT"
+      )
+        item.align = s.textAlignHorizontal;
+      if (s.textAlignVertical === "CENTER" || s.textAlignVertical === "BOTTOM")
+        item.verticalAlign = s.textAlignVertical;
       item.color = fill;
       if (typeof s.fontSize === "number")
         item.fontSize = Math.min(160, Math.max(8, s.fontSize));
@@ -244,6 +272,38 @@ export async function selectionSnapshot(
     { title: label.slice(0, 120), screens, flows },
     420000,
   );
+  for (const screen of design.screens) {
+    function visit(n: DesignNode) {
+      if (n.imageHash) {
+        const key = screen.key + "/" + n.key;
+        if (ids[key]) assets.set(key, ids[key]);
+      }
+      n.children?.forEach(visit);
+    }
+    screen.children.forEach(visit);
+  }
+  const images = await captureImages(assets, read);
+  return {
+    design,
+    ids,
+    images,
+    source: {
+      kind: rest.length
+        ? rest.length === pins.length
+          ? "native"
+          : "mixed"
+        : "studio",
+      title: design.title,
+      nodeIds: pins,
+      fileKey: target.fileKey,
+      pageId: target.pageId,
+    },
+  };
+}
+export async function captureImages(
+  assets: Map<string, string>,
+  read: Parameters<typeof selectionSnapshot>[2],
+) {
   const images: Record<string, string> = {};
   let total = 0;
   // Only capture small visual assets. Keep all interactive regions as live elements.
@@ -269,20 +329,5 @@ export async function selectionSnapshot(
         "data:image/png;base64," + Buffer.from(bytes).toString("base64");
     }
   }
-  return {
-    design,
-    ids,
-    images,
-    source: {
-      kind: rest.length
-        ? rest.length === pins.length
-          ? "native"
-          : "mixed"
-        : "studio",
-      title: design.title,
-      nodeIds: pins,
-      fileKey: target.fileKey,
-      pageId: target.pageId,
-    },
-  };
+  return images;
 }

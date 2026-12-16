@@ -1,3 +1,4 @@
+import { DesignSystems } from "../design-system.js";
 import { setInterval, setTimeout, clearInterval } from "node:timers";
 import { createServer, type Server } from "node:http";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -45,7 +46,10 @@ export class PreviewManager {
     private reserved: number[],
     private notify: () => void,
     private busy: (session: string) => boolean = () => false,
-  ) {}
+  ) {
+    this.systems = new DesignSystems(root);
+  }
+  readonly systems: DesignSystems;
   exclusive<T>(task: () => Promise<T>): Promise<T> {
     const next = this.queue.then(task);
     this.queue = next.catch(() => {});
@@ -458,6 +462,7 @@ export class PreviewManager {
     for (const id of [...this.active.keys()]) this.stop(id);
   }
   removeSession(sessionId: string) {
+    this.systems.remove(sessionId);
     for (const p of [...this.projects.values()])
       if (p.sessionId === sessionId) this.remove(p.projectId);
   }

@@ -1,3 +1,11 @@
+import { inspectStyles, settingsOf } from "../design-system.js";
+import {
+  componentRoles,
+  patchSchema,
+  contractTools,
+  roleStyle,
+} from "../../../shared/src/design-system.js";
+import { checkCanvas } from "./routing.js";
 import {
   previewReport,
   assessBindings,
@@ -77,6 +85,12 @@ export function createPreviewApi(
   manager: PreviewManager,
   env: {
     session: (id: string) => Session | undefined;
+    patch?: (
+      s: Session,
+      r: Run,
+      input: z.infer<typeof patchSchema>,
+      dry: boolean,
+    ) => Promise<any>;
     prefs: () => PreviewSettings;
     locale: () => string;
     snapshot: (
@@ -109,7 +123,43 @@ export function createPreviewApi(
       patch,
       sameSource ? old : undefined,
     );
-    if (spec.scene === "op") spec.theme = manager.theme() ?? spec.theme;
+    const contract = run && manager.systems.current(run);
+    if (
+      run?.project?.source === "saved" &&
+      old &&
+      !run.events.some((e) => e.kind === "design.draft")
+    ) {
+      spec.system = old.system;
+      spec.theme = old.theme;
+      return spec;
+    }
+    if (contract) {
+      spec.system = settingsOf(contract);
+      if (spec.scene === "op") {
+        const {
+          accent,
+          primary,
+          check,
+          background,
+          accentHover,
+          primaryHover,
+          primaryActive,
+          checkHover,
+          checkActive,
+        } = contract.tokens;
+        spec.theme = {
+          accent,
+          primary,
+          check,
+          background,
+          accentHover,
+          primaryHover,
+          primaryActive,
+          checkHover,
+          checkActive,
+        };
+      }
+    } else if (spec.scene === "op") spec.theme = spec.theme ?? manager.theme();
     return spec;
   }
   async function tool(s: Session, r: Run, raw: unknown) {
@@ -123,6 +173,15 @@ export function createPreviewApi(
         throw Error("A project is already bound. Check get_preview_status.");
       const project = chooseProject(s, r, manager, request.input);
       r.project = project;
+      const saved = manager.current(project.projectId)
+        ? manager.get(project.projectId)
+        : undefined;
+      const contract = manager.systems.begin(
+        s.id,
+        r,
+        () => saved?.theme ?? manager.theme(),
+        saved?.system,
+      );
       if (project.output !== "html") r.outputStyle = project.style;
       if (project.output !== "figma")
         r.preview = { ...env.prefs(), only: project.source === "saved" };
@@ -135,11 +194,17 @@ export function createPreviewApi(
             ? "Inspect the pinned nodes. Only change their properties within the attached scope. Verify with readback before preview."
             : "Use apply_design in the bound project. Inspect read_design and screenshots to verify your work. For existing projects read before editing.";
       return {
+        designSystem: {
+          ...settingsOf(contract),
+          direction: contract.direction,
+          native: s.target?.designSystemVersion === 1,
+        },
         projectId: project.projectId,
         output: project.output,
         source: project.source,
         version: manager.current(project.projectId)?.version,
         workflow: [
+          "Use the supplied project design system. For new visual work establish a direction before rendering. If needed inspect_design_styles, then update_design_contract using only sourced values. Use get_component_specs and assign role, variant and state. Omit literal overrides on token-driven properties. When native=false reopen the latest plugin to use extended drawing features or use legacy fields. Only for native managed Figma writes, use preview_design_changes then apply_design_patch with stable keys for localized changes. Never use these tools for selection, HTML-only or saved sources. For saved data edits keep the existing design. For a selection preview inspect the attached evidence first. Keep unrelated manual edits. For a new multi-page UI inspect one representative screen before continuing.",
           canvas,
           r.preview
             ? previewPrompt(r.preview, pinned, project.output === "html")
@@ -148,6 +213,75 @@ export function createPreviewApi(
           .filter(Boolean)
           .join("\n"),
       };
+    }
+    if (contractTools.includes(request.tool)) {
+      const p = r.project,
+        current = manager.systems.current(r);
+      if (!p || !current) throw Error("Call begin_design_task first");
+      if (request.tool === "get_design_contract")
+        return {
+          ...current,
+          history: manager.systems
+            .versions(s.id, p.projectId)
+            .map(({ revision, changed }) => ({ revision, changed })),
+        };
+      if (request.tool === "get_component_specs")
+        return {
+          tokens: current.tokens,
+          roles: Object.fromEntries(
+            componentRoles.options.map((role) => [
+              role,
+              roleStyle(role, current.tokens),
+            ]),
+          ),
+        };
+      if (request.tool === "update_design_contract") {
+        const next = manager.systems.update(s.id, r, request.input);
+        env.event(s, r, "design.draft", {
+          revision: next.revision,
+          changed: next.changed,
+          conflicts: next.conflicts,
+        });
+        return next;
+      }
+      if (request.tool === "inspect_design_styles") {
+        const prev = manager.current(p.projectId)
+          ? manager.get(p.projectId)
+          : undefined;
+        if (p.source !== "saved") checkCanvas(r, false);
+        const snapshot =
+          p.source === "saved"
+            ? prev
+            : await env.snapshot(
+                { ...s, designId: p.designId },
+                r,
+                prev?.source,
+              );
+        if (!snapshot || !env.valid(r)) throw Error("No design evidence");
+        return {
+          source: p.source === "saved" ? "saved" : "figma",
+          styles: inspectStyles(snapshot.design),
+        };
+      }
+      const dry = request.tool === "preview_design_changes";
+      checkCanvas(r, !dry);
+      if (
+        p.source === "selection" ||
+        r.selectionReferences?.length ||
+        !env.patch
+      )
+        throw Error("Requires a managed design");
+      const patch = patchSchema.parse(request.input);
+      if (patch.base !== current.revision)
+        throw Error("Read the current design revision");
+      const result = await env.patch(s, r, patch, dry);
+      if (!env.valid(r)) throw Error("Task ended");
+      if (!dry) {
+        env.event(s, r, "canvas", { tool: request.tool, result });
+        manager.systems.commit(s.id, r);
+        env.event(s, r, "design.applied", current);
+      }
+      return result;
     }
     const { tool, input } = previewCall.parse(raw);
     const id = r.project?.projectId ?? s.id;
@@ -291,6 +425,18 @@ export function createPreviewApi(
         controls: spec.controls.length,
         report: previewReport(spec),
       };
+    if (
+      r.project.output === "figma_and_html" &&
+      r.events.some((e) => e.kind === "design.draft") &&
+      !r.events.some(
+        (e) =>
+          e.kind === "design.applied" &&
+          e.data.revision === spec.system?.revision,
+      )
+    )
+      throw Error(
+        "Apply the changed design contract to Figma before saving the preview",
+      );
     const prior = meta ? manager.get(id) : undefined;
     const delta = comparePreview(prior, spec);
     if (base !== undefined && base !== (meta?.version ?? 0))
@@ -302,6 +448,21 @@ export function createPreviewApi(
             sessionId: s.id,
             designId: bound.designId,
           });
+    if (
+      spec.system &&
+      (r.project.source !== "saved" ||
+        r.events.some((e) => e.kind === "design.draft"))
+    ) {
+      manager.systems.commit(s.id, r);
+      if (
+        !r.events.some(
+          (e) =>
+            e.kind === "design.applied" &&
+            e.data.revision === spec.system?.revision,
+        )
+      )
+        env.event(s, r, "design.applied", manager.systems.current(r));
+    }
     env.event(s, r, "preview.saved", {
       version: project.version,
       tool,

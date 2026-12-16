@@ -1,3 +1,18 @@
+import {
+  styled,
+  patchSchema,
+  patchDesign,
+  tokenSchema,
+  type Tokens,
+} from "../../../shared/src/design-system";
+import {
+  planNodes,
+  remember,
+  resolveFace,
+  same,
+  gradient,
+  layout,
+} from "./visual";
 import { routeFlows } from "../../../shared/src/flow-routing";
 import {
   designSchema,
@@ -61,8 +76,27 @@ export function readDesign(designId: string) {
       : [],
   };
 }
+async function withFontTimeout<T>(pending: Promise<T>, description: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(Error("Font timeout: " + description)),
+          8000,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 async function fonts() {
-  const all = await figma.listAvailableFontsAsync();
+  const all = await withFontTimeout(
+    figma.listAvailableFontsAsync(),
+    "font catalog",
+  );
   const regular =
     all.find(
       (f) => f.fontName.family === "Inter" && f.fontName.style === "Regular",
@@ -77,10 +111,18 @@ async function fonts() {
         ["Semi Bold", "SemiBold", "Bold"].includes(f.fontName.style),
     ) ?? regular;
   await Promise.all([
-    figma.loadFontAsync(regular.fontName),
-    figma.loadFontAsync(bold.fontName),
+    withFontTimeout(figma.loadFontAsync(regular.fontName), "default face"),
+    withFontTimeout(figma.loadFontAsync(bold.fontName), "bold face"),
   ]);
-  return { regular: regular.fontName, bold: bold.fontName };
+  return {
+    regular: regular.fontName,
+    bold: bold.fontName,
+    all,
+    warnings: new Set<string>(),
+    count: 0,
+    faces: new Map<string, FontName>(),
+    loaded: new Map<string, FontName>(),
+  };
 }
 function kind(type: DesignNode["type"]) {
   return type === "text"
@@ -98,20 +140,18 @@ async function renderNodes(
   nodes: DesignNode[],
   prefix: string,
   font: Awaited<ReturnType<typeof fonts>>,
+  plan: ReturnType<typeof planNodes>,
+  tokens?: Tokens,
   runId?: string,
 ) {
-  const wanted = new Set(nodes.map((n) => `${prefix}/${n.key}`));
-  for (const child of [...parent.children])
-    if (child.getPluginData(KEY) && !wanted.has(child.getPluginData(KEY)))
-      child.remove();
-  for (const [index, spec] of nodes.entries()) {
+  for (const raw of nodes) {
     check(runId);
-    const nodeKey = `${prefix}/${spec.key}`;
-    let node = parent.children.find((n) => n.getPluginData(KEY) === nodeKey);
-    if (node && node.type !== kind(spec.type)) {
-      node.remove();
-      node = undefined;
-    }
+    const spec = styled(raw, tokens);
+    const key = prefix + "/" + raw.key,
+      fields = plan.updates.get(key) ?? [];
+    const has = (k: (typeof fields)[number]) => fields.includes(k);
+    let node = parent.children.find((c) => c.getPluginData(KEY) === key);
+    const fresh = !node;
     if (!node) {
       node =
         spec.type === "text"
@@ -124,34 +164,156 @@ async function renderNodes(
                 ? figma.createEllipse()
                 : figma.createRectangle();
       parent.appendChild(node);
-      node.setPluginData(KEY, nodeKey);
+      node.setPluginData(KEY, key);
     }
-    node.name = spec.name ?? spec.text?.slice(0, 30) ?? spec.key;
-    if (node.type === "VECTOR") {
+    if (node.type !== kind(spec.type))
+      throw Error("Layer type changed: " + key);
+    if (has("name"))
+      node.name = spec.name ?? spec.text?.slice(0, 30) ?? spec.key;
+    if (node.type === "VECTOR" && has("path")) {
       node.vectorPaths = [{ windingRule: "NONZERO", data: spec.path! }];
-      node.strokes = spec.stroke ? [paint(spec.stroke)] : [];
-      node.strokeWeight = spec.strokeWidth ?? 2;
       node.strokeCap = "ROUND";
       node.strokeJoin = "ROUND";
     }
-    node.x = spec.x;
-    node.y = spec.y;
-    node.resize(spec.width, spec.height);
-    if (node.type === "TEXT") {
-      node.fontName = spec.bold ? font.bold : font.regular;
-      node.fontSize = spec.fontSize ?? 14;
-      node.characters = spec.text ?? "";
-      node.textAutoResize = "NONE";
-      node.fills = [paint(spec.color ?? "#172B24")];
-      node.lineHeight = { unit: "PERCENT", value: 145 };
-    } else if ("fills" in node)
-      node.fills = spec.fill ? [paint(spec.fill)] : [];
-    if ("cornerRadius" in node) node.cornerRadius = spec.radius ?? 0;
-    if (node.type === "FRAME") {
-      node.clipsContent = false;
-      await renderNodes(node, spec.children ?? [], prefix, font, runId);
+    if (has("layout") && node.type === "FRAME") layout(node, spec);
+    if (fresh && node.type === "FRAME") node.clipsContent = false;
+    if (has("size")) {
+      if (parent.layoutMode !== "NONE")
+        node.layoutPositioning = spec.absolute ? "ABSOLUTE" : "AUTO";
+      node.resize(spec.width, spec.height);
+      if (spec.minWidth !== undefined || !fresh)
+        node.minWidth = spec.minWidth ?? null;
+      if (spec.maxWidth !== undefined || !fresh)
+        node.maxWidth = spec.maxWidth ?? null;
     }
-    if (index % 20 === 0)
+    if (has("position") && (parent.layoutMode === "NONE" || spec.absolute)) {
+      node.x = spec.x;
+      node.y = spec.y;
+    }
+    if (node.type === "TEXT") {
+      // Figma requires the current face for typography-only edits too.
+      if (
+        fields.some((k) =>
+          [
+            "font",
+            "text",
+            "fontSize",
+            "lineHeight",
+            "tracking",
+            "fit",
+            "alignment",
+          ].includes(k),
+        )
+      ) {
+        const cacheKey = JSON.stringify([
+          spec.fontFamily,
+          spec.fontWeight,
+          spec.bold,
+          /[\u3400-\u9fff]/.test(spec.text ?? ""),
+        ]);
+        let face = has("font")
+          ? (font.faces.get(cacheKey) ??
+            resolveFace(font.all, spec, font.regular))
+          : node.fontName;
+        if (face === figma.mixed)
+          throw Error("Mixed font change requires text range editing: " + key);
+        if (has("font")) font.faces.set(cacheKey, face);
+        const faceId = JSON.stringify(face);
+        const ready = font.loaded.get(faceId);
+        if (ready) face = ready;
+        else {
+          try {
+            await withFontTimeout(figma.loadFontAsync(face), face.family);
+          } catch (error) {
+            if (!has("font")) throw error;
+            face =
+              (spec.fontWeight ?? (spec.bold ? 600 : 400)) >= 550
+                ? font.bold
+                : font.regular;
+          }
+          font.loaded.set(faceId, face);
+        }
+        if (spec.fontFamily && face.family !== spec.fontFamily)
+          font.warnings.add(spec.fontFamily + " → " + face.family);
+        check(runId);
+        if (has("font")) node.fontName = face;
+        if (has("text")) node.characters = spec.text ?? "";
+      }
+      if (has("fontSize")) node.fontSize = spec.fontSize ?? 14;
+      if (has("fit")) node.textAutoResize = spec.textFit ?? "NONE";
+      if (has("lineHeight"))
+        node.lineHeight = spec.lineHeight
+          ? { unit: "PIXELS", value: spec.lineHeight }
+          : { unit: "PERCENT", value: 145 };
+      if (has("tracking"))
+        node.letterSpacing = { unit: "PIXELS", value: spec.letterSpacing ?? 0 };
+      if (has("alignment")) {
+        node.textAlignHorizontal = spec.align ?? "LEFT";
+        node.textAlignVertical = spec.verticalAlign ?? "TOP";
+      }
+    }
+    if (has("color") && "fills" in node)
+      node.fills = spec.imageHash
+        ? [
+            {
+              type: "IMAGE",
+              imageHash: spec.imageHash,
+              scaleMode: spec.imageMode ?? "FILL",
+            },
+          ]
+        : spec.gradient
+          ? [gradient(spec.gradient, paint)]
+          : node.type === "TEXT"
+            ? [paint(spec.color ?? "#172B24")]
+            : spec.fill
+              ? [paint(spec.fill)]
+              : [];
+    if (has("border") && "strokes" in node) {
+      node.strokes = spec.stroke ? [paint(spec.stroke)] : [];
+      node.strokeWeight = spec.strokeWidth ?? (node.type === "VECTOR" ? 2 : 1);
+    }
+    if (has("opacity")) node.opacity = spec.opacity ?? 1;
+    if (has("shadow")) {
+      const sh = spec.shadow;
+      node.effects = sh
+        ? [
+            {
+              type: "DROP_SHADOW",
+              visible: true,
+              blendMode: "NORMAL",
+              color: { ...paint(sh.color).color, a: sh.opacity },
+              offset: { x: sh.x, y: sh.y },
+              radius: sh.blur,
+              spread: sh.spread ?? 0,
+            },
+          ]
+        : [];
+    }
+    if (has("radius") && "cornerRadius" in node) {
+      if (spec.corners && "topLeftRadius" in node)
+        [
+          node.topLeftRadius,
+          node.topRightRadius,
+          node.bottomRightRadius,
+          node.bottomLeftRadius,
+        ] = spec.corners;
+      else node.cornerRadius = spec.radius ?? 0;
+    }
+    if (node.type === "FRAME")
+      await renderNodes(
+        node,
+        spec.children ?? [],
+        prefix,
+        font,
+        plan,
+        tokens,
+        runId,
+      );
+    if (has("size")) {
+      if (spec.sizingX) node.layoutSizingHorizontal = spec.sizingX;
+      if (spec.sizingY) node.layoutSizingVertical = spec.sizingY;
+    }
+    if (fields.length && ++font.count % 25 === 0)
       await new Promise((resolve) => setTimeout(resolve, 0));
   }
 }
@@ -303,10 +465,27 @@ export async function applyDesign(
   designId: string,
   input: unknown,
   runId?: string,
+  rawTokens?: unknown,
+  dry = false,
 ) {
   const patch = designSchema.parse(input);
   let root = rootFor(designId);
-  const design = mergeDesign(readSpec(root), patch);
+  const value =
+    rawTokens ?? JSON.parse(root?.getPluginData("studio.tokens") || "null");
+  const tokens = value ? tokenSchema.parse(value) : undefined;
+  const old = readSpec(root);
+  const design = mergeDesign(old, patch);
+  const plan = planNodes(root, old, design, tokens);
+  const changes = Array.from(plan.updates, ([key, fields]) => ({
+    key,
+    fields,
+  }));
+  if (dry) return { changes, conflicts: plan.conflicts };
+  if (plan.conflicts.length)
+    throw Error("Design conflicts: " + plan.conflicts.slice(0, 10).join(", "));
+  const geometry = changes.some((x) =>
+    x.fields.some((k) => ["position", "size", "layout"].includes(k)),
+  );
   const font = await fonts();
   check(runId);
   if (!root) {
@@ -322,7 +501,7 @@ export async function applyDesign(
     );
     root.y = figma.viewport.center.y;
   }
-  root.name = design.title;
+  if (old?.title !== design.title) root.name = design.title;
   root.setPluginData("studio.pending", "1");
   const results: {
     id: string;
@@ -342,22 +521,46 @@ export async function applyDesign(
       frame.setPluginData(KEY, screen.key);
     }
     const fingerprint = JSON.stringify(screen);
+    const prior = old?.screens.find((v) => v.key === screen.key);
     const changed =
       fresh ||
+      changes.some(
+        (c) => c.key === screen.key || c.key.startsWith(screen.key + "/"),
+      ) ||
+      (screen.kind === "overlay" &&
+        tokens?.dialogRadius !== plan.previousTokens?.dialogRadius) ||
       frame.getPluginData(SPEC) !== fingerprint ||
       frame.getPluginData("studio.pending") === "1";
     if (changed) {
       frame.setPluginData("studio.pending", "1");
-      frame.name = screen.title;
-      frame.resize(screen.width, screen.height);
-      frame.fills = [paint(screen.fill)];
-      frame.clipsContent = true;
-      frame.cornerRadius = screen.kind === "overlay" ? 20 : 0;
-      if (fresh || screen.x !== undefined)
-        frame.x = screen.x ?? (index % 3) * 670 + 80;
-      if (fresh || screen.y !== undefined)
+      if (prior?.title !== screen.title) frame.name = screen.title;
+      if (prior?.width !== screen.width || prior?.height !== screen.height)
+        frame.resize(screen.width, screen.height);
+      if (prior?.fill !== screen.fill) frame.fills = [paint(screen.fill)];
+      if (fresh) frame.clipsContent = true;
+      if (
+        fresh ||
+        screen.radius !== prior?.radius ||
+        screen.kind !== prior?.kind ||
+        (screen.kind === "overlay" &&
+          tokens?.dialogRadius !== plan.previousTokens?.dialogRadius)
+      )
+        frame.cornerRadius =
+          screen.radius ??
+          (screen.kind === "overlay" ? (tokens?.dialogRadius ?? 20) : 0);
+      if (fresh || (screen.x !== undefined && screen.x !== prior?.x))
+        frame.x = screen.x ?? (index % 3) * (screen.width + 100) + 80;
+      if (fresh || (screen.y !== undefined && screen.y !== prior?.y))
         frame.y = screen.y ?? Math.floor(index / 3) * 1100 + 100;
-      await renderNodes(frame, screen.children, screen.key, font, runId);
+      await renderNodes(
+        frame,
+        screen.children,
+        screen.key,
+        font,
+        plan,
+        tokens,
+        runId,
+      );
       frame.setPluginData(SPEC, fingerprint);
       frame.setPluginData("studio.pending", "0");
     }
@@ -375,19 +578,52 @@ export async function applyDesign(
       total: design.screens.length,
     });
   }
-  const flow = await annotations(root, design, font.regular, runId);
+  check(runId);
+  const flow =
+    !old ||
+    geometry ||
+    !same(old.flows, design.flows) ||
+    !same(
+      old.screens.map(({ children, ...s }) => s),
+      design.screens.map(({ children, ...s }) => s),
+    )
+      ? await annotations(root, design, font.regular, runId)
+      : {
+          count: design.flows.length,
+          arrows: 0,
+          references: 0,
+          warnings: [],
+          locked: !!root.children.find(
+            (n) => n.getPluginData("studio.annotations") === "1",
+          )?.locked,
+          unchanged: true,
+        };
+  for (const node of root.findAll((n) => !!n.getPluginData(KEY))) {
+    const changed = plan.updates.get(node.getPluginData(KEY));
+    if (changed) remember(node, changed);
+  }
+  if (tokens) root.setPluginData("studio.tokens", JSON.stringify(tokens));
   root.setPluginData(SPEC, JSON.stringify(design));
   root.setPluginData("studio.pending", "0");
   const maxX = Math.max(...root.children.map((n) => n.x + n.width)),
     maxY = Math.max(...root.children.map((n) => n.y + n.height));
-  root.resizeWithoutConstraints(
-    Math.max(400, maxX + 80),
-    Math.max(300, maxY + 80),
-  );
-  figma.currentPage.selection = [root];
-  figma.viewport.scrollAndZoomIntoView([root]);
+  if (
+    !old ||
+    geometry ||
+    changes.some((c) => !c.key.includes("/") && c.fields.includes("position"))
+  )
+    root.resizeWithoutConstraints(
+      Math.max(400, maxX + 80),
+      Math.max(300, maxY + 80),
+    );
+  if (!old) {
+    figma.currentPage.selection = [root];
+    figma.viewport.scrollAndZoomIntoView([root]);
+  }
   return {
     rootId: root.id,
+    changedLayers: changes.length,
+    fontFallbacks: [...font.warnings],
     screens: results,
     annotations: flow,
     verified: {
@@ -397,6 +633,19 @@ export async function applyDesign(
       annotationLocked: flow.locked,
     },
   };
+}
+export async function applyPatch(id: string, params: any, runId?: string) {
+  const source = readSpec(rootFor(id));
+  if (!source) throw Error("No managed design");
+  const patch = patchSchema.parse(params.input);
+  const { design } = patchDesign(source, patch.edits);
+  return applyDesign(
+    id,
+    design,
+    runId,
+    params.system.tokens,
+    params.dry === true,
+  );
 }
 export async function refreshAnnotations(designId: string, runId?: string) {
   const root = rootFor(designId),
@@ -428,6 +677,8 @@ export function previewSnapshot(
       throw Error("Missing screen or duplicate screen keys in selection");
   }
   const ids: Record<string, string> = {};
+  const tokens =
+    JSON.parse(root.getPluginData("studio.tokens") || "null") ?? undefined;
   const hex = (paints: readonly Paint[] | typeof figma.mixed) => {
     if (paints === figma.mixed) return;
     const paint = paints.find(
@@ -453,6 +704,7 @@ export function previewSnapshot(
   const all = new Map(liveNodes.map((n) => [n.getPluginData(KEY), n]));
   function visit(nodes: DesignNode[], screen: string) {
     for (const n of nodes) {
+      Object.assign(n, styled(n, tokens));
       const key = screen + "/" + n.key;
       const live = all.get(key);
       if (!live) throw Error("Missing managed layer " + key);
@@ -463,9 +715,12 @@ export function previewSnapshot(
         width: live.width,
         height: live.height,
       });
+      if ("opacity" in live && live.opacity !== 1) n.opacity = live.opacity;
       if ("fills" in live) {
         const fill = hex(live.fills);
         if (fill) {
+          delete n.imageHash;
+          delete n.gradient;
           if (live.type === "TEXT") n.color = fill;
           else n.fill = fill;
         }
@@ -480,6 +735,20 @@ export function previewSnapshot(
       }
       if (live.type === "TEXT") {
         n.text = live.characters;
+        if (live.fontName !== figma.mixed) n.fontFamily = live.fontName.family;
+        if (typeof live.fontWeight === "number") n.fontWeight = live.fontWeight;
+        if (
+          live.lineHeight !== figma.mixed &&
+          live.lineHeight.unit === "PIXELS"
+        )
+          n.lineHeight = live.lineHeight.value;
+        if (
+          live.letterSpacing !== figma.mixed &&
+          live.letterSpacing.unit === "PIXELS"
+        )
+          n.letterSpacing = live.letterSpacing.value;
+        n.align = live.textAlignHorizontal;
+        n.verticalAlign = live.textAlignVertical;
         if (typeof live.fontSize === "number") n.fontSize = live.fontSize;
         if (typeof live.fontWeight === "number")
           n.bold = live.fontWeight >= 550;
@@ -492,6 +761,7 @@ export function previewSnapshot(
   for (const s of design.screens) {
     const page = all.get(s.key);
     if (!page || page.type !== "FRAME") throw Error("Missing screen " + s.key);
+    if (typeof page.cornerRadius === "number") s.radius = page.cornerRadius;
     s.width = page.width;
     s.height = page.height;
     s.fill = hex(page.fills) ?? s.fill;

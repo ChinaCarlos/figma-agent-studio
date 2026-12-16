@@ -1,3 +1,4 @@
+import { contractUpdate, patchSchema } from "../../shared/src/design-system.js";
 import { skillSearch } from "../../shared/src/skills.js";
 import {
   previewTools,
@@ -28,7 +29,7 @@ server.registerTool(
   {
     annotations: figmaToolAnnotations("apply_design"),
     description:
-      "Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Node keys must be unique across ALL descendants of each screen, not only siblings; prefix repeated component parts. fontSize must be 8–160 and strokeWidth 0.5–20 canvas pixels; simplify miniature decoration instead of scaling below these bounds. Omit stroke fields for no border. All colors must be six-digit #RRGGBB; for alpha use set_node_properties.opacity (0–1) on the created node, never append alpha to hex. Both the patch and complete merged design must fit 70,000 UTF-8 bytes. Routes avoid screen interiors; presentation=reference creates paired labels for returns or dense flows. Returns actual node IDs, reference counts and routing warnings. Annotation groups are locked separately. Vector nodes support editable icon paths.",
+      "Assign semantic role, variant and state when supported. Omit token-bound literal colors and text styles. Use stable keys and complete screen trees. Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Node keys must be unique across ALL descendants of each screen, not only siblings; prefix repeated component parts. fontSize must be 8–160 and strokeWidth 0.5–20 canvas pixels; simplify miniature decoration instead of scaling below these bounds. Omit stroke fields for no border. All colors must be six-digit #RRGGBB; for alpha use set_node_properties.opacity (0–1) on the created node, never append alpha to hex. Both the patch and complete merged design must fit 70,000 UTF-8 bytes. Routes avoid screen interiors; presentation=reference creates paired labels for returns or dense flows. Returns actual node IDs, reference counts and routing warnings. Annotation groups are locked separately. Vector nodes support editable icon paths.",
     inputSchema: {
       design: designSchema,
       fileKey: z.string().optional(),
@@ -147,6 +148,18 @@ if (
       {
         description: (
           {
+            get_design_contract:
+              "Read the bound project design tokens, origins, revision and available history. Independent of optional skills.",
+            update_design_contract:
+              "Stage token overrides or restore an earlier revision. Only persisted after a successful delivery. Read loaded skill or reference data first. For managed designs use apply_design_patch even for theme-only changes.",
+            inspect_design_styles:
+              "Count common live visual properties by role in the bound design or attached frames. Saved sources use the saved snapshot only.",
+            get_component_specs:
+              "List available semantic component roles and their resolved project defaults. Use role, variant and state on design nodes.",
+            preview_design_changes:
+              "Dry run a managed patch. Use current contract base. Check manual conflicts before applying.",
+            apply_design_patch:
+              "Patch declared properties by screen and node key in this managed design, preserving other nodes. Use empty edits to propagate a changed design contract. No selection or saved source.",
             begin_design_task:
               "Choose this turn's project and deliverables before mutations. First list projects via get_preview_status. Use new + title for independent work, design + projectId for a managed design, selection for explicitly attached frames or selection + projectId for a read-only refresh, saved + projectId for HTML-only edits. Output figma, figma_and_html or html. Supply a concise public plan with relevant stages and acceptance checks. Returns the scoped workflow and candidate skill IDs by stage.",
             inspect_preview_source:
@@ -175,6 +188,10 @@ if (
         )[name],
         annotations: {
           readOnlyHint: [
+            "get_design_contract",
+            "get_component_specs",
+            "preview_design_changes",
+            "inspect_design_styles",
             "inspect_preview_source",
             "read_preview_source",
             "validate_preview",
@@ -187,9 +204,13 @@ if (
         inputSchema:
           name === "begin_design_task"
             ? taskPlan.shape
-            : write
-              ? { ...previewPatch.shape, base: z.number().int().optional() }
-              : {},
+            : name === "update_design_contract"
+              ? contractUpdate.shape
+              : ["preview_design_changes", "apply_design_patch"].includes(name)
+                ? patchSchema.shape
+                : write
+                  ? { ...previewPatch.shape, base: z.number().int().optional() }
+                  : {},
       },
       async (input) =>
         result(await client.rpc("/preview", { tool: name, input })),

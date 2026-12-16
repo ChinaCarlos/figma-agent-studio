@@ -549,6 +549,11 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
     valid: (r) => r.status === "running",
     event: (_, r, kind, data) =>
       r.events.push({ id: r.events.length, kind, data, time: "", runId: r.id }),
+    patch: async (_, r, input, dry) => {
+      assert.equal(r.project?.source, "design");
+      assert.deepEqual(input.edits, []);
+      return { dry };
+    },
     snapshot: async (s, run, source) => {
       assert.equal(source, undefined);
       assert.equal(run?.project?.designId, s.designId);
@@ -599,6 +604,12 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
     title: "会员管理",
     style: "wireframe",
   });
+  assert.equal(plan.designSystem.revision, 1);
+  assert.equal(plan.designSystem.platform, "op");
+  const before = await use(r, "get_design_contract");
+  assert.equal(before.history.length, 0);
+  const specs = await use(r, "get_component_specs");
+  assert.equal(specs.roles.button.fill, before.tokens.primary);
   assert.equal(r.outputStyle, "wireframe");
   assert.deepEqual(
     r.events.find((e) => e.kind === "task.planned")?.data.project.plan,
@@ -649,7 +660,19 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
     output: "html",
   });
   assert.throws(() => checkCanvas(modify, false), /No canvas/);
+  const initialSnapshot = manager.get(plan.projectId).system;
+  assert.ok(initialSnapshot);
+  assert.equal((await use(modify, "inspect_design_styles")).source, "saved");
+  await assert.rejects(
+    use(modify, "apply_design_patch", { base: 1, edits: [] }),
+    /No canvas/,
+  );
   await use(modify, "update_preview", { base: 1, balance: 10 });
+  assert.deepEqual(manager.get(plan.projectId).system, initialSnapshot);
+  assert.equal(
+    modify.events.some((e) => e.kind === "design.applied"),
+    false,
+  );
   await api.complete(session, modify);
   modify.status = "completed";
   assert.equal(manager.get(session.id).balance, 3);
@@ -687,6 +710,35 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
   assert.doesNotMatch(onlyDesign.workflow, /validate_preview/);
   assert.equal(continued.preview, undefined);
   checkCanvas(continued, true);
+  const updated = await use(continued, "update_design_contract", {
+    base: initialSnapshot.revision,
+    layers: [{ source: "user", tokens: { controlRadius: 9 } }],
+  });
+  assert.equal(updated.tokens.controlRadius, 9);
+  assert.equal((await use(continued, "get_design_contract")).history.length, 1);
+  assert.equal((await use(continued, "inspect_design_styles")).source, "figma");
+  await assert.rejects(
+    use(continued, "apply_design_patch", { base: initialSnapshot.revision }),
+    /current design revision/,
+  );
+  const delta = { base: updated.revision, edits: [] };
+  assert.equal(
+    (await use(continued, "preview_design_changes", delta)).dry,
+    true,
+  );
+  assert.equal((await use(continued, "get_design_contract")).history.length, 1);
+  assert.equal((await use(continued, "apply_design_patch", delta)).dry, false);
+  assert.equal((await use(continued, "get_design_contract")).history.length, 2);
+  const savedOnly = next("只修改预览中模拟数据");
+  await use(savedOnly, "begin_design_task", {
+    source: "saved",
+    projectId: plan.projectId,
+    output: "html",
+  });
+  await use(savedOnly, "update_preview", { base: 2, balance: 12 });
+  assert.deepEqual(manager.get(plan.projectId).system, initialSnapshot);
+  assert.equal(manager.systems.versions(session.id, plan.projectId).length, 2);
+  savedOnly.status = "completed";
   await api.complete(session, continued);
   await assert.rejects(use(continued, "read_preview"), /HTML deliverable/);
   const refresh = next("从白名单原始画板更新预览");
@@ -705,7 +757,7 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
   recovered.recover(session.id);
   recovered.recover(plan.projectId);
   assert.equal(projectCatalog(session, recovered).length, 2);
-  assert.equal(recovered.current(plan.projectId)?.version, 2);
+  assert.equal(recovered.current(plan.projectId)?.version, 3);
   assert.equal(recovered.current(session.id)?.fromSelection, true);
   await recovered.dispose();
   manager.removeSession(session.id);

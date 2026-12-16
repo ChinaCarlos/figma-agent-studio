@@ -1,3 +1,4 @@
+import { contractTools, type Settings } from "./design-system.js";
 import { skillStage } from "./skills.js";
 import { outputStyleSchema } from "./generation.js";
 import { feedbackStates, validateFeedback } from "./preview-feedback.js";
@@ -287,6 +288,7 @@ export type PreviewSnapshot = {
   images?: Record<string, string>;
 };
 export type PreviewSpec = {
+  system?: Settings;
   source?: PreviewSource;
   images?: Record<string, string>;
   design: Design;
@@ -326,6 +328,7 @@ export type Service = {
 };
 export type PreviewList = { projects: Project[]; services: Service[] };
 export const previewTools = [
+  ...contractTools,
   "begin_design_task",
   "inspect_preview_source",
   "read_preview_source",

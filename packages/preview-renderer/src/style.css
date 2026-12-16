@@ -876,3 +876,106 @@ body[data-scene="op"] .preview-dialog .sheet .text {
     animation: fade 0.18s ease-out;
   }
 }
+
+/* Shared project tokens also reach dropdowns and dialogs mounted outside the sheet. */
+body[data-design-system] {
+  font-family: var(--ds-fontFamily);
+  color: var(--ds-foreground);
+}
+body[data-design-system]
+  :is(
+    .op-field,
+    .op-tabs,
+    .op-menu,
+    .ant-btn,
+    .ant-select,
+    .ant-input,
+    .ant-picker,
+    .ant-table,
+    .ant-dropdown-menu,
+    .ant-select-dropdown,
+    .ant-modal
+  ) {
+  font-family: var(--ds-fontFamily);
+  font-size: var(--ds-fontSize);
+  line-height: var(--ds-lineHeight);
+}
+body[data-design-system][data-scene="op"] .op-menu button[aria-current] {
+  background-color: var(--ds-menuSelected);
+}
+body[data-design-system]
+  .op-field
+  :is(
+    .ant-picker,
+    .ant-input-affix-wrapper,
+    .ant-select-single:not(.ant-select-customize-input) .ant-select-selector
+  ),
+body[data-design-system] .op-filters .ant-btn,
+body[data-design-system] .ant-modal-footer .ant-btn {
+  height: var(--ds-controlHeight);
+  border-radius: var(--ds-controlRadius);
+}
+body[data-design-system]
+  :is(.ant-btn, .ant-input, .ant-picker, .ant-select-selector) {
+  border-radius: var(--ds-controlRadius);
+}
+body[data-design-system][data-scene="op"]
+  :is(
+    .ant-input-affix-wrapper-focused,
+    .ant-input:focus,
+    .ant-picker-focused,
+    .ant-select-focused.ant-select:not(.ant-select-disabled)
+      .ant-select-selector
+  ) {
+  border-color: var(--ds-focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-focus) 16%, transparent);
+}
+body[data-design-system][data-scene="op"]
+  .ant-table
+  .ant-table-thead
+  > tr
+  > th {
+  background: var(--ds-tableHeader);
+  color: var(--ds-foreground);
+}
+body[data-design-system] .ant-table-tbody > tr > td {
+  height: var(--ds-rowHeight);
+}
+body[data-design-system] .data-grid {
+  border-radius: var(--ds-cardRadius);
+  background: var(--ds-surface);
+}
+body[data-design-system] .ant-modal-mask {
+  background: color-mix(
+    in srgb,
+    var(--ds-mask) calc(var(--ds-maskOpacity) * 100%),
+    transparent
+  );
+}
+body[data-design-system] .ant-modal .ant-modal-content {
+  border-radius: var(--ds-dialogRadius);
+  background: var(--ds-surface);
+}
+body[data-design-system]
+  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
+  color: var(--ds-onPrimary);
+}
+body[data-design-system][data-scene="op"]
+  .ant-btn.ant-btn-primary.ant-btn-dangerous:not(:disabled) {
+  background-color: var(--ds-danger);
+  border-color: var(--ds-danger);
+}
+body[data-design-system][data-scene="op"] .ant-btn:disabled {
+  background: var(--ds-disabled);
+  color: var(--ds-disabledText);
+  border-color: var(--ds-border);
+}
+body[data-design-system]
+  :is(.ant-btn, .ant-input, .op-menu button, .op-tabs button) {
+  transition-duration: var(--ds-motionMs);
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-design-system] * {
+    transition-duration: 0s !important;
+  }
+}

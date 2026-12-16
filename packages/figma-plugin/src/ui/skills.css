@@ -740,3 +740,61 @@
   cursor: pointer;
   padding: 4px 8px;
 }
+
+.project-tokens {
+  min-width: 0;
+}
+.project-tokens > section {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+}
+.project-tokens strong {
+  color: var(--text);
+}
+.project-tokens i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #80808044;
+  margin-right: 3px;
+}
+.project-swatches {
+  white-space: nowrap;
+  line-height: 1;
+}
+.project-tokens dl {
+  max-height: 185px;
+  overflow: auto;
+  margin: 6px 0;
+}
+.project-tokens dl div {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  padding: 3px 0;
+}
+.project-tokens dd {
+  margin: 0;
+}
+.project-tokens section summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+.project-tokens section button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 11px;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}

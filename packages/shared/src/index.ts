@@ -1,3 +1,4 @@
+import { visualProps, type VisualProps } from "./design-system.js";
 import { z } from "zod/v3";
 
 export const PROTOCOL_VERSION = 1;
@@ -11,7 +12,7 @@ const color = z
   .describe(
     "Six-digit RGB hex (#RRGGBB). No alpha suffix, shorthand, rgba(), or color names. For translucent nodes use set_node_properties.opacity (0–1) after creation.",
   );
-export interface DesignNode {
+export interface DesignNode extends VisualProps {
   key: string;
   type: "frame" | "text" | "rectangle" | "ellipse" | "vector";
   name?: string;
@@ -33,6 +34,7 @@ export interface DesignNode {
 export const designNodeSchema: z.ZodType<DesignNode> = z.lazy(() =>
   z
     .object({
+      ...visualProps.shape,
       key: key.describe(
         "Stable ID unique across ALL descendants of this screen, including nested frames. Prefix repeated component parts, e.g. friend_01_title and friend_02_title.",
       ),
@@ -85,6 +87,7 @@ export const screenSchema = z
     key,
     title: z.string().min(1).max(120),
     kind: z.enum(["page", "overlay"]).default("page"),
+    radius: z.number().min(0).max(200).optional(),
     width: z.number().min(240).max(1920).default(390),
     height: z.number().min(100).max(6000).default(844),
     fill: color.default("#FFFFFF"),
@@ -141,6 +144,16 @@ export function validateDesign(input: unknown, maxBytes = 70000): Design {
           );
         keys.add(node.key);
         keyPaths.set(node.key, nodePath);
+        if (node.layout && node.type !== "frame")
+          throw Error("Auto Layout requires a frame");
+        if (node.gradient && node.imageHash)
+          throw Error("Choose an image or gradient");
+        if (
+          node.maxWidth !== undefined &&
+          node.minWidth !== undefined &&
+          node.maxWidth < node.minWidth
+        )
+          throw Error("Invalid width range");
         if (node.type === "vector" && !node.path)
           throw new Error(`Vector path required: ${screen.key}/${node.key}`);
         if (node.children?.length && node.type !== "frame")
@@ -181,6 +194,7 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
   });
 }
 export type Target = {
+  designSystemVersion?: 1;
   scopedEditsVersion?: 1;
   selectionContextVersion?: 1;
   previewSnapshotVersion?: 1;

@@ -1,3 +1,4 @@
+import { DesignSystemCard } from "./DesignSystemCard";
 import { TaskProgress } from "./TaskProgress";
 import {
   PreviewSteps,
@@ -2009,6 +2010,12 @@ function RunView({
           )}
         </div>
         <TaskProgress run={run} />
+        {run.events
+          .filter((e) => e.kind === "design.applied")
+          .slice(-1)
+          .map((e) => (
+            <DesignSystemCard key={e.id} contract={e.data} />
+          ))}
         {derived.loadedSkills.length > 0 && (
           <details className="loaded-skills">
             <summary>

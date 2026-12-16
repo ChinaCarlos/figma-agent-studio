@@ -10,6 +10,7 @@ import {
 } from "../../../shared/src/window-size";
 import {
   applyDesign,
+  applyPatch,
   readDesign,
   previewSnapshot,
   selectedStudioSources,
@@ -32,6 +33,7 @@ function context() {
   return {
     scopedEditsVersion: 1,
     selectionContextVersion: 1,
+    designSystemVersion: 1,
     previewSnapshotVersion: 1,
     previewSelectionVersion: 1,
     instanceId,
@@ -117,7 +119,14 @@ figma.ui.onmessage = async (message: any) => {
         if (tool === "capture_selection")
           data = await captureSelection(nodeIds, params?.preview !== false);
         else if (tool === "apply_design")
-          data = await applyDesign(params.designId, params.design, runId);
+          data = await applyDesign(
+            params.designId,
+            params.design,
+            runId,
+            params.system?.tokens,
+          );
+        else if (tool === "studio.patch" && runId)
+          data = await applyPatch(params.designId, params, runId);
         else if (tool === "studio.preview-source")
           data = await selectedStudioSources(nodeIds);
         else if (tool === "studio.snapshot")

@@ -1,3 +1,4 @@
+import { applyTokens, nodeStyle } from "./design-system";
 import { Picker, Feedback } from "./feedback";
 import {
   feedbackBoard,
@@ -797,7 +798,7 @@ function App({ spec }: { spec: PreviewSpec }) {
           : undefined,
       color: n.color,
       fontSize: n.fontSize,
-      fontWeight: n.bold ? 600 : 400,
+      ...nodeStyle(n),
       ...(spec.images?.[id]
         ? {
             backgroundImage: "url(" + spec.images[id] + ")",
@@ -1119,6 +1120,7 @@ function App({ spec }: { spec: PreviewSpec }) {
       <div
         key={id}
         data-node={id}
+        data-component={n.role}
         className={
           "part " +
           (n.type === "text" ? "text " : "") +
@@ -1206,6 +1208,7 @@ function App({ spec }: { spec: PreviewSpec }) {
         style={{
           width: panel?.width ?? p.width,
           height: panel?.height ?? p.height,
+          borderRadius: panel?.radius ?? p.radius,
           background:
             spec.scene === "op" && p.kind === "page"
               ? (spec.theme?.background ?? p.fill)
@@ -1452,7 +1455,8 @@ function display() {
   }
   setLocale(spec.locale);
   moment.locale(spec.locale.toLowerCase());
-  const theme = spec.scene === "op" ? spec.theme : undefined;
+  const theme = spec.theme ?? spec.system?.tokens;
+  applyTokens(spec.system?.tokens);
   document.title = spec.design.title;
   document.body.dataset.scene = spec.scene;
   for (const k of [

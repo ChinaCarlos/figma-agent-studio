@@ -93,6 +93,17 @@ Read `references/design-tokens.md` when product tokens are available.
 
 上传最多 10 MB；解压后最多 25 MB、1000 个文件和目录；单份 SKILL.md 最多 512 KB。必须包含有效的 `name`、`description` 和正文。导入只保存文件，不执行包内脚本、不安装依赖。
 
+## 技能如何参与项目设计规范
+
+完成项目绑定后，助手可以直接使用基础样式。需要精确对齐时，再读目标产品或组件对应的技能。已安装、下载或匹配到技能，都不能单独证明本轮使用了它。只有本轮实际读取过的技能，才能按名称作为规范来源。Runtime 在有版本信息时同时记录版本。
+
+- 明确的用户要求优先。对已采用的项目值，低优先级建议不会直接覆盖。新项目按实读的技能、参考稿、截图估计、推断和基础值逐项补齐。手动修改过的图层另做冲突检查。
+- 参考图的高频值只作为候选。需要结合按钮、输入框和背景等实际用途判断。截图估算和模型推断分别记录。
+- 角色默认值允许个别节点显式覆盖。需要跟随主色的按钮不要重复写死填充色。图层的几何尺寸仍需在设计中给出。
+- 按需更新来源索引，重新读取匹配的版本。本地导入的同名包会优先匹配，可重新导入新版或停用旧包。更新技能不会改写既有画布或历史规范。
+
+工具详情见[项目设计规范的生命周期](architecture.md#项目设计规范的生命周期)。
+
 ## OP 预览规范
 
 助手按需求决定要不要使用预览技能。先查询 `get_preview_status`，再用 `begin_design_task` 绑定本轮项目和交付内容。纯画图无需加载预览规范。新会话引用已有画板时用 `inspect_preview_source` 和 `read_preview_source` 获取可绑定的键，经过 `validate_preview` 校验后用 `create_preview_from_selection` 保存。仅修改预览时读取 `read_preview`，校验后用当前版本更新，避免访问画布。完整流程见 [MCP 使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/packages/mcp/README.md)。
