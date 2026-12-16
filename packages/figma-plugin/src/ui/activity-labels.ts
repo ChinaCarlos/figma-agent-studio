@@ -30,7 +30,7 @@ export function toolLabel(raw: unknown) {
   );
   return Object.hasOwn(labels, key) ? t(labels[key]) : key;
 }
-const actions: Record<string, string> = {
+export const actions: Record<string, string> = {
   menu: "菜单",
   tabs: "标签切换",
   filters: "查询",

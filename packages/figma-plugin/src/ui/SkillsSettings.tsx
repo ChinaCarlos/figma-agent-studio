@@ -1,3 +1,4 @@
+import { SkillMatchTest } from "./SkillMatchTest";
 import { t, getLocale, serviceText } from "./i18n";
 import { SkillUploadForm } from "./SkillUploadForm";
 import React, { useEffect, useState } from "react";
@@ -81,6 +82,13 @@ export function SkillsSettings({
           "默认不内置技能正文。首次使用自动建立索引；更新由你手动触发，正在进行的任务保持原版本。",
         )}
       </p>
+      <SkillMatchTest
+        api={api}
+        connected={connected}
+        key={JSON.stringify(
+          library?.sources.map((s) => [s.id, s.enabled, s.indexedAt]),
+        )}
+      />
       <div className="skill-sources">
         {library?.sources.map((source) => (
           <SourceCard

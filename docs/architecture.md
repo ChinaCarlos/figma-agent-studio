@@ -116,7 +116,13 @@ Figma sandbox 跨嵌套 iframe 传递消息，以每个 UI 实例的随机 chann
 
 设置通过 `/api/skills` 管理来源、触发索引和下载，`/api/skills/catalog` 浏览目录。后台操作的真实进度通过 `skills.state` 广播。任务凭据不能操作设置接口，只允许 `/skills/search` 和 `/skills/read` 等任务端点；规划模式可读取技能但仍不能操作画布。成功读取生成 `skill.loaded` 事件，记录名称、仓库、版本和缓存命中，不将整份技能正文存入会话日志。
 
-`design-workflow.ts` 每轮只读取 `prototype-strategy` 正文（最多 12,000 字符），其余基础候选只提供元信息。Agent 按任务阶段通过搜索 / 读取工具主动加载专项方法；不读取旧 workflows.json、不自动加载 Pro Max quick-reference。启动推荐目录优先采用显式本地导入的同名技能，普通搜索同分时也将本地来源排在前面，实际 ID 和版本仍明确区分。中文配色、字体、图标等查询补充英文设计词，搜索本身不会下载正文。禁用来源不会被偷偷重启；取消中的任务不得产生成功加载事件。缺失可选候选不强制下载或阻塞设计。
+技能中心以启用来源的索引对象组成任务快照。skill-registry.ts 通过 Intl.Segmenter、中日韩混合文本分词、汉字相邻双字和常用设计词扩展生成词项，交给 Orama 检索。精确名称、关键词、名称、描述、路径及阶段参与排序。同名只突出最新导入的本地版本，保留替代 ID。索引替换后新任务按新来源建立检索库，活动快照仍指向原版本。设置页通过 POST /api/skills/match 使用已有索引离线试搜。
+
+design-workflow.ts 将最多六条推荐摘要加入本轮消息，候选数组序列化后最多 3000 个 UTF-16 单元。系统指令不随候选变化。Agent 可通过 begin_design_task 的可选 plan 描述场景、复杂度、模块、状态、阶段和验收项。按交付物校验阶段顺序后，每阶段最多两个候选，整份计划去重后最多八个。旧客户端省略 plan 时按交付物提供基础阶段。search_design_skills 支持 stage，read_design_skill 同时返回依赖顺序、冲突、可选补充和替代项。依赖展开限制为 24 个节点。缺少索引或匹配项时仍继续任务，任何技能都不能修改工具授权。
+
+task-lifecycle.ts 使用 XState 将真实事件映射为 task.phase，终态忽略迟到事件。四种助手共用检索、计划和记录，模型适配器保留各自的对话协议。task.planned 记录交付范围，task.stages 记录分阶段推荐，skill.search 记录搜索结果，skill.loaded 仅由实际读取成功产生。canvas.checked 表示回读请求已返回，不能单凭该事件认定视觉或交互通过。任务完成仍需原有的写入或预览交付检查。
+
+HTML 计划可提交 `plan.requiredActions`。Runtime 在校验和保存前调用 `assessBindings`，通过 `task.coverage` 返回已绑定、明确缺少、待核对和证据类型。明确缺少会阻止本次保存，语句中识别到的潜在遗漏仅作提示。筛选重置需要有效的筛选栏，演示数据重置不能替代。检查按整个预览汇总动作类型，不证明各页每个按钮都能点击。
 
 ## MCP 工具声明与调用授权
 

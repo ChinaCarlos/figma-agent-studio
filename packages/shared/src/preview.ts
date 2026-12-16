@@ -1,3 +1,4 @@
+import { skillStage } from "./skills.js";
 import { outputStyleSchema } from "./generation.js";
 import { feedbackStates, validateFeedback } from "./preview-feedback.js";
 import { z } from "zod/v3";
@@ -21,8 +22,49 @@ export const previewSettings = z
   })
   .strip(); // Discard obsolete generation switches without resetting other preferences.
 export type PreviewSettings = z.infer<typeof previewSettings>;
+const items = z.array(z.string().trim().min(1).max(120)).max(12);
+export const deliveryAction = z.enum([
+  "query",
+  "reset",
+  "add",
+  "edit",
+  "delete",
+  "batch",
+  "toggle",
+  "save",
+  "close",
+  "draw",
+  "claim",
+  "exchange",
+  "upload",
+  "tabs",
+  "menu",
+  "navigate",
+]);
+export const workPlan = z
+  .object({
+    scene: z.string().trim().min(1).max(80),
+    complexity: z.enum(["simple", "standard", "complex"]),
+    modules: items,
+    states: items.optional(),
+    stages: z.array(skillStage).min(1).max(skillStage.options.length),
+    checks: items.optional(),
+    requiredActions: z
+      .array(deliveryAction)
+      .max(16)
+      .optional()
+      .describe(
+        "For HTML only. List every explicitly requested supported interaction. reset means clearing filters. Use close for cancel, add for create. The runtime checks static bindings before saving.",
+      ),
+  })
+  .strict();
 export const taskPlan = z
   .object({
+    plan: workPlan
+      .optional()
+      .describe(
+        "Public work plan. Specify the product and platform, complexity, modules, important states, ordered relevant stages and acceptance checks. No private reasoning.",
+      ),
     source: z.enum(["new", "design", "selection", "saved"]),
     output: z.enum(["figma", "figma_and_html", "html"]),
     style: outputStyleSchema
@@ -475,7 +517,7 @@ export function auditInteractions(spec: PreviewSpec) {
       )
         continue;
       const actions = spec.controls
-        .filter((v) => v.screen === screen)
+        .filter((v) => v.screen === screen && !v.disabled)
         .map((v) => v.action);
       if (
         !actions.includes(name === "remove" ? "confirmRemove" : "save") ||
@@ -527,7 +569,7 @@ export function auditInteractions(spec: PreviewSpec) {
           /(?:^|_)(btn|button|cta|submit|cancel|confirm|close|input|select|checkbox|switch|upload)(_|$)/i.test(
             n.key,
           )) ||
-          /^(新增|删除|批量删除|编辑|查询|保存|确认|确定|取消|关闭|返回|立即抽奖|立即兑换|领取|提交|立即购买|add|save|submit|cancel|delete|confirm|buy now|claim)$/i.test(
+          /^(新增|删除|批量删除|编辑|查询|重置|保存|确认|确定|取消|关闭|返回|立即抽奖|立即兑换|领取|提交|立即购买|add|save|submit|cancel|reset|delete|confirm|buy now|claim)$/i.test(
             n.text?.trim() ?? "",
           ))
       )

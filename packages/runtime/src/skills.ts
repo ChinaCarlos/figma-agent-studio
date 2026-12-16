@@ -17,6 +17,8 @@ import type {
   SkillSourceInput,
   SkillUpload,
 } from "../../shared/src/skills.js";
+import { SkillRegistry, parseSkillHints } from "./skill-registry.js";
+import type { SkillStage } from "../../shared/src/skills.js";
 import { unpackSkillUpload } from "./skill-import.js";
 import {
   digest,
@@ -94,7 +96,12 @@ export function skillMetadata(bytes: Buffer) {
     data.description.length > 10000
   )
     throw new Error("SKILL.md 必须包含有效的 name 和 description");
-  return { name: data.name.trim(), description: data.description.trim() };
+  const hints = parseSkillHints(data.metadata);
+  return {
+    name: data.name.trim(),
+    description: data.description.trim(),
+    ...(hints ? { hints } : {}),
+  };
 }
 export class SkillLibrary {
   private sources: Source[];
@@ -606,6 +613,7 @@ export class SkillLibrary {
           try {
             await this.refresh(item.id);
             item.index = this.source(item.id).index;
+            this.registries.delete(session);
           } catch (error) {
             session.errors.push(message(error));
           }
@@ -613,66 +621,49 @@ export class SkillLibrary {
     })();
     await session.prepared;
   }
-  async search(session: SkillSession, query = "", offset = 0, limit = 20) {
-    await this.prepare(session);
-    const entries = [
-      ...new Map(
-        session.sources
-          .flatMap((s) => s.index?.entries ?? [])
-          .map((e) => [e.id, e]),
-      ).values(),
-    ];
-    const aliases: [RegExp, string[]][] = [
-      [/配色|色彩|颜色/u, ["color", "palette"]],
-      [/字体|排版|字号/u, ["typography"]],
-      [/布局|间距|栅格/u, ["layout", "spacing"]],
-      [/图标/u, ["icon"]],
-      [/组件/u, ["component"]],
-      [/参考|规范|品牌/u, ["reference", "brand"]],
-      [/原型/u, ["wireframe", "prototype"]],
-      [/流程|标注/u, ["flow"]],
-      [/评审|检查|审查/u, ["critique"]],
-    ];
-    const terms = [
-      ...new Set([
-        ...query
-          .toLowerCase()
-          .split(/[\s,，]+/)
-          .filter(Boolean)
-          .slice(0, 20),
-        ...aliases
-          .filter(([pattern]) => pattern.test(query))
-          .flatMap(([, words]) => words),
-      ]),
-    ];
-    const ranked = entries
-      .map((entry) => ({
-        entry,
-        score: terms.reduce(
-          (score, term) =>
-            score +
-            (entry.name.toLowerCase().includes(term) ? 5 : 0) +
-            (`${entry.description} ${entry.path}`.toLowerCase().includes(term)
-              ? 1
-              : 0),
-          0,
-        ),
-      }))
-      .filter((r) => !terms.length || r.score > 0)
-      .sort(
-        (a, b) =>
-          b.score - a.score ||
-          Number(b.entry.repository.startsWith("local:")) -
-            Number(a.entry.repository.startsWith("local:")) ||
-          a.entry.name.localeCompare(b.entry.name),
-      );
+  // Index objects are immutable. Active turns keep their pinned versions while a
+  // refresh, uninstall or new import changes the set used by subsequent turns.
+  private latest?: { indexes: SkillIndex[]; registry: SkillRegistry };
+  private registries = new WeakMap<SkillSession, SkillRegistry>();
+  registry(session: SkillSession) {
+    const existing = this.registries.get(session);
+    if (existing) return existing;
+    const indexes = session.sources.flatMap((s) => (s.index ? [s.index] : []));
+    if (
+      !this.latest ||
+      indexes.length !== this.latest.indexes.length ||
+      indexes.some((index, i) => index !== this.latest!.indexes[i])
+    ) {
+      this.latest = {
+        indexes,
+        registry: new SkillRegistry(indexes.flatMap((i) => i.entries)),
+      };
+    }
+    this.registries.set(session, this.latest.registry);
+    return this.latest.registry;
+  }
+  async search(
+    session: SkillSession,
+    query = "",
+    offset = 0,
+    limit = 20,
+    stage?: SkillStage,
+    offline = false,
+  ) {
+    if (!offline) await this.prepare(session);
+    const registry = this.registry(session);
+    const ranked = await registry.rank(query, stage);
     return {
       total: ranked.length,
       offset,
       nextOffset: offset + limit < ranked.length ? offset + limit : null,
       skills: ranked
         .slice(offset, offset + limit)
-        .map(({ entry }) => ({ ...entry, cached: this.isCached(entry) })),
+        .map(({ entry, ...match }) => ({
+          ...entry,
+          ...match,
+          cached: this.isCached(entry),
+        })),
       errors: session.errors,
     };
   }

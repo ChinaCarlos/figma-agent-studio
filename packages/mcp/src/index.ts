@@ -1,3 +1,4 @@
+import { skillSearch } from "../../shared/src/skills.js";
 import {
   previewTools,
   previewPatch,
@@ -86,12 +87,8 @@ server.registerTool(
       openWorldHint: true,
     },
     description:
-      "Search user-configured GitHub and locally imported design skills by keywords, or browse using an empty query and pagination. Builds missing indexes on first use; existing indexes are version-pinned per task. Returns IDs, descriptions, repository revisions and cache status. Prefer English keywords for English descriptions.",
-    inputSchema: {
-      query: z.string().max(500).default(""),
-      offset: z.number().int().min(0).default(0),
-      limit: z.number().int().min(1).max(50).default(20),
-    },
+      "Search enabled, revision-pinned design skills by user request or keywords. Pass stage to refine for the current step. Empty query browses. Returns ranked metadata, exact IDs, alternatives and dependency guidance. Read only selected skills.",
+    inputSchema: skillSearch.shape,
   },
   async (input) => result(await client.rpc("/skills/search", input)),
 );
@@ -151,7 +148,7 @@ if (
         description: (
           {
             begin_design_task:
-              "Choose this turn's project and deliverables before mutations. First list projects via get_preview_status. Use new + title for independent work, design + projectId for a managed design, selection for explicitly attached frames or selection + projectId for a read-only refresh, saved + projectId for HTML-only edits. Output figma, figma_and_html or html. Returns the scoped workflow.",
+              "Choose this turn's project and deliverables before mutations. First list projects via get_preview_status. Use new + title for independent work, design + projectId for a managed design, selection for explicitly attached frames or selection + projectId for a read-only refresh, saved + projectId for HTML-only edits. Output figma, figma_and_html or html. Supply a concise public plan with relevant stages and acceptance checks. Returns the scoped workflow and candidate skill IDs by stage.",
             inspect_preview_source:
               "Inspect the pinned Figma source, available screens and keys. Read-only. Never pass IDs.",
             read_preview_source:

@@ -566,13 +566,44 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
   assert.equal(r.preview, undefined);
   assert.equal(r.events.length, 0);
   assert.doesNotMatch(JSON.stringify(discovery), /127\.0\.0\.1/);
+  const outline = {
+    scene: "OP",
+    complexity: "standard",
+    modules: ["Members"],
+    states: ["Empty"],
+    stages: ["figma", "preview", "review"],
+    checks: ["Query"],
+  };
+  for (const output of ["html", "figma"])
+    await assert.rejects(
+      use(r, "begin_design_task", {
+        source: "new",
+        output,
+        plan: outline,
+      }),
+      /Plan stages/,
+    );
+  await assert.rejects(
+    use(r, "begin_design_task", {
+      source: "new",
+      output: "figma_and_html",
+      plan: { ...outline, stages: ["preview", "figma"] },
+    }),
+    /before binding/,
+  );
+  assert.equal(Boolean(r.project), false);
   const plan = await use(r, "begin_design_task", {
+    plan: outline,
     source: "new",
     output: "figma_and_html",
     title: "会员管理",
     style: "wireframe",
   });
   assert.equal(r.outputStyle, "wireframe");
+  assert.deepEqual(
+    r.events.find((e) => e.kind === "task.planned")?.data.project.plan,
+    outline,
+  );
   assert.notEqual(plan.projectId, original.projectId);
   assert.match(plan.workflow, /validate_preview/);
   checkCanvas(r, true);
@@ -590,6 +621,16 @@ test("old pinned whitelist cannot block a new OP membership design, service or h
   });
   const patch = { ...binding, scene: "op" };
   await assert.rejects(use(r, "validate_preview", {}), /No interactions/);
+  const submitted = r.project!.plan!;
+  submitted.requiredActions = ["reset"];
+  for (const tool of ["validate_preview", "create_preview"]) {
+    await assert.rejects(
+      use(r, tool, patch),
+      /Missing required HTML actions: reset/,
+    );
+    assert.equal(manager.current(plan.projectId), undefined);
+  }
+  delete submitted.requiredActions;
   assert.equal(manager.current(plan.projectId), undefined);
   assert.equal((await use(r, "validate_preview", patch)).valid, true);
   const created = await use(r, "create_preview", patch);

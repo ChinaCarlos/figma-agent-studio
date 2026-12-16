@@ -54,7 +54,7 @@ test("composer hydration never overwrites a saved draft, saves ordered edits and
         resumeRead = resolve;
       });
     if (body) {
-      assert.equal(body.revision, server.revision);
+      if (body.revision !== server.revision) throw Error("DRAFT_CONFLICT");
       server = { ...body.draft, revision: server.revision + 1 };
       writes++;
     }
@@ -118,8 +118,51 @@ test("composer hydration never overwrites a saved draft, saves ordered edits and
   await assert.rejects(controls.flush(), /恢复草稿/);
   assert.equal(writes, savedWrites);
   await act(async () => resumeRead!());
+  pauseRead = false;
   assert.equal(controls.ready, true);
   assert.equal(controls.draft.prompt, "Updated in another window");
   assert.equal(writes, savedWrites);
+  server = { ...server, prompt: "", revision: server.revision + 1 };
+  await act(async () =>
+    controls.setDraft({ ...controls.draft, prompt: "My local change" }),
+  );
+  await act(async () => controls.flush());
+  assert.equal(server.prompt, "My local change");
+  server = {
+    ...server,
+    prompt: "Other window unsent",
+    revision: server.revision + 1,
+  };
+  await act(async () =>
+    controls.setDraft({ ...controls.draft, prompt: "Keep in this window" }),
+  );
+  assert.equal(controls.conflict, true);
+  assert.equal(server.prompt, "Other window unsent");
+  await assert.rejects(controls.flush(), /保留的草稿/);
+  await act(async () =>
+    controls.setDraft({ ...controls.draft, prompt: "Still typing" }),
+  );
+  await act(async () => controls.setConnected(false));
+  server = { ...server, prompt: "Even newer", revision: server.revision + 1 };
+  await act(async () => controls.setConnected(true));
+  assert.equal(controls.conflict, true);
+  assert.equal(controls.draft.prompt, "Still typing");
+  assert.equal(server.prompt, "Even newer");
+  await act(async () => controls.resolveConflict(true));
+  await act(async () => controls.flush());
+  assert.equal(server.prompt, "Still typing");
+  assert.equal(controls.conflict, false);
+  server = {
+    ...server,
+    prompt: "Latest version",
+    revision: server.revision + 1,
+  };
+  await act(async () =>
+    controls.setDraft({ ...controls.draft, prompt: "Other edit" }),
+  );
+  await act(async () => controls.resolveConflict(false));
+  await act(async () => controls.flush());
+  assert.equal(controls.draft.prompt, "Latest version");
+  assert.equal(server.prompt, "Latest version");
   assert.deepEqual(errors, []);
 });

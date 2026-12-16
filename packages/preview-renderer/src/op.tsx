@@ -186,7 +186,11 @@ export function Navigation({
 export function FilterBar({
   c,
   search,
+  busy,
+  clear,
 }: {
+  busy: boolean;
+  clear: () => void;
   c: Control;
   search: (values: Row) => void;
 }) {
@@ -199,7 +203,7 @@ export function FilterBar({
       className="op-filters flex flex-wrap items-center"
       onSubmit={(e) => {
         e.preventDefault();
-        search({ ...draft });
+        if (!busy) search({ ...draft });
       }}
     >
       {c.filters?.map((f) => (
@@ -241,10 +245,14 @@ export function FilterBar({
       ))}
       <Button
         type="primary"
+        loading={busy}
         htmlType="submit"
         icon={Search ? <Search /> : undefined}
       >
         {c.label ?? t("查询")}
+      </Button>
+      <Button htmlType="button" disabled={busy} onClick={clear}>
+        {t("重置")}
       </Button>
     </form>
   );

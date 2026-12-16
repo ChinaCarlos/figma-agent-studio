@@ -155,6 +155,7 @@ function DataTable({
   const ops = c.operations ?? [],
     fields = c.columns ?? [];
   function open(index: number) {
+    if (busy) return;
     const target = index === -1 ? c.createTarget : c.editTarget;
     if (target) {
       openPanel(target, index === -1 ? [] : [index]);
@@ -248,7 +249,7 @@ function DataTable({
             {ops.includes("batch") && (
               <Button
                 danger
-                disabled={!checked.length}
+                disabled={!!busy || !checked.length}
                 onClick={() => remove(checked)}
               >
                 {t("批量移除")} {checked.length || ""}
@@ -258,6 +259,7 @@ function DataTable({
               <Button
                 type="primary"
                 icon={Plus ? <Plus /> : undefined}
+                disabled={!!busy}
                 onClick={() => open(-1)}
               >
                 {t("新增")}
@@ -584,6 +586,7 @@ function App({ spec }: { spec: PreviewSpec }) {
     });
   }
   function clearQuery() {
+    if (requestTimer.current !== undefined) return;
     resetFilters((k) => k + 1);
     search({});
   }
@@ -884,6 +887,8 @@ function App({ spec }: { spec: PreviewSpec }) {
             key={id + JSON.stringify(tabs) + filterKey}
             c={c}
             search={search}
+            clear={clearQuery}
+            busy={!!busy}
           />
         );
         break;

@@ -1,3 +1,4 @@
+import { TaskProgress } from "./TaskProgress";
 import {
   PreviewSteps,
   ServiceButton,
@@ -682,6 +683,7 @@ function App() {
       attachments.reading ||
       sending ||
       capturing ||
+      composerDraft.conflict ||
       (selectedTarget && !composerDraft.ready) ||
       running ||
       session?.deletionPending
@@ -1216,6 +1218,29 @@ function App() {
               }
             }}
           >
+            {composerDraft.conflict && (
+              <div className="draft-conflict" role="alert">
+                <span>{t("另一窗口也有未发送的内容。选择要保留的草稿。")}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    void composerDraft.resolveConflict(true);
+                  }}
+                >
+                  {t("保留当前草稿")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    void composerDraft.resolveConflict(false);
+                  }}
+                >
+                  {t("使用另一份草稿")}
+                </button>
+              </div>
+            )}
             {dragging && (
               <div className="attachment-drop-hint">
                 {t("松开以添加图片或文件")}
@@ -1350,6 +1375,7 @@ function App() {
                       attachments.reading ||
                       sending ||
                       capturing ||
+                      composerDraft.conflict ||
                       Boolean(selectedTarget && !composerDraft.ready) ||
                       !cliReady ||
                       Boolean(session?.deletionPending)
@@ -1982,6 +2008,7 @@ function RunView({
             <span>{t(outputStyleLabels[run.outputStyle])}</span>
           )}
         </div>
+        <TaskProgress run={run} />
         {derived.loadedSkills.length > 0 && (
           <details className="loaded-skills">
             <summary>

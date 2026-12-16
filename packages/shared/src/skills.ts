@@ -40,7 +40,30 @@ export type SkillLibraryState = {
   total: number;
   cached: number;
 };
+export const skillStage = z.enum([
+  "plan",
+  "structure",
+  "visual",
+  "figma",
+  "interaction",
+  "preview",
+  "review",
+]);
+export type SkillStage = z.infer<typeof skillStage>;
+export type SkillHints = Partial<
+  Record<
+    "keywords" | "requires" | "recommends" | "conflicts" | "fallback",
+    string[]
+  >
+> & { stages?: SkillStage[] };
+export const skillSearch = z.object({
+  query: z.string().max(500).default(""),
+  stage: skillStage.optional(),
+  offset: z.number().int().min(0).default(0),
+  limit: z.number().int().min(1).max(50).default(10),
+});
 export type SkillInfo = {
+  hints?: SkillHints;
   id: string;
   sourceId: string;
   name: string;
@@ -49,6 +72,11 @@ export type SkillInfo = {
   revision: string;
   path: string;
   cached: boolean;
+};
+export type SkillMatch = SkillInfo & {
+  matched: string[];
+  score: number;
+  alternatives: Pick<SkillInfo, "id" | "repository" | "revision">[];
 };
 export const skillCommandSchema = z.discriminatedUnion("action", [
   skillSourceInput.extend({ action: z.literal("add") }),

@@ -40,11 +40,17 @@ import { probeApi, readApiModels } from "./engines/api-client.js";
 import { instructions, turnInstructions } from "./instructions.js";
 import { modelSelectionSchema } from "../../shared/src/models.js";
 import { npmMcpServer } from "../../shared/src/mcp-installation.js";
-import { prepareDesignWorkflow } from "./design-workflow.js";
+import { advanceTask } from "./task-lifecycle.js";
+import {
+  planSkills,
+  readSkills,
+  resolveSkill,
+  prepareDesignWorkflow,
+} from "./design-workflow.js";
 import { searchDesignPatterns } from "./design-patterns.js";
 import { SkillLibrary, type SkillSession } from "./skills.js";
 import { PRODUCT_VERSION } from "../../shared/src/product.js";
-import { skillCommandSchema } from "../../shared/src/skills.js";
+import { skillCommandSchema, skillSearch } from "../../shared/src/skills.js";
 import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
 import {
   READ_TOOLS,
@@ -279,6 +285,8 @@ function event(session: Session, run: Run, kind: string, data: any) {
   run.events.push(e);
   if (run.events.length > 5000) run.events.splice(0, run.events.length - 5000);
   broadcast({ type: "event", sessionId: session.id, event: e });
+  const phase = advanceTask(run, kind, data);
+  if (phase) event(session, run, "task.phase", { phase });
   save();
 }
 async function finish(status: Run["status"], message?: string) {
@@ -534,20 +542,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
       const workflow = await prepareDesignWorkflow(
         skillLibrary,
         skills,
-        preference,
-        (skill) => {
-          if (active === current) {
-            const { id, name, repository, revision, path, cacheHit } = skill;
-            event(current.session, run, "skill.loaded", {
-              id,
-              name,
-              repository,
-              revision,
-              path,
-              cacheHit,
-            });
-          }
-        },
+        run.prompt,
         () => active === current && !current.finishing,
       );
       if (active !== current || current.finishing) return;
@@ -555,7 +550,10 @@ async function startRun(input: z.infer<typeof runSchema>) {
         event(current.session, run, "status", {
           message: `部分 Skills 未能加载：${workflow.warnings.join("；")}`,
         });
-      const developerInstructions = `${instructions()}\n\n${workflow.context}`;
+      event(current.session, run, "skill.recommended", {
+        names: workflow.candidates.map((candidate) => candidate.name),
+      });
+      const developerInstructions = instructions();
       const text = [
         current.session.handoffContext && !current.session.threadId
           ? current.session.handoffContext
@@ -568,6 +566,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
             target: target ?? null,
           }),
         turnInstructions(mode, preference),
+        workflow.context,
         mode === "design"
           ? taskInstructions(current.session, run, previews)
           : "",
@@ -674,6 +673,28 @@ const server = createServer(async (req, res) => {
             });
           throw error;
         });
+      if (raw.tool === "begin_design_task" && scope.run.project) {
+        // A recommendation failure must never invalidate a successfully bound project.
+        let recommendations;
+        try {
+          recommendations = await planSkills(
+            skillLibrary,
+            scope.skills,
+            scope.run,
+          );
+        } catch {
+          recommendations = { steps: [], skills: [], unavailable: true };
+        }
+        if (!scopes.has(tokenOf(req))) throw Error("Task ended");
+        event(scope.session, scope.run, "task.stages", {
+          steps: recommendations.steps,
+        });
+        reply(req, res, 200, {
+          ok: true,
+          data: { ...result, recommendations },
+        });
+        return;
+      }
       reply(req, res, 200, { ok: true, data: result });
       return;
     }
@@ -721,19 +742,30 @@ const server = createServer(async (req, res) => {
             warnings: data.warnings,
           });
       } else if (path === "/skills/search") {
-        const input = z
-          .object({
-            query: z.string().max(500).default(""),
-            offset: z.number().int().min(0).default(0),
-            limit: z.number().int().min(1).max(50).default(20),
-          })
-          .parse(await body(req));
-        data = await skillLibrary.search(
+        const input = skillSearch.parse(await body(req));
+        const result = await skillLibrary.search(
           snapshot,
           input.query,
           input.offset,
           input.limit,
+          input.stage,
         );
+        const registry = skillLibrary.registry(snapshot);
+        const loaded = readSkills(scope?.run);
+        data = {
+          ...result,
+          skills: result.skills.map((skill) => ({
+            ...skill,
+            description: skill.description.slice(0, 350),
+            guidance: resolveSkill(registry, skill.id, loaded),
+          })),
+        };
+        if (scope && scopes.has(tokenOf(req)))
+          event(scope.session, scope.run, "skill.search", {
+            stage: input.stage,
+            total: result.total,
+            names: result.skills.slice(0, 6).map((item) => item.name),
+          });
       } else {
         const input = z
           .object({
@@ -741,9 +773,20 @@ const server = createServer(async (req, res) => {
             path: z.string().max(1000).optional(),
           })
           .parse(await body(req));
-        data = await skillLibrary.read(snapshot, input.id, input.path);
+        const resource = await skillLibrary.read(
+          snapshot,
+          input.id,
+          input.path,
+        );
+        const registry = skillLibrary.registry(snapshot);
+        const primary = resource.path === registry.byId.get(input.id)?.path;
+        data = {
+          ...resource,
+          guidance: resolveSkill(registry, input.id, readSkills(scope?.run)),
+        };
         if (scope && scopes.has(tokenOf(req)))
           event(scope.session, scope.run, "skill.loaded", {
+            primary,
             id: data.id,
             name: data.name,
             repository: data.repository,
@@ -845,7 +888,15 @@ const server = createServer(async (req, res) => {
             }
           : undefined,
       );
-      if (scope && !READ_TOOLS.has(rpc.tool))
+      if (
+        scope &&
+        scopes.has(token) &&
+        scope.run.project &&
+        ["read_design", "get_screenshot", "get_node"].includes(rpc.tool) &&
+        hasCanvasWrite(scope.run)
+      )
+        event(scope.session, scope.run, "canvas.checked", { tool: rpc.tool });
+      if (scope && scopes.has(token) && !READ_TOOLS.has(rpc.tool))
         event(scope.session, scope.run, "canvas", {
           tool: rpc.tool,
           result:
@@ -918,6 +969,12 @@ const server = createServer(async (req, res) => {
           )
         )
           throw Error("该对话不可用或属于其他页面，请新建对话。");
+        // Re-read after awaiting the request body. Another window may have written it.
+        const latest = composers.read(key);
+        if (input.revision !== latest.revision) {
+          reply(req, res, 409, { ok: false, error: "DRAFT_CONFLICT" });
+          return;
+        }
         draft = composers.write(key, input.revision, input.draft);
       } else if (!draft.revision) {
         draft.sessionId =
@@ -1117,6 +1174,30 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/api/skills" && req.method === "GET") {
       reply(req, res, 200, { ok: true, data: skillLibrary.view() });
+      return;
+    }
+    if (path === "/api/skills/match" && req.method === "POST") {
+      const input = skillSearch.parse(await body(req));
+      const snapshot = skillLibrary.session();
+      const result = await skillLibrary.search(
+        snapshot,
+        input.query,
+        input.offset,
+        input.limit,
+        input.stage,
+        true,
+      );
+      reply(req, res, 200, {
+        ok: true,
+        data: {
+          ...result,
+          skills: result.skills.map((skill) => ({
+            ...skill,
+            issues: resolveSkill(skillLibrary.registry(snapshot), skill.id)
+              .issues,
+          })),
+        },
+      });
       return;
     }
     if (path === "/api/skills/catalog" && req.method === "GET") {

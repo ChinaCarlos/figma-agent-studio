@@ -12,14 +12,45 @@ UI UX Pro Max 是可选扩展。纯原型和彩色 UI 都可以独立生成。�
 
 ## AI 如何选择
 
-任务开始只预读轻量的 `prototype-strategy`。AI 看到候选目录，根据任务阶段检索并读取具体正文：
+在“设置 → Skills → 技能匹配测试”输入整句需求，例如“帮我画一个会员管理后台，支持筛选和编辑弹窗”。这里使用已启用的本地索引，显示前六条、命中词、来源、版本和重名备选。测试不会下载文件或请求模型。新仓库尚未完成索引时，请先建立索引。界面展示原始匹配，实际推荐还会检查冲突、依赖和阶段。
 
-1. 明确用户、任务、页面和关键状态。
-2. 优先读取用户指定的品牌与产品规范。
-3. 按需补充布局、配色、排版、图标或流程规则。
-4. 先完善代表页面，检查实际渲染结果，再扩展其余页面。
+1. 每轮从当前来源里挑选最多六条摘要。名称、描述、路径、可选关键词和常见跨语言设计词都会参与检索。启动不预读任何技能正文，包含 prototype-strategy 在内的所有方法都可缺省。
+2. 只问方案时可直接回答。生成或修改时，助手按目的选择来源、交付物和步骤。聊天中展开“计划与技能推荐”可查看助手提供的公开计划、候选和执行记录。步骤允许省略，旧客户端仍可提交基础任务。
+3. 模型从阶段候选中选择，或用 search_design_skills 继续检索，确定需要时才用 read_design_skill 读取正文和相关参考文件。优先保留项目规范。描述、缓存命中和推荐都不能证明已采用该技能，实际读取记录单独列出。
+4. 同名优先最新导入的本地包，远程同名按来源顺序。备选仍有独立 ID。停用或卸载首选后，下一轮使用剩余来源。旧任务继续使用已锁定的索引。空库和可选扩展缺失均可继续。
 
-读取记录显示实际调用过的技能，不能用“安装数量”判断生成质量。更详细的阶段与检查规则见 [基础设计工作流](foundation-design.md)。
+### 用具体需求检查推荐
+
+| 试着输入 | 重点检查 |
+| --- | --- |
+| 只画 App 灰度线框，不要 HTML | 线框和移动端方法优先，排除预览推荐 |
+| H5 抽奖，中奖后弹窗展示奖品 | 保留活动交互和弹层方法，避免把弹窗当成多模态输入 |
+| 只改预览中的模拟数据，别改 Figma | 计划的推荐集中在预览阶段，复用已有项目 |
+| 只改弹窗里的确认按钮，其余不变 | 优先考虑组件和弹层，减少无关的视觉评审 |
+
+检索根据常见表达和已启用技能的元数据调整候选。实际写入范围由任务绑定和工具权限决定。若搜不到团队规范，先核对对应来源是否启用、索引是否更新，再检查关键词和适用阶段。
+
+## 可选的技能元数据
+
+普通 SKILL.md 只需要原有名称、描述与正文。若要改善整句搜索或声明依赖，可在 YAML 中增加 metadata。下面的示例依赖一个基础技能，使用时请替换成实际技能名，或删除不需要的字段。
+
+~~~markdown
+---
+name: member-console
+description: Design a membership dashboard with filters and edit dialogs.
+metadata:
+  studio-keywords: "会员管理, 运营后台, member administration"
+  studio-stages: "structure, figma, interaction"
+  studio-requires: "product-foundation"
+  studio-recommends: "table-patterns"
+  studio-conflicts: "legacy-console"
+  studio-fallback: "generic-dashboard"
+---
+
+Use the existing product styles and check empty and error states.
+~~~
+
+阶段可用 plan、structure、visual、figma、interaction、preview 和 review。每个字段接受逗号分隔的字符串或列表，最多 16 项，每项最多 120 个字符。requires 按依赖顺序提示，recommends 按需补充，conflicts 避免互相矛盾，fallback 在依赖缺失、冲突或循环时提供替代。依赖不会触发自动安装或脚本执行。旧版索引仍可按名称与说明匹配，GitHub 新增元数据后需更新索引，本地包可上传有变更的版本。
 
 ## 下载与更新
 
@@ -66,7 +97,7 @@ Read `references/design-tokens.md` when product tokens are available.
 
 助手按需求决定要不要使用预览技能。先查询 `get_preview_status`，再用 `begin_design_task` 绑定本轮项目和交付内容。纯画图无需加载预览规范。新会话引用已有画板时用 `inspect_preview_source` 和 `read_preview_source` 获取可绑定的键，经过 `validate_preview` 校验后用 `create_preview_from_selection` 保存。仅修改预览时读取 `read_preview`，校验后用当前版本更新，避免访问画布。完整流程见 [MCP 使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/packages/mcp/README.md)。
 
-生成后台 HTML 时，助手会收到按 `OP HTML preview` 检索相关技能的提示。将企业配色、菜单层级、筛选字段、分页和弹窗行为写入本地技能及其参考文件。可配合[交互预览的本机主题](interactive-preview.md)控制按钮与选择器状态。实际读取以任务事件为准，导入不会自动运行脚本或写入主题文件。
+生成后台 HTML 时，助手结合场景和预览阶段推荐决定是否继续检索相关技能。将企业配色、菜单层级、筛选字段、分页和弹窗行为写入本地技能及其参考文件。可配合[交互预览的本机主题](interactive-preview.md)控制按钮与选择器状态。实际读取以任务事件为准，导入不会自动运行脚本或写入主题文件。
 
 ## 停用、卸载与调优
 

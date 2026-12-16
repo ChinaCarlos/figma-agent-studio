@@ -8,7 +8,10 @@ import {
   type Control,
 } from "../packages/shared/src/preview.js";
 import { feedbackTarget } from "../packages/shared/src/preview-feedback.js";
-import { previewReport } from "../packages/shared/src/preview-report.js";
+import {
+  previewReport,
+  assessBindings,
+} from "../packages/shared/src/preview-report.js";
 import { previewPrompt } from "../packages/runtime/src/preview/api.js";
 
 const gallery = validateDesign({
@@ -214,4 +217,44 @@ test("explicit feedback panels work with arbitrary frame names, validate a singl
   assert.doesNotMatch(JSON.stringify(report), /do-not-persist-this-value/);
   actions[3].feedbackState = "loading";
   assert.throws(spec, /Invalid feedback binding/);
+});
+
+test("filter reset is distinct from resetting mock data and action coverage never implies browser validation", () => {
+  const value: import("../packages/shared/src/preview.js").PreviewSpec = {
+    design: validateDesign({ title: "Check", screens: [gallery], flows: [] }),
+    scene: "op",
+    controls: [],
+    rows: [],
+    ids: {},
+    balance: 0,
+    rewards: [],
+    scenario: "normal",
+    edits: [],
+    locale: "en",
+  };
+  value.controls = [
+    {
+      screen: value.design.screens[0].key,
+      node: "filters",
+      kind: "filters",
+      filters: [{ field: "name", label: "Nickname", kind: "input" }],
+    },
+  ];
+  const check = assessBindings(
+    value,
+    ["query", "reset", "save"],
+    "可以新增并保存",
+  );
+  assert.deepEqual(check.bound, ["query", "reset"]);
+  assert.deepEqual(check.missing, ["save"]);
+  assert.deepEqual(check.review, ["add"]);
+  assert.equal(check.evidence, "static-bindings");
+  value.controls[0].disabled = true;
+  value.controls.push({
+    screen: value.design.screens[0].key,
+    node: "demo",
+    kind: "button",
+    action: "reset",
+  });
+  assert.deepEqual(assessBindings(value, ["reset"]).missing, ["reset"]);
 });

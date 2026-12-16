@@ -169,7 +169,27 @@ test(
     const list = (await scoped.listTools()).tools;
     for (const name of previewTools)
       assert.ok(list.some((item) => item.name === name));
+    const searchInput = {
+      query: "管理后台",
+      stage: "preview",
+      offset: 0,
+      limit: 3,
+    };
+    const search = await scoped.callTool({
+      name: "search_design_skills",
+      arguments: searchInput,
+    });
+    assert.notEqual(search.isError, true);
+    assert.deepEqual(calls.at(-1), searchInput);
     const plan = {
+      plan: {
+        scene: "OP",
+        complexity: "standard",
+        modules: ["Members"],
+        states: ["Empty"],
+        stages: ["figma", "preview", "review"],
+        checks: ["Filters"],
+      },
       source: "new",
       output: "figma_and_html",
       title: "Member management",

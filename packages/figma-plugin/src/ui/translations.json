@@ -4454,9 +4454,9 @@
   "已停止": {
     "en": "Stopped",
     "zh-TW": "已停止",
-    "ja": "停止中",
-    "ru": "Остановлен",
-    "fr": "Arrêté"
+    "ja": "停止済み",
+    "ru": "Остановлено",
+    "fr": "Arrêtée"
   },
   "启动预览": {
     "en": "Start preview",
@@ -4742,7 +4742,7 @@
     "en": "Preview",
     "zh-TW": "預覽",
     "ja": "プレビュー",
-    "ru": "Просмотр",
+    "ru": "Предпросмотр",
     "fr": "Aperçu"
   },
   "生成交互预览": {
@@ -5451,5 +5451,278 @@
     "ja": "今回の依頼と元のデザインを優先し、指定がない場合にこの設定を使います。",
     "ru": "Запрос и исходный дизайн имеют приоритет над этой настройкой.",
     "fr": "La demande en cours et la maquette initiale priment sur cette préférence."
+  },
+  "技能匹配测试": {
+    "en": "Test skill matching",
+    "zh-TW": "技能比對測試",
+    "ja": "スキルの一致をテスト",
+    "ru": "Проверить подбор навыков",
+    "fr": "Tester la recherche de compétences"
+  },
+  "只查已启用的本地索引，不下载技能或调用模型。": {
+    "en": "Search enabled local indexes only. No downloads or model calls.",
+    "zh-TW": "只查已啟用的本機索引，不下載技能或呼叫模型。",
+    "ja": "有効なローカル索引のみ検索します。ダウンロードやモデル呼び出しは行いません。",
+    "ru": "Поиск по активным локальным индексам без загрузок и запросов к модели.",
+    "fr": "Recherche locale dans les index actifs, sans téléchargement ni appel au modèle."
+  },
+  "测试需求": {
+    "en": "Test request",
+    "zh-TW": "測試需求",
+    "ja": "テスト用の依頼",
+    "ru": "Тестовый запрос",
+    "fr": "Demande de test"
+  },
+  "例如，画一个会员管理后台": {
+    "en": "Try “Design a member dashboard”",
+    "zh-TW": "例如，畫一個會員管理後台",
+    "ja": "例：会員管理画面を作る",
+    "ru": "Например, панель управления участниками",
+    "fr": "Ex. Créer un tableau de bord des membres"
+  },
+  "匹配": {
+    "en": "Match",
+    "zh-TW": "比對",
+    "ja": "検索",
+    "ru": "Найти",
+    "fr": "Chercher"
+  },
+  "没有匹配项，请尝试其他关键词或更新索引。": {
+    "en": "No matches. Try other keywords or refresh the index.",
+    "zh-TW": "沒有符合項目，請嘗試其他關鍵字或更新索引。",
+    "ja": "一致なし。別のキーワードを試すか索引を更新してください。",
+    "ru": "Совпадений нет. Измените запрос или обновите индекс.",
+    "fr": "Aucun résultat. Essayez d’autres mots ou actualisez l’index."
+  },
+  "依赖异常": {
+    "en": "Dependency issue",
+    "zh-TW": "依賴異常",
+    "ja": "依存関係の問題",
+    "ru": "Проблема зависимости",
+    "fr": "Problème de dépendance"
+  },
+  "另有 {0} 个同名版本": {
+    "en": "Other versions with this name ({0})",
+    "zh-TW": "另有 {0} 個同名版本",
+    "ja": "同じ名前の別バージョン（{0}）",
+    "ru": "Другие версии с таким именем ({0})",
+    "fr": "Autres versions du même nom ({0})"
+  },
+  "计划与技能推荐": {
+    "en": "Plan and suggested skills",
+    "zh-TW": "計畫與技能推薦",
+    "ja": "計画と推奨スキル",
+    "ru": "План и рекомендации",
+    "fr": "Plan et compétences suggérées"
+  },
+  "规划": {
+    "en": "Planning",
+    "zh-TW": "規劃",
+    "ja": "計画",
+    "ru": "Планирование",
+    "fr": "Planification"
+  },
+  "结构": {
+    "en": "Structure",
+    "zh-TW": "結構",
+    "ja": "構成",
+    "ru": "Структура",
+    "fr": "Structure"
+  },
+  "视觉": {
+    "en": "Visual design",
+    "zh-TW": "視覺",
+    "ja": "ビジュアル",
+    "ru": "Визуальный дизайн",
+    "fr": "Conception visuelle"
+  },
+  "交互": {
+    "en": "Interaction",
+    "zh-TW": "互動",
+    "ja": "操作",
+    "ru": "Взаимодействие",
+    "fr": "Interaction"
+  },
+  "评审": {
+    "en": "Review",
+    "zh-TW": "評審",
+    "ja": "レビュー",
+    "ru": "Проверка",
+    "fr": "Revue"
+  },
+  "简单": {
+    "en": "Simple",
+    "zh-TW": "簡單",
+    "ja": "シンプル",
+    "ru": "Простая",
+    "fr": "Simple"
+  },
+  "普通": {
+    "en": "Standard",
+    "zh-TW": "一般",
+    "ja": "標準",
+    "ru": "Стандартная",
+    "fr": "Standard"
+  },
+  "复杂": {
+    "en": "Complex",
+    "zh-TW": "複雜",
+    "ja": "複雑",
+    "ru": "Сложная",
+    "fr": "Complexe"
+  },
+  "检索技能": {
+    "en": "Skill search",
+    "zh-TW": "搜尋技能",
+    "ja": "スキル検索",
+    "ru": "Поиск навыков",
+    "fr": "Recherche de compétences"
+  },
+  "已确定计划": {
+    "en": "Plan recorded",
+    "zh-TW": "已確定計畫",
+    "ja": "計画を記録",
+    "ru": "План записан",
+    "fr": "Plan enregistré"
+  },
+  "读取技能": {
+    "en": "Reading skills",
+    "zh-TW": "讀取技能",
+    "ja": "スキル読み込み",
+    "ru": "Чтение навыков",
+    "fr": "Lecture des compétences"
+  },
+  "画布写入": {
+    "en": "Canvas write",
+    "zh-TW": "畫布寫入",
+    "ja": "キャンバスへの書き込み",
+    "ru": "Запись на холст",
+    "fr": "Écriture sur le canevas"
+  },
+  "回读与校验": {
+    "en": "Readback or validation",
+    "zh-TW": "回讀與驗證",
+    "ja": "読み取り・検証",
+    "ru": "Чтение или проверка",
+    "fr": "Relecture ou validation"
+  },
+  "校验遇到问题": {
+    "en": "Preview issue",
+    "zh-TW": "預覽遇到問題",
+    "ja": "プレビューの問題",
+    "ru": "Ошибка предпросмотра",
+    "fr": "Erreur d’aperçu"
+  },
+  "已保存预览": {
+    "en": "Preview saved",
+    "zh-TW": "已儲存預覽",
+    "ja": "プレビューを保存済み",
+    "ru": "Предпросмотр сохранён",
+    "fr": "Aperçu enregistré"
+  },
+  "任务结束": {
+    "en": "Task ended",
+    "zh-TW": "任務結束",
+    "ja": "タスク終了",
+    "ru": "Задача завершена",
+    "fr": "Tâche terminée"
+  },
+  "任务失败": {
+    "en": "Task failed",
+    "zh-TW": "任務失敗",
+    "ja": "タスク失敗",
+    "ru": "Ошибка задачи",
+    "fr": "Échec de la tâche"
+  },
+  "模块": {
+    "en": "Modules",
+    "zh-TW": "模組",
+    "ja": "モジュール",
+    "ru": "Модули",
+    "fr": "Modules"
+  },
+  "页面状态": {
+    "en": "Screen states",
+    "zh-TW": "畫面狀態",
+    "ja": "画面の状態",
+    "ru": "Состояния экрана",
+    "fr": "États de l’écran"
+  },
+  "验收项": {
+    "en": "Acceptance checks",
+    "zh-TW": "驗收項目",
+    "ja": "受け入れ条件",
+    "ru": "Критерии приёмки",
+    "fr": "Critères de validation"
+  },
+  "初始推荐": {
+    "en": "Initial suggestions",
+    "zh-TW": "初始推薦",
+    "ja": "最初の候補",
+    "ru": "Начальные рекомендации",
+    "fr": "Suggestions initiales"
+  },
+  "执行记录": {
+    "en": "Activity log",
+    "zh-TW": "執行紀錄",
+    "ja": "実行記録",
+    "ru": "Журнал действий",
+    "fr": "Journal d’activité"
+  },
+  "另一窗口也有未发送的内容。选择要保留的草稿。": {
+    "en": "Another window has unsent content. Choose which draft to keep.",
+    "zh-TW": "另一個視窗有未傳送的內容。選擇要保留的草稿。",
+    "ja": "別のウィンドウに未送信の内容があります。残す下書きを選択してください。",
+    "ru": "В другом окне есть черновик. Выберите, какой сохранить.",
+    "fr": "Une autre fenêtre a un brouillon. Choisissez celui à conserver."
+  },
+  "保留当前草稿": {
+    "en": "Keep this draft",
+    "zh-TW": "保留目前草稿",
+    "ja": "現在の下書きを残す",
+    "ru": "Оставить текущий",
+    "fr": "Garder celui-ci"
+  },
+  "使用另一份草稿": {
+    "en": "Use other draft",
+    "zh-TW": "使用另一份草稿",
+    "ja": "別の下書きを使う",
+    "ru": "Использовать другой",
+    "fr": "Utiliser l’autre"
+  },
+  "请先选择要保留的草稿。": {
+    "en": "Choose which draft to keep first.",
+    "zh-TW": "請先選擇要保留的草稿。",
+    "ja": "残す下書きを選んでください。",
+    "ru": "Сначала выберите черновик.",
+    "fr": "Choisissez le brouillon à garder."
+  },
+  "已绑定": {
+    "en": "Bound actions",
+    "zh-TW": "已綁定",
+    "ja": "設定済みの操作",
+    "ru": "Действия настроены",
+    "fr": "Actions reliées"
+  },
+  "缺少绑定": {
+    "en": "Missing bindings",
+    "zh-TW": "缺少綁定",
+    "ja": "未設定の操作",
+    "ru": "Нет привязки",
+    "fr": "Actions manquantes"
+  },
+  "待核对": {
+    "en": "Needs review",
+    "zh-TW": "待核對",
+    "ja": "要確認",
+    "ru": "Требуется проверка",
+    "fr": "À vérifier"
+  },
+  "仅检查静态绑定，实际操作需在预览中验证。": {
+    "en": "Static checks only. Test interactions in the preview.",
+    "zh-TW": "僅檢查靜態綁定，實際操作請在預覽中驗證。",
+    "ja": "静的検査のみです。操作はプレビューで確認してください。",
+    "ru": "Проверены только привязки. Проверьте действия в предпросмотре.",
+    "fr": "Seules les liaisons sont vérifiées. Testez les interactions dans l’aperçu."
   }
 }
