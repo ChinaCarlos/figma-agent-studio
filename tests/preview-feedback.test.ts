@@ -3,10 +3,12 @@ import test from "node:test";
 import { validateDesign } from "../packages/shared/src/index.js";
 import {
   control,
+  makeSpec,
   previewSettings,
   type Control,
 } from "../packages/shared/src/preview.js";
-import { feedbackTarget } from "../packages/preview-renderer/src/feedback-model.js";
+import { feedbackTarget } from "../packages/shared/src/preview-feedback.js";
+import { previewReport } from "../packages/shared/src/preview-report.js";
 import { previewPrompt } from "../packages/runtime/src/preview/api.js";
 
 const gallery = validateDesign({
@@ -114,4 +116,101 @@ test("the OP preview prompt requires the normal flow and retry alongside direct 
     "validate_preview",
   ])
     assert.ok(prompt.includes(expected));
+});
+
+test("a legacy reset on hint text still renders a gallery and never exposes mock values in the report", () => {
+  const legacy = {
+    ...gallery,
+    children: gallery.children.map((p, i) => ({
+      ...p,
+      children: [
+        {
+          type: "text" as const,
+          key: "hint_" + i,
+          x: 0,
+          y: 0,
+          width: 80,
+          height: 16,
+          text: "hint",
+        },
+      ],
+    })),
+  };
+  const actions = controls.map((c) =>
+    c.screen !== gallery.key
+      ? c
+      : {
+          ...c,
+          action: c.node === "empty" ? ("reset" as const) : c.action,
+          node: "hint_" + gallery.children.findIndex((p) => p.key === c.node),
+        },
+  );
+  assert.equal(feedbackTarget(legacy, actions), "list");
+  const copy = [...actions, { ...actions[2], node: "hint_0" }];
+  assert.equal(feedbackTarget(legacy, copy), undefined);
+});
+test("explicit feedback panels work with arbitrary frame names, validate a single list and keep reports free of row values", () => {
+  const root = (key: string, i: number) => ({
+    key,
+    type: "frame" as const,
+    x: i * 110,
+    y: 0,
+    width: 100,
+    height: 80,
+  });
+  const design = validateDesign({
+    title: "OP",
+    screens: [
+      { key: "list", title: "List", children: [root("grid", 0)] },
+      {
+        key: "review",
+        title: "Review",
+        children: ["one", "two", "three"].map(root),
+      },
+    ],
+  });
+  const actions: Control[] = [
+    {
+      screen: "list",
+      node: "grid",
+      kind: "table",
+      columns: [{ title: "Test", field: "test" }],
+      operations: ["edit"],
+    },
+    {
+      screen: "review",
+      node: "one",
+      kind: "tap",
+      action: "navigate",
+      feedbackState: "loading",
+      target: "list",
+    },
+    {
+      screen: "review",
+      node: "two",
+      kind: "tap",
+      action: "reset",
+      feedbackState: "empty",
+      target: "list",
+    },
+    {
+      screen: "review",
+      node: "three",
+      kind: "tap",
+      action: "query",
+      feedbackState: "error",
+      target: "list",
+    },
+  ];
+  const spec = () =>
+    makeSpec({ design }, previewSettings.parse({ scene: "op" }), "en", {
+      controls: actions,
+      rows: [{ test: "do-not-persist-this-value" }],
+    });
+  const report = previewReport(spec());
+  assert.equal(report.rows, 1);
+  assert.deepEqual(report.screens[1].actions, ["feedback"]);
+  assert.doesNotMatch(JSON.stringify(report), /do-not-persist-this-value/);
+  actions[3].feedbackState = "loading";
+  assert.throws(spec, /Invalid feedback binding/);
 });

@@ -132,7 +132,7 @@ export function Navigation({
         className={nested ? "child" : ""}
         onClick={() => {
           if (!tab && index === active && !item.target) return;
-          if (item.target || tab) select(index);
+          if (!item.target && tab) select(index);
           action(item);
         }}
       >

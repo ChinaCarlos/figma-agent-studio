@@ -5094,5 +5094,327 @@
     "ja": "検索に失敗しました",
     "ru": "Ошибка поиска",
     "fr": "Échec de la recherche"
+  },
+  "检查已有预览和服务": {
+    "en": "Check saved preview and service",
+    "zh-TW": "檢查預覽與服務",
+    "ja": "プレビューとサービスを確認",
+    "ru": "Проверка просмотра и сервиса",
+    "fr": "Vérifier l’aperçu et le service"
+  },
+  "识别选区中的画板": {
+    "en": "Identify selected frames",
+    "zh-TW": "辨識選取的畫板",
+    "ja": "選択フレームを確認",
+    "ru": "Поиск выбранных фреймов",
+    "fr": "Identifier les cadres sélectionnés"
+  },
+  "读取页面、弹窗和图层": {
+    "en": "Read pages, dialogs and layers",
+    "zh-TW": "讀取頁面、彈窗和圖層",
+    "ja": "ページ・ダイアログ・レイヤーを取得",
+    "ru": "Чтение страниц, окон и слоёв",
+    "fr": "Lire les pages, fenêtres et calques"
+  },
+  "读取已保存的预览": {
+    "en": "Read saved preview",
+    "zh-TW": "讀取已儲存的預覽",
+    "ja": "保存したプレビューを取得",
+    "ru": "Чтение сохранённого просмотра",
+    "fr": "Lire l’aperçu enregistré"
+  },
+  "校验控件、跳转和弹窗": {
+    "en": "Check controls, links and dialogs",
+    "zh-TW": "檢查控制項、跳轉和彈窗",
+    "ja": "操作、遷移、ダイアログを検証",
+    "ru": "Проверка элементов, переходов и окон",
+    "fr": "Vérifier les contrôles, liens et fenêtres"
+  },
+  "从选区生成交互预览": {
+    "en": "Build preview from selection",
+    "zh-TW": "從選取範圍產生互動預覽",
+    "ja": "選択範囲からプレビューを作成",
+    "ru": "Создание просмотра из выделенного",
+    "fr": "Créer l’aperçu de la sélection"
+  },
+  "更新预览版本": {
+    "en": "Update preview version",
+    "zh-TW": "更新預覽版本",
+    "ja": "プレビューの版を更新",
+    "ru": "Обновление версии просмотра",
+    "fr": "Actualiser la version de l’aperçu"
+  },
+  "更新模拟数据": {
+    "en": "Update mock data",
+    "zh-TW": "更新模擬資料",
+    "ja": "サンプルデータを更新",
+    "ru": "Обновление тестовых данных",
+    "fr": "Actualiser les données simulées"
+  },
+  "切换模拟场景": {
+    "en": "Switch scenario",
+    "zh-TW": "切換模擬情境",
+    "ja": "シナリオを切り替え",
+    "ru": "Смена сценария",
+    "fr": "Changer de scénario"
+  },
+  "读取画面截图": {
+    "en": "Read screenshot",
+    "zh-TW": "讀取畫面截圖",
+    "ja": "スクリーンショットを取得",
+    "ru": "Получение снимка экрана",
+    "fr": "Lire la capture"
+  },
+  "读取所选图层": {
+    "en": "Read selected layers",
+    "zh-TW": "讀取已選圖層",
+    "ja": "選択レイヤーを取得",
+    "ru": "Чтение выбранных слоёв",
+    "fr": "Lire les calques sélectionnés"
+  },
+  "读取图层属性": {
+    "en": "Read layer properties",
+    "zh-TW": "讀取圖層屬性",
+    "ja": "レイヤー属性を取得",
+    "ru": "Чтение свойств слоя",
+    "fr": "Lire les propriétés du calque"
+  },
+  "搜索设计技能": {
+    "en": "Find design skills",
+    "zh-TW": "搜尋設計技能",
+    "ja": "デザインスキルを検索",
+    "ru": "Поиск навыков дизайна",
+    "fr": "Rechercher des compétences"
+  },
+  "读取设计规范": {
+    "en": "Read design guidelines",
+    "zh-TW": "讀取設計規範",
+    "ja": "デザイン規則を読み込み",
+    "ru": "Чтение правил дизайна",
+    "fr": "Lire les règles de conception"
+  },
+  "写入 Figma 画板": {
+    "en": "Write Figma frames",
+    "zh-TW": "寫入 Figma 畫板",
+    "ja": "Figma にフレームを書き込み",
+    "ru": "Запись фреймов Figma",
+    "fr": "Écrire les cadres Figma"
+  },
+  "读取设计稿": {
+    "en": "Read design",
+    "zh-TW": "讀取設計稿",
+    "ja": "デザインを取得",
+    "ru": "Чтение макета",
+    "fr": "Lire la maquette"
+  },
+  "更新流程标注": {
+    "en": "Update flow annotations",
+    "zh-TW": "更新流程標註",
+    "ja": "フロー注釈を更新",
+    "ru": "Обновление аннотаций",
+    "fr": "Actualiser les annotations"
+  },
+  "菜单": {
+    "en": "Menu",
+    "zh-TW": "選單",
+    "ja": "メニュー",
+    "ru": "Меню",
+    "fr": "Menu"
+  },
+  "标签切换": {
+    "en": "Switch tabs",
+    "zh-TW": "切換頁籤",
+    "ja": "タブ切り替え",
+    "ru": "Вкладки",
+    "fr": "Onglets"
+  },
+  "表格": {
+    "en": "Table",
+    "zh-TW": "表格",
+    "ja": "表",
+    "ru": "Таблица",
+    "fr": "Tableau"
+  },
+  "资料回填": {
+    "en": "Record details",
+    "zh-TW": "資料回填",
+    "ja": "登録情報",
+    "ru": "Данные записи",
+    "fr": "Détails de la fiche"
+  },
+  "上传": {
+    "en": "Upload",
+    "zh-TW": "上傳",
+    "ja": "アップロード",
+    "ru": "Загрузка",
+    "fr": "Importer"
+  },
+  "切换状态": {
+    "en": "Toggle status",
+    "zh-TW": "切換狀態",
+    "ja": "状態を変更",
+    "ru": "Изменить статус",
+    "fr": "Changer l’état"
+  },
+  "页面跳转": {
+    "en": "Navigation",
+    "zh-TW": "頁面跳轉",
+    "ja": "画面遷移",
+    "ru": "Переходы",
+    "fr": "Navigation"
+  },
+  "返回": {
+    "en": "Back",
+    "zh-TW": "返回",
+    "ja": "戻る",
+    "ru": "Назад",
+    "fr": "Retour"
+  },
+  "领取": {
+    "en": "Claim",
+    "zh-TW": "領取",
+    "ja": "受け取る",
+    "ru": "Получить",
+    "fr": "Réclamer"
+  },
+  "抽奖": {
+    "en": "Prize draw",
+    "zh-TW": "抽獎",
+    "ja": "抽選",
+    "ru": "Розыгрыш",
+    "fr": "Tirage"
+  },
+  "兑换": {
+    "en": "Redeem",
+    "zh-TW": "兌換",
+    "ja": "交換",
+    "ru": "Обмен",
+    "fr": "Échanger"
+  },
+  "提示": {
+    "en": "Notice",
+    "zh-TW": "提示",
+    "ja": "通知",
+    "ru": "Подсказка",
+    "fr": "Notification"
+  },
+  "加载中 / 空态 / 失败重试": {
+    "en": "Loading / No results / Retry",
+    "zh-TW": "載入中 / 空白狀態 / 失敗重試",
+    "ja": "読込中 / 結果なし / 再試行",
+    "ru": "Загрузка / Нет данных / Повтор",
+    "fr": "Chargement / Aucun résultat / Réessai"
+  },
+  "{0} 个页面 · {1} 个弹窗 · {2} 个绑定": {
+    "en": "Pages {0} · Dialogs {1} · Bindings {2}",
+    "zh-TW": "{0} 個頁面 · {1} 個彈窗 · {2} 個綁定",
+    "ja": "ページ {0} · ダイアログ {1} · 設定 {2}",
+    "ru": "Страниц {0} · Окон {1} · Привязок {2}",
+    "fr": "Pages {0} · Fenêtres {1} · Liaisons {2}"
+  },
+  "已读取规范 · {0}": {
+    "en": "Guidelines read · {0}",
+    "zh-TW": "已讀取規範 · {0}",
+    "ja": "規則を取得 · {0}",
+    "ru": "Правила прочитаны · {0}",
+    "fr": "Règles lues · {0}"
+  },
+  "预览地址": {
+    "en": "Preview URL",
+    "zh-TW": "預覽網址",
+    "ja": "プレビュー URL",
+    "ru": "Адрес просмотра",
+    "fr": "URL de l’aperçu"
+  },
+  "复制失败，请手动选择地址": {
+    "en": "Copy failed. Select the URL manually.",
+    "zh-TW": "複製失敗，請手動選取網址",
+    "ja": "コピーできません。URL を選択してください",
+    "ru": "Не удалось скопировать. Выберите адрес вручную.",
+    "fr": "Échec de la copie. Sélectionnez l’URL."
+  },
+  "服务已停止，启动后生成新地址": {
+    "en": "Start the service to get a new URL",
+    "zh-TW": "服務已停止，啟動後產生新網址",
+    "ja": "開始すると新しい URL を発行します",
+    "ru": "Запустите сервис для получения адреса",
+    "fr": "Démarrez le service pour obtenir une URL"
+  },
+  "正在启动": {
+    "en": "Starting…",
+    "zh-TW": "啟動中",
+    "ja": "起動中",
+    "ru": "Запуск…",
+    "fr": "Démarrage…"
+  },
+  "仅获取地址": {
+    "en": "Get URL only",
+    "zh-TW": "僅取得網址",
+    "ja": "URL のみ取得",
+    "ru": "Получить адрес",
+    "fr": "Obtenir l’URL"
+  },
+  "更新画板 · {0}": {
+    "en": "Updated frames · {0}",
+    "zh-TW": "更新畫板 · {0}",
+    "ja": "更新したフレーム · {0}",
+    "ru": "Обновлены фреймы · {0}",
+    "fr": "Cadres modifiés · {0}"
+  },
+  "移除画板 · {0}": {
+    "en": "Removed frames · {0}",
+    "zh-TW": "移除畫板 · {0}",
+    "ja": "削除したフレーム · {0}",
+    "ru": "Удалены фреймы · {0}",
+    "fr": "Cadres supprimés · {0}"
+  },
+  "{0} 条模拟数据": {
+    "en": "Mock rows {0}",
+    "zh-TW": "{0} 筆模擬資料",
+    "ja": "サンプル {0} 件",
+    "ru": "Тестовых строк {0}",
+    "fr": "Lignes simulées {0}"
+  },
+  "页面与交互明细": {
+    "en": "Pages and interactions",
+    "zh-TW": "頁面與互動明細",
+    "ja": "ページと操作の詳細",
+    "ru": "Страницы и действия",
+    "fr": "Pages et interactions"
+  },
+  "弹窗": {
+    "en": "Dialog",
+    "zh-TW": "彈窗",
+    "ja": "ダイアログ",
+    "ru": "Окно",
+    "fr": "Fenêtre"
+  },
+  "{0} 个绑定": {
+    "en": "Bindings {0}",
+    "zh-TW": "{0} 個綁定",
+    "ja": "設定 {0}",
+    "ru": "Привязок {0}",
+    "fr": "Liaisons {0}"
+  },
+  "筛选项 · {0}": {
+    "en": "Filters · {0}",
+    "zh-TW": "篩選項 · {0}",
+    "ja": "絞り込み · {0}",
+    "ru": "Фильтры · {0}",
+    "fr": "Filtres · {0}"
+  },
+  "已校验控件与页面的关联，实际操作效果请在预览中确认。": {
+    "en": "Bindings checked. Test the interactions in the preview.",
+    "zh-TW": "已檢查綁定，請在預覽中確認操作效果。",
+    "ja": "設定を確認しました。動作はプレビューで確認してください。",
+    "ru": "Привязки проверены. Проверьте действия в просмотре.",
+    "fr": "Liaisons vérifiées. Testez les interactions dans l’aperçu."
+  },
+  "当前 v{0}": {
+    "en": "Current v{0}",
+    "zh-TW": "目前 v{0}",
+    "ja": "現在 v{0}",
+    "ru": "Текущая v{0}",
+    "fr": "Actuelle v{0}"
   }
 }

@@ -376,6 +376,9 @@ export class PreviewManager {
     if (this.closing) throw Error("Runtime stopping");
     const active = this.active.get(id);
     if (active) {
+      // Read the head revision even when reusing a running service. Do not
+      // broadcast a reset to other reviewers with transient form edits.
+      active.spec = this.get(id);
       this.touch(active);
       this.notify();
       return active.service;

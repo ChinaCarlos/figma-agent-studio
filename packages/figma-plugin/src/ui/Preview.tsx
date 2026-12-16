@@ -29,6 +29,11 @@ import {
 } from "../../../shared/src/preview";
 import * as Popover from "@radix-ui/react-popover";
 import type { OutputStyle } from "../../../shared/src/generation";
+import {
+  previewReport,
+  type PreviewReport,
+} from "../../../shared/src/preview-report";
+import { stepLabel, screenActions, reportTitle } from "./activity-labels";
 import { copyText } from "./clipboard";
 import { t, serviceText } from "./i18n";
 import type { Run } from "../../../shared/src/index";
@@ -492,7 +497,7 @@ export function Services({
                     </span>
                   </div>
                   <small>
-                    {t(scenes[p.scene])} · v{p.version} ·{" "}
+                    {t(scenes[p.scene])} · {t("当前 v{0}", p.version)} ·{" "}
                     {t("{0} 个连接", i.connections)} ·{" "}
                     {idle && i.expires
                       ? t("{0} 分钟后关闭", Math.max(0, expires))
@@ -502,17 +507,7 @@ export function Services({
                         )}
                   </small>
                   <div className="pv-row">
-                    <code className="pv-grow">{i.url.slice(7, -27)}…</code>
-                    <Icon
-                      title={t("复制地址")}
-                      on={() =>
-                        void copyText(i.url)
-                          .then(() => setNote(t("已复制")))
-                          .catch((e) => setNote(String(e)))
-                      }
-                    >
-                      <Copy size={14} />
-                    </Icon>
+                    <PreviewAddress key={i.url} url={i.url} />
                     <Icon
                       title={t("浏览器预览")}
                       on={() => launch(i.sessionId)}
@@ -583,6 +578,38 @@ export function Services({
     </Modal>
   );
 }
+function PreviewAddress({ url }: { url: string }) {
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(""), 2500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+  return (
+    <div className="pv-address">
+      <code dir="ltr" aria-label={t("预览地址")}>
+        {url}
+      </code>
+      <button
+        className="pv-copy"
+        aria-label={t("复制地址")}
+        title={t("复制地址")}
+        onClick={async () => {
+          const ok = await copyText(url);
+          setFeedback(ok ? "ok" : "error");
+        }}
+      >
+        {feedback === "ok" ? <Check size={14} /> : <Copy size={14} />}
+        <span role="status">
+          {feedback === "ok" ? t("已复制") : t("复制地址")}
+        </span>
+      </button>
+      {feedback === "error" && (
+        <small role="alert">{t("复制失败，请手动选择地址")}</small>
+      )}
+    </div>
+  );
+}
 export function ProjectCard({
   project: p,
   service,
@@ -594,40 +621,64 @@ export function ProjectCard({
   launch: () => void;
   action: (a: string) => Promise<string | undefined>;
 }) {
+  const [starting, setStarting] = useState(false);
   const [syncNote, setSyncNote] = useState("");
   const [syncing, setSyncing] = useState(false);
   return (
-    <div className="pv-card pv-row">
-      <span>
-        <Monitor size={16} />
-      </span>
-      <div className="pv-grow">
-        <strong>{p.title}</strong>
-        <small>
-          {t(scenes[p.scene])} · v{p.version} ·{" "}
-          {syncNote || (service ? t("运行中") : t("已停止"))}
-        </small>
+    <div className="pv-card">
+      <div className="pv-row pv-card-top">
+        <span>
+          <Monitor size={16} />
+        </span>
+        <div className="pv-grow">
+          <strong>{p.title}</strong>
+          <small>
+            {t(scenes[p.scene])} · {t("当前 v{0}", p.version)} ·{" "}
+            {service ? t("运行中") : t("已停止")}
+            {syncNote && " · " + syncNote}
+          </small>
+        </div>
+        <button className="pv-btn pv-row" disabled={starting} onClick={launch}>
+          <ExternalLink size={13} />
+          {service ? t("浏览器预览") : t("启动并预览")}
+        </button>
+        <Icon
+          title={t("从 Figma 更新")}
+          disabled={syncing}
+          on={() => {
+            setSyncing(true);
+            setSyncNote("");
+            void action("sync")
+              .then((text) => setSyncNote(text ?? ""))
+              .finally(() => setSyncing(false));
+          }}
+        >
+          {syncing ? <LoaderCircle size={14} /> : <RefreshCw size={14} />}
+        </Icon>
+        <Icon title={t("导出 HTML")} on={() => action("export")}>
+          <Download size={14} />
+        </Icon>
       </div>
-      <button className="pv-btn pv-row" onClick={launch}>
-        <ExternalLink size={13} />
-        {service ? t("浏览器预览") : t("启动并预览")}
-      </button>
-      <Icon
-        title={t("从 Figma 更新")}
-        disabled={syncing}
-        on={() => {
-          setSyncing(true);
-          setSyncNote("");
-          void action("sync")
-            .then((text) => setSyncNote(text ?? ""))
-            .finally(() => setSyncing(false));
-        }}
-      >
-        {syncing ? <LoaderCircle size={14} /> : <RefreshCw size={14} />}
-      </Icon>
-      <Icon title={t("导出 HTML")} on={() => action("export")}>
-        <Download size={14} />
-      </Icon>
+      {service ? (
+        <PreviewAddress key={service.url} url={service.url} />
+      ) : (
+        <div className="pv-no-address">
+          <span>{t("服务已停止，启动后生成新地址")}</span>
+          <button
+            disabled={starting}
+            onClick={async () => {
+              setStarting(true);
+              try {
+                await action("start");
+              } finally {
+                setStarting(false);
+              }
+            }}
+          >
+            {starting ? t("正在启动") : t("仅获取地址")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -657,7 +708,21 @@ function describePreviewIssue(raw: string) {
     return t("请检查 Figma 插件连接后重试。");
   return serviceText(raw) || t("助手未保存交互预览，请重新生成。");
 }
-export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
+export function PreviewSteps({
+  run,
+  retry,
+  sessionId,
+  call,
+}: {
+  run: Run;
+  retry?: () => void;
+  sessionId: string;
+  call: Call;
+}) {
+  const [history, setHistory] = useState<{
+    version: number;
+    report?: PreviewReport;
+  }>();
   const [copied, setCopied] = useState(false);
   const steps = run.events.filter((e) =>
     [
@@ -671,10 +736,17 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
   const latest = steps.at(-1)!;
   const failure = latest.kind === "preview.failed";
   const saved = [...steps].reverse().find((e) => e.kind === "preview.saved");
+  const valid = [...steps].reverse().find((e) => e.data.stage === "valid");
+  const report: PreviewReport | undefined =
+    valid?.data.report ??
+    (history?.version === saved?.data.version ? history?.report : undefined);
   const running =
     run.status === "running" && !failure && latest.kind !== "preview.ready";
   const problem = failure || (!running && !saved);
-  const events = new Map<string, { title: string; raw?: string }>();
+  const events = new Map<
+    string,
+    { title: string; raw?: string; detail?: string }
+  >();
   let cause = "";
   for (const e of steps) {
     const d = e.data;
@@ -702,7 +774,7 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
       d.stage === "source"
         ? t("已读取 {0} 个画板", d.screens)
         : d.stage === "capture"
-          ? t("读取画板和控件绑定")
+          ? stepLabel(d)
           : d.stage === "valid"
             ? t("已校验 {0} 个画板和 {1} 个绑定", d.screens, d.controls)
             : e.kind === "preview.saved"
@@ -719,7 +791,29 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
                   ? t("画板没有变化")
                   : t("已保存交互预览")
                 : t("浏览器预览已就绪");
-    events.set(title, { title });
+    const detail =
+      d.stage === "source"
+        ? (d.titles ?? report?.screens.map((s) => s.title))?.join(" · ")
+        : e.kind === "preview.saved" && d.tool === "update_preview"
+          ? [
+              d.changed?.length
+                ? t("更新画板 · {0}", d.changed.join(" · "))
+                : "",
+              d.removed?.length
+                ? t("移除画板 · {0}", d.removed.join(" · "))
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" / ")
+          : undefined;
+    if (
+      d.stage === "capture" &&
+      steps.some((s) => s.id > e.id && s.data.stage === "valid")
+    )
+      continue;
+    const key =
+      d.stage === "valid" ? "valid" : d.stage === "source" ? "source" : title;
+    events.set(key, { title, detail });
   }
   const rows = [...events.values()];
   const heading = problem
@@ -730,9 +824,13 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
       ? t("正在生成预览")
       : t("交互预览已就绪");
   const hint = problem
-    ? describePreviewIssue(cause)
+    ? run.status === "interrupted" && !cause
+      ? t("任务已停止。")
+      : describePreviewIssue(cause)
     : running
-      ? rows.at(-1)?.title
+      ? latest.kind === "preview.saved"
+        ? t("已保存交互预览")
+        : stepLabel(latest.data)
       : saved
         ? saved.data.unchanged
           ? t("画板没有变化") + " · v" + saved.data.version
@@ -753,26 +851,71 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
       className="pv-progress"
       data-status={problem ? "issue" : running ? "running" : "done"}
     >
-      <details>
+      <details
+        onToggle={async (e) => {
+          // Read legacy details only on demand, and only for the saved version.
+          if (
+            !e.currentTarget.open ||
+            report ||
+            !saved ||
+            history?.version === saved.data.version
+          )
+            return;
+          const version = saved.data.version;
+          setHistory({ version });
+          try {
+            const { spec } = await call({ action: "read", sessionId, version });
+            setHistory({ version, report: previewReport(spec) });
+          } catch {
+            /* A pruned version keeps its original event summary. */
+          }
+        }}
+      >
         <summary>
           <StateIcon size={16} aria-hidden="true" />
           <span aria-live="polite">
             <b>{heading}</b>
-            <small>{hint}</small>
+            <small>
+              {!problem && !running && report
+                ? reportTitle(report) + " · " + t("{0} 条模拟数据", report.rows)
+                : hint}
+            </small>
           </span>
           <ChevronDown size={15} aria-hidden="true" />
         </summary>
         <ol>
-          {rows.map(({ title, raw }, i) => (
+          {rows.map(({ title, raw, detail }, i) => (
             <li key={i} className={raw ? "pv-log-warning" : ""}>
               {raw ? <AlertCircle size={13} /> : <FileCode2 size={13} />}
               <div>
-                {title}
+                <strong>{title}</strong>
+                {detail && <small>{detail}</small>}
                 {raw && raw !== title && <code>{raw}</code>}
               </div>
             </li>
           ))}
         </ol>
+        {report && (
+          <div className="pv-breakdown">
+            <h4>{t("页面与交互明细")}</h4>
+            {report.screens.map((s, i) => (
+              <div key={i} className="pv-screen">
+                <div>
+                  <span>{s.overlay ? t("弹窗") : t("页面")}</span>
+                  <strong>{s.title}</strong>
+                  <small>{t("{0} 个绑定", s.count)}</small>
+                </div>
+                {!!s.filters.length && (
+                  <p>{t("筛选项 · {0}", s.filters.join(" / "))}</p>
+                )}
+                {!!s.actions.length && <p>{screenActions(s)}</p>}
+              </div>
+            ))}
+            <small>
+              {t("已校验控件与页面的关联，实际操作效果请在预览中确认。")}
+            </small>
+          </div>
+        )}
       </details>
       {problem && (
         <div className="pv-recovery">
@@ -795,7 +938,7 @@ export function PreviewSteps({ run, retry }: { run: Run; retry?: () => void }) {
             type="button"
             onClick={() =>
               void copyText(rows.map((r) => r.raw ?? r.title).join("\n"))
-                .then(() => setCopied(true))
+                .then(setCopied)
                 .catch(() => setCopied(false))
             }
           >

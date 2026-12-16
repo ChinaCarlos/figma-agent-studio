@@ -1,5 +1,8 @@
 import { Picker, Feedback } from "./feedback";
-import { feedbackTarget } from "./feedback-model";
+import {
+  feedbackBoard,
+  feedbackStates,
+} from "../../shared/src/preview-feedback";
 import {
   Navigation,
   FilterBar,
@@ -608,14 +611,17 @@ function App({ spec }: { spec: PreviewSpec }) {
       : {};
   }
   const [tabs, selectTab] = useState<Row>(() => initialTab(base.key));
+  const gallery =
+    spec.scene === "op" ? feedbackBoard(base, spec.controls) : undefined;
+  const listPage = gallery ? (byKey(gallery.target) ?? base) : base;
   // Keep a tab's state while its overlay is open, but never filter another page with it.
-  const lastPage = React.useRef(base.key);
+  const lastPage = React.useRef(listPage.key);
   useEffect(() => {
-    if (base.key === lastPage.current) return;
-    lastPage.current = base.key;
-    selectTab(initialTab(base.key));
+    if (listPage.key === lastPage.current) return;
+    lastPage.current = listPage.key;
+    selectTab(initialTab(listPage.key));
     apply({});
-  }, [base.key]);
+  }, [listPage.key]);
   const [section, currentSection] = useState("");
   function nav(item: NonNullable<Control["items"]>[number], c: Control) {
     if (requestTimer.current !== undefined) return;
@@ -1151,22 +1157,23 @@ function App({ spec }: { spec: PreviewSpec }) {
   );
   function page(p: typeof current) {
     const first = p.children[0];
-    const listTarget = spec.scene === "op" && feedbackTarget(p, spec.controls);
-    if (listTarget) {
+    if (gallery && p === base) {
       return (
         <section
           className="feedback-board"
           style={{ width: p.width, minHeight: p.height }}
         >
-          {["loading", "empty", "error"].map((state, i) => (
+          {feedbackStates.map((state, i) => (
             <article key={state}>
               <h3>{[t("正在查询"), t("查询无结果"), t("查询失败")][i]}</h3>
               <Feedback
                 compact
+                label={gallery.byState.get(state)?.label}
+                iconName={gallery.byState.get(state)?.icon}
                 state={state}
                 title={scenarioNames[state]}
                 reset={() => {
-                  jump(listTarget);
+                  jump(gallery.target);
                   if (state === "error") search(query);
                   else if (state === "empty") clearQuery();
                 }}
@@ -1322,11 +1329,14 @@ function App({ spec }: { spec: PreviewSpec }) {
               label={t("历史版本")}
               value={String(version)}
               disabled={!!busy}
-              options={versions.map((v) => ({
-                value: String(v),
-                label: "v" + v,
-              }))}
+              options={[...versions]
+                .sort((a, b) => b - a)
+                .map((v) => ({
+                  value: String(v),
+                  label: v === version ? t("当前 v{0}", v) : "v" + v,
+                }))}
               onChange={(v) =>
+                Number(v) !== version &&
                 modal.confirm({
                   title: t("恢复") + " v" + v + "?",
                   okText: t("恢复"),
@@ -1374,9 +1384,10 @@ function App({ spec }: { spec: PreviewSpec }) {
             />
           ) : (
             <>
-              <div aria-busy={!!busy} inert={!!busy}>
-                {page(base)}
+              <div aria-busy={!!busy} inert={!!busy} hidden={!!gallery}>
+                {page(listPage)}
               </div>
+              {gallery && page(base)}
               {overlay && confirmControl ? (
                 <RemovalDialog
                   open={!closing}

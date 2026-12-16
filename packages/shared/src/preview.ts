@@ -1,3 +1,4 @@
+import { feedbackStates, validateFeedback } from "./preview-feedback.js";
 import { z } from "zod/v3";
 import { validateDesign, type Design, type DesignNode } from "./index.js";
 
@@ -175,6 +176,7 @@ export const control = z
     field: key.optional(),
     tone: z.enum(["success", "info", "warning", "error"]).optional(),
     disabled: z.boolean().optional(),
+    feedbackState: z.enum(feedbackStates).optional(),
     icon: z
       .string()
       .max(80)
@@ -448,6 +450,7 @@ export function makeSpec(
     if (dialogs.has(page.key)) page.kind = "overlay";
   if (!design.screens.some((p) => p.kind === "page"))
     throw Error("Missing parent page for dialog");
+  validateFeedback(spec);
   auditInteractions(spec);
   if (JSON.stringify({ ...spec, images: undefined }).length > 600000)
     throw Error("Preview exceeds project limit");

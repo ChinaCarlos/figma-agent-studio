@@ -440,3 +440,45 @@ test("OP control recipes require complete actions, options and explanatory conte
     /No interactions/,
   );
 });
+
+test(
+  "reopening links follows the latest saved revision even without live updates",
+  { timeout: 7000 },
+  async (t) => {
+    const { manager, settings, root } = setup(t);
+    settings.liveUpdate = false;
+    const connect = async (url: string) => {
+      const socket = new WebSocket(url.replace("http:", "ws:"), {
+        origin: new URL(url).origin,
+      });
+      t.after(() => socket.terminate());
+      const { version, spec } = JSON.parse(
+        String((await once(socket, "message"))[0]),
+      );
+      return [version, spec.balance];
+    };
+    manager.save("a", playable);
+    const first = await manager.start("a");
+    assert.deepEqual(await connect(first.url), [1, 3]);
+    manager.save("a", { ...playable, balance: 15 }, "run2", 1);
+    manager.save("a", { ...playable, balance: 21 }, "run3", 2);
+    assert.deepEqual(await connect(first.url), [3, 21]);
+    const same = await manager.start("a");
+    assert.equal(same.url, first.url);
+    assert.deepEqual(await connect(same.url), [3, 21]);
+    manager.stop("a");
+    const fresh = await manager.start("a");
+    assert.notEqual(fresh.url, first.url);
+    assert.deepEqual(await connect(fresh.url), [3, 21]);
+    manager.stop("a");
+    const recovered = new PreviewManager(
+      root,
+      () => settings,
+      [],
+      () => {},
+    );
+    t.after(() => recovered.dispose());
+    recovered.recover("a");
+    assert.deepEqual(await connect((await recovered.start("a")).url), [3, 21]);
+  },
+);

@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Empty, Spin, Result, Select } from "./kit";
+import { Button, Empty, Spin, Result, Select, icon } from "./kit";
 import { t } from "../../figma-plugin/src/ui/i18n";
 
 export function Picker({
@@ -35,12 +35,17 @@ export function Feedback({
   title,
   reset,
   compact = false,
+  label,
+  iconName,
 }: {
   state: string;
   title: string;
   reset: () => void;
   compact?: boolean;
+  label?: string;
+  iconName?: string;
 }) {
+  const Icon = iconName ? icon(iconName) : undefined;
   const waiting = state === "loading",
     empty = state === "empty";
   return (
@@ -58,8 +63,12 @@ export function Feedback({
         )}
       </div>
       <strong>{title}</strong>
-      <Button type={waiting || empty ? "default" : "primary"} onClick={reset}>
-        {empty ? t("清空筛选") : waiting ? t("返回列表") : t("重试")}
+      <Button
+        icon={Icon ? <Icon /> : undefined}
+        type={waiting || empty ? "default" : "primary"}
+        onClick={reset}
+      >
+        {label || (empty ? t("清空筛选") : waiting ? t("返回列表") : t("重试"))}
       </Button>
     </div>
   );

@@ -111,6 +111,7 @@ import { SelectionPicker } from "./SelectionPicker";
 import { SelectionReferences } from "./SelectionReferences";
 import { useComposerDraft } from "./useComposerDraft";
 import type { SelectionReference } from "../../../shared/src/selection-context";
+import { toolLabel } from "./activity-labels";
 import { progressLabel, RunProgress } from "./RunProgress";
 import {
   createChannelId,
@@ -226,7 +227,9 @@ function App() {
   const [hub, showHub] = useState(false),
     [choice, setChoice] = useState<Choice>("inherit"),
     [scene, setScene] = useState<PreviewSettings["scene"]>("auto");
-  const previewData = state.previews ?? { projects: [], services: [] };
+  const previewData = connected
+    ? (state.previews ?? { projects: [], services: [] })
+    : { projects: state.previews?.projects ?? [], services: [] };
   const prefs = hostSettings.preferences.preview ?? previewSettings.parse({});
   const callPreview = (args: Record<string, unknown>) =>
     api("/api/preview", args);
@@ -744,11 +747,7 @@ function App() {
     showHub(false);
   }
   async function launch(id: string) {
-    const existing = previewData.services.find((i) => i.sessionId === id);
-    if (existing) {
-      openExternal(existing.url);
-      return;
-    }
+    // Resolve by conversation on every launch. A cached service may have expired or moved.
     const win = !embedded ? window.open("about:blank", "_blank") : null;
     if (win) win.opener = null;
     try {
@@ -775,6 +774,7 @@ function App() {
         sessionId: session.id,
         base: project?.version ?? 0,
       });
+      if (action === "start") return data.url;
       if (action === "sync")
         return data.unchanged
           ? t("画板没有变化")
@@ -1124,6 +1124,7 @@ function App() {
                 <RunView
                   key={run.id}
                   run={run}
+                  callPreview={callPreview}
                   retryPreview={
                     !running &&
                     !sending &&
@@ -1908,6 +1909,7 @@ function App() {
 function RunView({
   run,
   previewCard,
+  callPreview,
   retryPreview,
   sessionId,
   focus,
@@ -1916,6 +1918,7 @@ function RunView({
 }: {
   run: Run;
   previewCard?: React.ReactNode;
+  callPreview: (params: Record<string, unknown>) => Promise<any>;
   retryPreview?: () => void;
   sessionId: string;
   focus: (ids: string[]) => void;
@@ -2103,28 +2106,19 @@ function RunView({
                   ) : (
                     <Check size={13} />
                   )}
-                  <span>
-                    {a.type === "agentToolCall"
-                      ? t("工具 · {0}", a.tool)
-                      : a.type === "mcpToolCall"
-                        ? `${
-                            [
-                              "search_design_skills",
-                              "read_design_skill",
-                              "search_ui_ux_pro_max",
-                            ].includes(
-                              String(a.tool)
-                                .replace(/^mcp__figma_studio__/, "")
-                                .replace(/^figma_studio: /, ""),
-                            )
-                              ? "Skills"
-                              : "Figma"
-                          } · ${a.tool}`
-                        : a.type === "commandExecution"
-                          ? t("命令 \u00B7 {0}", a.command ?? a.tool ?? "")
-                          : t("更新本地文件")}
+                  <span title={a.tool}>
+                    {a.type === "commandExecution"
+                      ? t("命令 · {0}", a.command ?? a.tool ?? "")
+                      : a.type === "fileChange"
+                        ? t("更新本地文件")
+                        : toolLabel(a.tool) || t("正在调用工具")}
                   </span>
                   <small>
+                    {Number.isFinite(a.durationMs) &&
+                      a.durationMs > 0 &&
+                      (a.durationMs < 1000
+                        ? a.durationMs + " ms"
+                        : (a.durationMs / 1000).toFixed(1) + " s")}{" "}
                     {a.status === "inProgress"
                       ? t("执行中")
                       : a.status === "failed"
@@ -2212,7 +2206,14 @@ function RunView({
             ))}
           </div>
         )}
-        {run.preview && <PreviewSteps run={run} retry={retryPreview} />}
+        {run.preview && (
+          <PreviewSteps
+            run={run}
+            call={callPreview}
+            sessionId={sessionId}
+            retry={retryPreview}
+          />
+        )}
         {previewCard}
         {derived.diff && (
           <details className="diff">
