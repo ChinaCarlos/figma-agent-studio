@@ -18,6 +18,6 @@ pnpm start
 
 Figma Desktop で編集可能なファイルを開き、Plugins → Development → Import plugin from manifest から `dist/plugin/manifest.json` を選択します。Figma Agent Studio を起動し、アシスタントと Figma Bridge の接続を確認してください。
 
-設定で AI のログインとモデルを確認し、Skills のインデックスを作成します。「Figma に生成」とカラー UI またはワイヤーフレームを選び、小さな要件から試してください。計画モードではキャンバスを変更しません。プラグインは実行中も開いたままにします。
+設定でログイン、モデルと Skills のインデックスを確認します。目的を直接伝えてください。相談、ワイヤーフレーム、カラー UI、操作できるプレビューに応じて AI がツールを選びます。一般設定のデザインは初期状態で自動です。今回の依頼と元のデザインが優先されます。
 
 ZIP はプラグインのみ、npm は外部 MCP アダプターです。どちらも Runtime を含みません。[MCP 設定](mcp.md) と [FAQ](faq.md) も参照してください。

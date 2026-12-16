@@ -5416,5 +5416,40 @@
     "ja": "現在 v{0}",
     "ru": "Текущая v{0}",
     "fr": "Actuelle v{0}"
+  },
+  "AI 会根据需求生成交互预览。你也可以直接说“只改预览，不改原稿”。": {
+    "en": "AI creates interactive previews as needed. To keep the original intact, say “Edit the preview only”.",
+    "zh-TW": "AI 會依需求產生互動預覽。也可以直接說「只改預覽，不改原稿」。",
+    "ja": "AI が依頼に応じて操作できるプレビューを作成します。「プレビューだけを変更」とも指定できます。",
+    "ru": "ИИ создаёт интерактивный предпросмотр по запросу. Чтобы сохранить оригинал, скажите «Измени только предпросмотр».",
+    "fr": "L’IA crée un aperçu interactif selon vos besoins. Pour conserver l’original, dites « Modifie uniquement l’aperçu »."
+  },
+  "确定项目和交付内容": {
+    "en": "Select project and deliverables",
+    "zh-TW": "確認專案與交付內容",
+    "ja": "プロジェクトと成果物を選択",
+    "ru": "Выбор проекта и результата",
+    "fr": "Choisir le projet et les livrables"
+  },
+  "设计风格偏好": {
+    "en": "Design preference",
+    "zh-TW": "設計風格偏好",
+    "ja": "デザインの設定",
+    "ru": "Стиль дизайна",
+    "fr": "Style de conception"
+  },
+  "由 AI 判断": {
+    "en": "Let AI choose",
+    "zh-TW": "由 AI 判斷",
+    "ja": "AI に任せる",
+    "ru": "На усмотрение ИИ",
+    "fr": "Laisser l’IA choisir"
+  },
+  "优先遵循本次需求和原稿，未指定时参考此偏好。": {
+    "en": "The current request and original design take priority over this preference.",
+    "zh-TW": "優先遵循本次需求和原稿，未指定時參考此偏好。",
+    "ja": "今回の依頼と元のデザインを優先し、指定がない場合にこの設定を使います。",
+    "ru": "Запрос и исходный дизайн имеют приоритет над этой настройкой.",
+    "fr": "La demande en cours et la maquette initiale priment sur cette préférence."
   }
 }

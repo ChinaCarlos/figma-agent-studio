@@ -4,16 +4,16 @@
 
 ## 保存范围
 
-| 字段                               | 内容                                                                                  |
-| ---------------------------------- | ------------------------------------------------------------------------------------- |
-| `version` / `revision`             | 文件格式版本及写入序号，用于忽略迟到的旧响应                                          |
-| `preferences.language` / `theme`   | 界面语言和主题，首次默认英语、极简白                                                  |
-| `preferences.mode` / `outputStyle` | 任务模式和生成效果，首次默认仅规划、彩色 UI                                           |
-| `preferences.preview`              | HTML 预览默认开关、打开方式、画板类型、设备、模拟数据、实时更新、历史、端口和空闲时间 |
-| `preferences.window`               | 完整窗口宽高及 full / mini 模式，mini 尺寸不覆盖完整尺寸                              |
-| `preferences.engines`              | 新对话默认助手及每个助手的模型 / 推理强度偏好，默认 Codex                             |
-| `engines.binaries`                 | 各 CLI 的可执行文件路径                                                               |
-| `apiAssistants`                    | 自定义助手名称、地址、模型、高级选项、测试状态和系统密钥引用                          |
+| 字段                             | 内容                                                         |
+| -------------------------------- | ------------------------------------------------------------ |
+| `version` / `revision`           | 文件格式版本及写入序号，用于忽略迟到的旧响应                 |
+| `preferences.language` / `theme` | 界面语言和主题，首次默认英语、极简白                         |
+| `preferences.designPreference`   | 设计风格偏好，默认由 AI 判断。可偏好灰度原型或彩色 UI        |
+| `preferences.preview`            | HTML 预览设备、实时更新、版本历史、端口和空闲时间            |
+| `preferences.window`             | 完整窗口宽高及 full / mini 模式，mini 尺寸不覆盖完整尺寸     |
+| `preferences.engines`            | 新对话默认助手及每个助手的模型 / 推理强度偏好，默认 Codex    |
+| `engines.binaries`               | 各 CLI 的可执行文件路径                                      |
+| `apiAssistants`                  | 自定义助手名称、地址、模型、高级选项、测试状态和系统密钥引用 |
 
 API Key 仍保存在操作系统凭据服务，`settings.json` 中只有引用。仅复制配置文件到另一台机器不能复制密钥，也不保证 CLI 可执行路径相同；需要重新填写密钥和检查路径。
 

@@ -200,6 +200,7 @@ export type AgentEvent = {
   data: any;
 };
 export type Run = {
+  project?: import("./preview.js").DesignProject;
   preview?: import("./preview.js").PreviewSettings & { only: boolean };
   engineName?: string;
   engine?: import("./engines.js").EngineId;

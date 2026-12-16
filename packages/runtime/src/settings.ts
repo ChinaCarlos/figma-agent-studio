@@ -49,7 +49,14 @@ const documentSchema = z
   .object({
     version: z.literal(1).default(1),
     revision: z.number().int().nonnegative().default(0),
-    preferences: preferencesSchema.default({}),
+    preferences: z.preprocess((value) => {
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        return value;
+      // Former task switches are not preferences. In particular an old default
+      // of "visual" must not force every new task to draw a polished design.
+      const { mode, outputStyle, ...kept } = value as Record<string, unknown>;
+      return kept;
+    }, preferencesSchema.default({})),
     engines: engineSettingsSchema.default({ binaries: {} }),
     apiAssistants: z.array(storedAssistantSchema).max(30).default([]),
     updates: updateCacheSchema.optional(),

@@ -20,7 +20,7 @@ export function taskMcp(
     args: [join(context.root, "dist/mcp/index.js")],
     env: {
       FIGMA_STUDIO_TASK_TOKEN: context.token,
-      FIGMA_STUDIO_PREVIEW: context.run?.preview ? "1" : "0",
+      FIGMA_STUDIO_PREVIEW: context.run?.mode === "design" ? "1" : "0",
       FIGMA_STUDIO_PORT: String(context.port),
       FIGMA_STUDIO_PRO_MAX: hasProMax ? "1" : "0",
     },

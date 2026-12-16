@@ -313,7 +313,13 @@ export async function applyDesign(
     root = figma.createSection();
     root.name = design.title;
     root.setPluginData(OWNER, designId);
-    root.x = figma.viewport.center.x;
+    root.x = figma.currentPage.children.reduce(
+      (x, node) =>
+        node !== root && node.type === "SECTION" && node.getPluginData(OWNER)
+          ? Math.max(x, node.x + node.width + 160)
+          : x,
+      figma.viewport.center.x,
+    );
     root.y = figma.viewport.center.y;
   }
   root.name = design.title;

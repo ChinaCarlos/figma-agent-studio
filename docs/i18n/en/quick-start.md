@@ -20,6 +20,6 @@ In Figma Desktop, open an editable file. Choose **Plugins → Development → Im
 
 ## Configure and create
 
-In Settings → AI assistants, check login and model availability. In Skills, build the source index. Choose **Create in Figma**, then **Colored UI** or **Wireframe**. Describe a small, clear task and inspect the actual result. Use Plan mode to discuss a proposal without changing the canvas.
+Check login, model availability and the Skills index in Settings. Describe your goal directly. Ask for analysis, a wireframe, polished UI or a working preview, individually or together. Studio selects the tools. The optional design preference under General defaults to automatic. Your current request and existing design take priority.
 
 The plugin ZIP contains no Runtime. The npm MCP package is an adapter for external clients; in-plugin assistants connect automatically. See [MCP setup](mcp.md) and [troubleshooting](faq.md).

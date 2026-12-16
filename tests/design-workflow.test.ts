@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { SkillLibrary } from "../packages/runtime/src/skills.js";
 import { prepareDesignWorkflow } from "../packages/runtime/src/design-workflow.js";
 import {
-  savedOutputStyle,
+  stylePreferenceSchema,
   outputStyleSchema,
 } from "../packages/shared/src/generation.js";
 
@@ -183,9 +183,8 @@ test("disabled sources are not silently re-enabled; cancellation cannot emit a l
   );
 });
 
-test("old callers default to visual and invalid style values are rejected", () => {
-  assert.equal(savedOutputStyle(undefined), "visual");
-  assert.equal(savedOutputStyle("wireframe"), "wireframe");
-  assert.equal(outputStyleSchema.default("visual").parse(undefined), "visual");
+test("automatic fidelity is a preference and cannot be a final output style", () => {
+  assert.equal(stylePreferenceSchema.parse("auto"), "auto");
+  assert.equal(outputStyleSchema.safeParse("auto").success, false);
   assert.equal(outputStyleSchema.safeParse("random").success, false);
 });

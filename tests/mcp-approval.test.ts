@@ -1,8 +1,5 @@
 import test from "node:test";
-import {
-  previewTools,
-  previewSettings,
-} from "../packages/shared/src/preview.js";
+import { previewTools } from "../packages/shared/src/preview.js";
 import type { Run } from "../packages/shared/src/index.js";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, symlink, rm } from "node:fs/promises";
@@ -163,7 +160,6 @@ test(
       startedAt: "",
       events: [],
       prompt: "preview",
-      preview: { ...previewSettings.parse({}), only: false },
     };
     await scoped.connect(
       new StdioClientTransport(
@@ -173,6 +169,17 @@ test(
     const list = (await scoped.listTools()).tools;
     for (const name of previewTools)
       assert.ok(list.some((item) => item.name === name));
+    const plan = {
+      source: "new",
+      output: "figma_and_html",
+      title: "Member management",
+    };
+    const route = await scoped.callTool({
+      name: "begin_design_task",
+      arguments: plan,
+    });
+    assert.notEqual(route.isError, true);
+    assert.deepEqual(calls.at(-1), { tool: "begin_design_task", input: plan });
     const patch = { rows: [{ name: "Example", active: true, count: 4 }] };
     for (const name of [
       "get_preview_status",
@@ -251,7 +258,12 @@ test("only a scoped design task preauthorizes managed artifacts and styling; del
   ) as any;
   assert.deepEqual(
     Object.keys(config.server.tools).sort(),
-    ["apply_design", "refresh_annotations", ...MANAGED_NODE_EDIT_TOOLS].sort(),
+    [
+      ...previewTools,
+      "apply_design",
+      "refresh_annotations",
+      ...MANAGED_NODE_EDIT_TOOLS,
+    ].sort(),
   );
   for (const name of MANAGED_NODE_EDIT_TOOLS)
     assert.equal(config.server.tools[name].approval_mode, "approve");

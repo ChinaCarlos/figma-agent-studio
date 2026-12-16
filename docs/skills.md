@@ -64,7 +64,7 @@ Read `references/design-tokens.md` when product tokens are available.
 
 ## OP 预览规范
 
-预览技能应先查询 `get_preview_status`。新会话引用已有画板时用 `inspect_preview_source` 和 `read_preview_source` 获取可绑定的键，经过 `validate_preview` 校验后用 `create_preview_from_selection` 保存。仅修改预览时读取 `read_preview`，校验后用当前版本更新，避免访问画布。完整流程见 [MCP 使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/packages/mcp/README.md)。
+助手按需求决定要不要使用预览技能。先查询 `get_preview_status`，再用 `begin_design_task` 绑定本轮项目和交付内容。纯画图无需加载预览规范。新会话引用已有画板时用 `inspect_preview_source` 和 `read_preview_source` 获取可绑定的键，经过 `validate_preview` 校验后用 `create_preview_from_selection` 保存。仅修改预览时读取 `read_preview`，校验后用当前版本更新，避免访问画布。完整流程见 [MCP 使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/packages/mcp/README.md)。
 
 生成后台 HTML 时，助手会收到按 `OP HTML preview` 检索相关技能的提示。将企业配色、菜单层级、筛选字段、分页和弹窗行为写入本地技能及其参考文件。可配合[交互预览的本机主题](interactive-preview.md)控制按钮与选择器状态。实际读取以任务事件为准，导入不会自动运行脚本或写入主题文件。
 

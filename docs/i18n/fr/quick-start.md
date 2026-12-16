@@ -18,6 +18,6 @@ Gardez le terminal ouvert. L’adresse par défaut est http://127.0.0.1:21998. L
 
 Dans un fichier Figma modifiable, choisissez Plugins → Development → Import plugin from manifest et sélectionnez dist/plugin/manifest.json. Ouvrez Figma Agent Studio et vérifiez les indicateurs de l’assistant et du Bridge.
 
-Dans les réglages, vérifiez la connexion et le modèle, puis créez l’index Skills. Choisissez Create in Figma et Colored UI ou Wireframe. Commencez par une tâche précise et inspectez le résultat réel. Plan permet de discuter sans modifier le canevas. Gardez le plugin ouvert pendant la tâche.
+Vérifiez la connexion, le modèle et l’index Skills dans les réglages. Décrivez votre objectif. Demandez une analyse, une maquette filaire, une interface soignée ou un aperçu interactif. L’assistant choisit les outils. Le style défini dans les réglages généraux est automatique par défaut et cède la priorité à la demande en cours et à la maquette existante.
 
 Le ZIP contient uniquement le plugin ; le paquet npm est un adaptateur MCP. Aucun n’inclut le Runtime. Consultez [MCP](mcp.md) et la [FAQ](faq.md).

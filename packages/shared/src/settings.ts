@@ -4,7 +4,7 @@ import { z } from "zod/v3";
 import { isLocale, type Locale } from "./locales.js";
 import { isThemeId, type ThemeId } from "./themes.js";
 import { enginePreferencesSchema } from "./engines.js";
-import { outputStyleSchema } from "./generation.js";
+import { stylePreferenceSchema } from "./generation.js";
 
 export const windowSettingsSchema = z
   .object({
@@ -27,8 +27,7 @@ export const preferencesSchema = z
   .object({
     language: z.custom<Locale>(isLocale).default("en"),
     theme: z.custom<ThemeId>(isThemeId).default("light"),
-    mode: z.enum(["plan", "design"]).default("plan"),
-    outputStyle: outputStyleSchema.default("visual"),
+    designPreference: stylePreferenceSchema.default("auto"),
     preview: previewSettings.default({}),
     window: windowSettingsSchema.default({}),
     engines: enginePreferencesSchema.default({}),

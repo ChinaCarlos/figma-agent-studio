@@ -80,15 +80,15 @@ npm install -g figma-agent-studio-mcp@beta
 
 ## Studio 交互预览
 
-开启 HTML 预览的 Studio 设计任务提供以下 11 个工具。独立 MCP 客户端不提供这组工具。
+Studio 设计任务提供以下 12 个任务与预览工具，助手根据本轮需求按需调用。独立 MCP 客户端不提供这组工具。
 
-| 场景                     | 调用顺序                                                                                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 入口                     | 先调用 `get_preview_status`，当 `project` 为空时直接准备首次创建                                                                                       |
-| 从引用创建               | `inspect_preview_source` 查看画板，`read_preview_source` 获取可绑定的图层键，`validate_preview` 校验后用相同参数调用 `create_preview_from_selection`   |
-| 从当前对话生成的设计创建 | 画板完成后调用 `validate_preview` 和 `create_preview`                                                                                                  |
-| 迭代已有预览             | `read_preview` 读取版本，`validate_preview` 校验，再调用 `update_preview` 并传入 `base`。只改数据或场景可用 `set_preview_data`、`set_preview_scenario` |
-| 同步已有预览             | `sync_preview_from_figma` 重新读取原画板，返回变动和移除的画板键。未发生变化时沿用原版                                                                 |
+| 场景                     | 调用顺序                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 入口                     | 用 `get_preview_status` 查看会话内项目，再调用 `begin_design_task` 一次。来源可选 `new / design / selection / saved`，交付可选 `figma / figma_and_html / html`。续改需明确项目 ID |
+| 从引用创建               | `inspect_preview_source` 查看画板，`read_preview_source` 获取可绑定的图层键，`validate_preview` 校验后用相同参数调用 `create_preview_from_selection`                              |
+| 从当前对话生成的设计创建 | 画板完成后调用 `validate_preview` 和 `create_preview`                                                                                                                             |
+| 迭代已有预览             | `read_preview` 读取版本，`validate_preview` 校验，再调用 `update_preview` 并传入 `base`。只改数据或场景可用 `set_preview_data`、`set_preview_scenario`                            |
+| 同步已有预览             | `sync_preview_from_figma` 重新读取原画板，返回变动和移除的画板键。未发生变化时沿用原版                                                                                            |
 
 选区预览任务只读原稿。仅修改预览时禁止读取原稿和执行同步。首次生成时误调用读取或同步工具会返回空项目及下一步提示。预览端口由 Runtime 管理，详见[使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/docs/interactive-preview.md)。
 

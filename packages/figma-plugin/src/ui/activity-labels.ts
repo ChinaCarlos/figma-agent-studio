@@ -2,6 +2,7 @@ import { t } from "./i18n";
 import type { PreviewReport } from "../../../shared/src/preview-report";
 
 const labels: Record<string, string> = {
+  begin_design_task: "确定项目和交付内容",
   get_preview_status: "检查已有预览和服务",
   inspect_preview_source: "识别选区中的画板",
   read_preview_source: "读取页面、弹窗和图层",

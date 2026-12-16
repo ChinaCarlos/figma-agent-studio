@@ -1,6 +1,6 @@
 ## The design workflow
 
-Start a conversation and choose an assistant, model and supported reasoning effort. Use Plan mode to discuss requirements. Switch to Create in Figma when ready, then choose grayscale wireframes or colored UI. These settings are independent of the chat theme.
+Describe your goal directly. Ask for analysis, a wireframe, polished UI or a working preview, individually or together. Studio selects the tools. The optional design preference under General defaults to automatic. Your current request and existing design take priority.
 
 For better results, define users, tasks, screen size, content and important states. Refine one representative screen before expanding. Flow arrows are editable static annotations, not automatically clickable prototypes. Review real canvas output, not just the completion message.
 

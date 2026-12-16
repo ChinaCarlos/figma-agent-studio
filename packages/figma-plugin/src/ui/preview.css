@@ -1,19 +1,13 @@
 .pv-row,
 .pv-setting,
 .pv-find,
-.pv-intro,
-.pv-preview-switch,
-.pv-hint,
-.pv-details {
+.pv-intro {
   display: flex;
   gap: 7px;
   align-items: center;
   min-width: 0;
 }
-.pv-setting,
-.pv-hint,
-.pv-preview-switch,
-.pv-details {
+.pv-setting {
   justify-content: space-between;
 }
 .pv-grow {
@@ -33,7 +27,6 @@
 }
 .pv-row small,
 .pv-modal small,
-.pv-hint,
 .pv-modal code,
 .pv-intro p,
 .pv-empty p,
@@ -53,8 +46,7 @@
   min-height: 38px;
   gap: 12px;
 }
-.pv-setting .select-trigger.compact,
-.pv-details .select-trigger.compact {
+.pv-setting .select-trigger.compact {
   min-height: 27px;
   font-size: 11px;
   border-radius: 7px;
@@ -81,74 +73,16 @@
   box-shadow: 0 1px 2px #0002;
   transition: transform 0.15s;
 }
-.pv-toggle[data-checked="true"],
 .pv-toggle[aria-checked="true"] {
   background: var(--accent);
 }
-.pv-toggle[data-checked="true"] i,
 .pv-toggle[aria-checked="true"] i {
   transform: translateX(12px);
 }
-.pv-divider {
-  height: 1px;
-  margin: 5px;
-  background: var(--border);
-}
-.pv-choice em {
-  font-size: 9px;
-  font-style: normal;
-  font-weight: 650;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  border-radius: 4px;
-  padding: 2px 3px;
-}
-.select-content.pv-picker {
-  width: max-content;
-  max-width: min(260px, calc(100vw - 24px));
-  min-width: 192px;
-  max-height: min(380px, var(--radix-popover-content-available-height));
-  overflow: auto;
-}
-.pv-picker .select-option,
-.pv-preview-switch {
-  width: 100%;
-  text-align: left;
-  gap: 8px;
-}
-.pv-picker .select-option[data-state="checked"],
-.pv-picker .select-option:hover,
-.pv-preview-switch:hover,
 .pv-active,
 .pv-btn:hover {
   color: var(--accent-ink) !important;
   background: var(--accent-soft) !important;
-}
-.pv-preview-switch {
-  font-size: 12px;
-  border-radius: 6px;
-  padding: 7px 10px 5px;
-  font-weight: 500;
-}
-.pv-hint {
-  padding: 0 10px 5px;
-  line-height: 18px;
-}
-.pv-hint button {
-  padding: 0;
-  color: var(--accent-ink);
-}
-.pv-details {
-  padding: 2px 8px 6px;
-  flex-wrap: wrap;
-  font-size: 11px;
-}
-.pv-details label {
-  display: flex;
-  align-items: center;
-}
-.pv-details input {
-  accent-color: var(--accent);
 }
 .pv-intro {
   padding-bottom: 12px;

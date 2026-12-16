@@ -12,6 +12,7 @@ import {
   type PreviewSource,
 } from "../../../shared/src/preview.js";
 import { type Run, type Session } from "../../../shared/src/index.js";
+import { chooseProject, projectCatalog, hasCanvasWrite } from "./routing.js";
 import { PreviewManager } from "./manager.js";
 export const previewCommand = z
   .object({
@@ -29,6 +30,7 @@ export const previewCommand = z
       "export",
     ]),
     sessionId: z.string().optional(),
+    projectId: z.string().optional(),
     instance: z.string().optional(),
     version: z.number().int().optional(),
     base: z.number().int().optional(),
@@ -45,10 +47,11 @@ export const previewCall = z.object({
 export function previewPrompt(
   prefs: PreviewSettings & { only: boolean },
   pinned = false,
+  readOnly = false,
 ) {
-  return `LIVE PREVIEW requested. Scene: ${prefs.scene}. ${prefs.only ? "Edit the existing HTML preview only. Do not change Figma." : pinned ? "Use inspect_preview_source and read_preview_source for the pinned Section or frames. A selection may come from any conversation. Prefer the returned keys over read_design. Study relevant screenshots when supported. Reuse actual colors, fonts, content, layout and navigation. Do not change Figma." : "Finish the managed Figma design first. Then use the Studio preview tools."}
+  return `LIVE PREVIEW requested. Choose scene=op, h5 or app-h5 from the current design and task. Preserve the existing scene for partial edits. ${prefs.only ? "Edit the existing HTML preview only. Do not change Figma." : pinned ? "Use inspect_preview_source and read_preview_source for the pinned Section or frames. A selection may come from any conversation. Prefer the returned keys over read_design. Study relevant screenshots when supported. Reuse actual colors, fonts, content, layout and navigation. Do not change Figma." : readOnly ? "Use the existing managed design read-only. Never change Figma." : "Finish the managed Figma design first. Then use the Studio preview tools."}
 Call get_preview_status first. ${prefs.only ? "Read the saved project with read_preview. Never call source or canvas tools." : pinned ? "Use inspect_preview_source then read_preview_source. Work only with the pinned keys and never call apply_design or read_design." : "Read the completed Studio design before binding."} If project is null, skip read_preview and sync_preview_from_figma. Otherwise call read_preview and keep project.version for the update.
-Provide concise public progress updates during the same conversation for the design, binding, validation, and preview result, including what is still missing. Do not reveal private reasoning or invent test results. This must be a working interactive mock application. Before saving, call validate_preview with the complete proposed patch, fix diagnostics, then ${prefs.only ? "call update_preview with base=project.version" : "call " + (pinned ? "create_preview_from_selection" : "create_preview") + " for a new project or update_preview with base=project.version for an existing project"} using the validated patch. Include every visible business control and dialog on every screen. Provide inputs, select options, actions, submit validation, actual data mutations and cancel/back exits. A static picture, decorative hotspots or page switching alone will not pass. For OP call search_design_skills for "OP HTML preview" before binding. Read the applicable enabled skill and its referenced visual contract and binding recipe if present. Use the supplied local brand standards. In OP the host loads pinned Ant Design 4 and matching icons with local fallback. Never supply scripts, HTML or CDN URLs. For a supported button icon use the icon property (e.g. SearchOutlined) with a readable label. Use semantic menu, tabs and filters. Bind the actual list and submission actions so the host can simulate loading, success, empty results, failure and retry. For an existing three-panel OP query state gallery bind exactly one button or tap to each real panel root. Set feedbackState to loading, empty and error, with actions navigate, reset and query respectively. Target the same table screen in all three bindings. Supply concise button labels. Never stretch hint text into a CTA or draw duplicate controls. The renderer owns state layout. Verify normal query, no match, retry and all three shortcuts. Do not create static status panels as a substitute for the working flow. Keep overlay transitions in the host and use close for cancellation. Include a known match and no-match query and a failed submit followed by retry in the verification plan. Menu items have label, group, selected and target screen, tabs use target or field and item value to filter rows. For filters specify filters:[{field,label,kind:input|select|range,options?}] mapping to matching row fields. Include matching mock dates, tab names, status values and IDs. Avoid a second search inside the table when a filters region exists. Map repeated OP rows as a table with explicit operations filter,add,edit,delete,batch,toggle. Bind field to the toggle's boolean column. Supply createTarget/editTarget/removeTarget for designed overlay forms. Use kind=overlay for dialogs. For OP table removal, when the overlay has a single panel root, bind that panel once with kind=confirmation, label containing {count}, message describing impact, optional note, okText, field (row ID) and nameField (row name). This built-in control handles cancel and confirmRemove itself. Do not bind its descendants or hard-code names and counts. Use kind=identity for record summaries inside OP forms with field and nameField. For other custom overlays bind the individual controls. Use real control kinds for textarea, autocomplete, multiple, datetime, time, range, slider, alert, tag, badge, progress, tooltip, popover, popconfirm, collapse and dropdown. Supply options for choices and message for explanatory content. Use disabled for read-only fields. Do not substitute a static label for an interaction. Bind input/select/date fields to column keys, save and confirmRemove to commit the pending row or selected rows, close to cancel. Otherwise the renderer supplies standard working dialogs. H5: use draw with cost, counter with field wins, claim, exchange, list, modal exits and failure cases. Use only real screen/node keys. Supply only declarative bindings, never code. Each controls entry references screen and bare node key. Bind tap for a styled clickable frame, button for an Ant button, input/number/select/switch to field names, query to filter, table to the data region with columns and supported operations, counter with draw/claim/exchange to simulate rewards. Replace only the intended subtree. Use target screen keys for navigate. Use edits for preview-only visual changes. Supplied arrays replace previous arrays. ${prefs.mockEnabled ? "Provide meaningful fictional rows, rewards and balance when appropriate." : "Do not invent mock records."} No production APIs or external links. Validate and report actual bindings and limitations. Never claim browser interactions were tested by generating a preview.`;
+Provide concise public progress updates during the same conversation for the design, binding, validation, and preview result, including what is still missing. Do not reveal private reasoning or invent test results. This must be a working interactive mock application. Before saving, call validate_preview with the complete proposed patch, fix diagnostics, then ${prefs.only ? "call update_preview with base=project.version" : "call " + (pinned ? "create_preview_from_selection" : "create_preview") + " for a new project or update_preview with base=project.version for an existing project"} using the validated patch. Include every visible business control and dialog on every screen. Provide inputs, select options, actions, submit validation, actual data mutations and cancel/back exits. A static picture, decorative hotspots or page switching alone will not pass. For OP call search_design_skills for "OP HTML preview" before binding. Read the applicable enabled skill and its referenced visual contract and binding recipe if present. Use the supplied local brand standards. In OP the host loads pinned Ant Design 4 and matching icons with local fallback. Never supply scripts, HTML or CDN URLs. For a supported button icon use the icon property (e.g. SearchOutlined) with a readable label. Use semantic menu, tabs and filters. Bind the actual list and submission actions so the host can simulate loading, success, empty results, failure and retry. For an existing three-panel OP query state gallery bind exactly one button or tap to each real panel root. Set feedbackState to loading, empty and error, with actions navigate, reset and query respectively. Target the same table screen in all three bindings. Supply concise button labels. Never stretch hint text into a CTA or draw duplicate controls. The renderer owns state layout. Verify normal query, no match, retry and all three shortcuts. Do not create static status panels as a substitute for the working flow. Keep overlay transitions in the host and use close for cancellation. Include a known match and no-match query and a failed submit followed by retry in the verification plan. Menu items have label, group, selected and target screen, tabs use target or field and item value to filter rows. For filters specify filters:[{field,label,kind:input|select|range,options?}] mapping to matching row fields. Include matching mock dates, tab names, status values and IDs. Avoid a second search inside the table when a filters region exists. Map repeated OP rows as a table with explicit operations filter,add,edit,delete,batch,toggle. Bind field to the toggle's boolean column. Supply createTarget/editTarget/removeTarget for designed overlay forms. Use kind=overlay for dialogs. For OP table removal, when the overlay has a single panel root, bind that panel once with kind=confirmation, label containing {count}, message describing impact, optional note, okText, field (row ID) and nameField (row name). This built-in control handles cancel and confirmRemove itself. Do not bind its descendants or hard-code names and counts. Use kind=identity for record summaries inside OP forms with field and nameField. For other custom overlays bind the individual controls. Use real control kinds for textarea, autocomplete, multiple, datetime, time, range, slider, alert, tag, badge, progress, tooltip, popover, popconfirm, collapse and dropdown. Supply options for choices and message for explanatory content. Use disabled for read-only fields. Do not substitute a static label for an interaction. Bind input/select/date fields to column keys, save and confirmRemove to commit the pending row or selected rows, close to cancel. Otherwise the renderer supplies standard working dialogs. H5: use draw with cost, counter with field wins, claim, exchange, list, modal exits and failure cases. Use only real screen/node keys. Supply only declarative bindings, never code. Each controls entry references screen and bare node key. Bind tap for a styled clickable frame, button for an Ant button, input/number/select/switch to field names, query to filter, table to the data region with columns and supported operations, counter with draw/claim/exchange to simulate rewards. Replace only the intended subtree. Use target screen keys for navigate. Use edits for preview-only visual changes. Supplied arrays replace previous arrays. Provide meaningful fictional rows, rewards and balance when appropriate. No production APIs or external links. Validate and report actual bindings and limitations. Never claim browser interactions were tested by generating a preview.`;
 }
 export function comparePreview(
   previous: import("../../../shared/src/preview.js").PreviewSpec | undefined,
@@ -85,13 +88,14 @@ export function createPreviewApi(
   },
 ) {
   async function capture(
+    id: string,
     s: Session,
     prefs: PreviewSettings,
     run?: Run,
     patch: z.infer<typeof previewPatch> = {},
     force = false,
   ) {
-    const old = manager.current(s.id) ? manager.get(s.id) : undefined;
+    const old = manager.current(id) ? manager.get(id) : undefined;
     const source =
       !old || force ? await env.snapshot(s, run, old?.source) : old;
     const sameSource =
@@ -108,27 +112,83 @@ export function createPreviewApi(
     return spec;
   }
   async function tool(s: Session, r: Run, raw: unknown) {
+    if (r.mode !== "design" || r.status !== "running" || !env.valid(r))
+      throw Error("Inactive design scope");
+    const request = z
+      .object({ tool: z.string(), input: z.unknown() })
+      .parse(raw);
+    if (request.tool === "begin_design_task") {
+      if (r.project)
+        throw Error("A project is already bound. Check get_preview_status.");
+      const project = chooseProject(s, r, manager, request.input);
+      r.project = project;
+      if (project.output !== "html") r.outputStyle = project.style;
+      if (project.output !== "figma")
+        r.preview = { ...env.prefs(), only: project.source === "saved" };
+      env.event(s, r, "task.planned", { project, preview: r.preview });
+      const pinned = project.source === "selection";
+      const canvas =
+        project.output === "html"
+          ? ""
+          : pinned
+            ? "Inspect the pinned nodes. Only change their properties within the attached scope. Verify with readback before preview."
+            : "Use apply_design in the bound project. Inspect read_design and screenshots to verify your work. For existing projects read before editing.";
+      return {
+        projectId: project.projectId,
+        output: project.output,
+        source: project.source,
+        version: manager.current(project.projectId)?.version,
+        workflow: [
+          canvas,
+          r.preview
+            ? previewPrompt(r.preview, pinned, project.output === "html")
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      };
+    }
     const { tool, input } = previewCall.parse(raw);
-    const prefs = r.preview;
-    if (!prefs || r.mode !== "design" || !env.valid(r))
-      throw Error("Preview is disabled for this task");
-    const id = s.id,
-      meta = manager.current(id);
+    const id = r.project?.projectId ?? s.id;
+    const meta = manager.current(id);
     if (tool === "get_preview_status")
       return {
-        project: meta ?? null,
-        active: manager.view().services.some((i) => i.sessionId === id),
+        projects: projectCatalog(s, manager).map(
+          ({ designId, ...item }) => item,
+        ),
+        selected: r.project && {
+          projectId: id,
+          output: r.project.output,
+          source: r.project.source,
+        },
+        project: r.project ? (meta ?? null) : null,
+        active:
+          !!r.project &&
+          manager.view().services.some((i) => i.projectId === id),
       };
+    const prefs = r.preview;
+    if (!prefs || !r.project)
+      throw Error(
+        "Choose an HTML deliverable with begin_design_task before using preview tools.",
+      );
+    const bound = { ...s, designId: r.project.designId };
+    if (
+      r.project?.output === "figma_and_html" &&
+      !hasCanvasWrite(r) &&
+      tool !== "read_preview"
+    )
+      throw Error(
+        "Write and verify the requested design before binding its preview.",
+      );
     if (prefs.only && (!meta || tool === "sync_preview_from_figma"))
       throw Error(
         "Preview-only tasks require an existing preview and cannot access Figma",
       );
-    const pinned =
-      !!r.selectionReferences?.length || !!(meta && manager.get(id).source);
+    const pinned = r.project.source === "selection";
     if (tool === "inspect_preview_source" || tool === "read_preview_source") {
       if (prefs.only) throw Error("Preview-only tasks cannot access Figma");
       const source = await env.snapshot(
-        s,
+        bound,
         r,
         meta ? manager.get(id).source : undefined,
       );
@@ -174,6 +234,8 @@ export function createPreviewApi(
       throw Error("Select a Section or Frame for preview");
     if (tool === "create_preview_from_selection" && meta)
       throw Error("Use update_preview");
+    if (tool === "create_preview" && pinned)
+      throw Error("Use create_preview_from_selection for an attached source");
     if (tool === "create_preview" && meta) throw Error("Use update_preview");
     if (
       !meta &&
@@ -185,14 +247,19 @@ export function createPreviewApi(
     )
       throw Error("Use create_preview first");
     const { base, ...patch } = input;
-    if (tool === "update_preview" && base === undefined)
+    if (
+      ["update_preview", "set_preview_data", "set_preview_scenario"].includes(
+        tool,
+      ) &&
+      base === undefined
+    )
       throw Error("Supply the base version from read_preview");
     const force =
       tool === "sync_preview_from_figma" ||
       (!prefs.only &&
         (tool === "update_preview" || tool === "validate_preview"));
     env.event(s, r, "preview.step", { stage: "capture", tool });
-    const spec = await capture(s, prefs, r, patch, force);
+    const spec = await capture(id, bound, prefs, r, patch, force);
     if (env.valid(r))
       env.event(s, r, "preview.step", {
         stage: "valid",
@@ -204,7 +271,11 @@ export function createPreviewApi(
       });
     if (!env.valid(r)) throw Error("Task ended");
     if (tool === "validate_preview")
-      return { valid: true, controls: spec.controls.length };
+      return {
+        valid: true,
+        controls: spec.controls.length,
+        report: previewReport(spec),
+      };
     const prior = meta ? manager.get(id) : undefined;
     const delta = comparePreview(prior, spec);
     if (base !== undefined && base !== (meta?.version ?? 0))
@@ -212,7 +283,10 @@ export function createPreviewApi(
     const project =
       meta && delta.unchanged
         ? meta
-        : manager.save(id, spec, r.id, base ?? meta?.version ?? 0);
+        : manager.save(id, spec, r.id, base ?? meta?.version ?? 0, {
+            sessionId: s.id,
+            designId: bound.designId,
+          });
     env.event(s, r, "preview.saved", {
       version: project.version,
       tool,
@@ -229,16 +303,15 @@ export function createPreviewApi(
     return { ...project, ...delta };
   }
   async function complete(s: Session, r: Run) {
-    if (!r.preview || !env.valid(r)) return;
-    const id = s.id,
-      prefs = r.preview;
+    if (!r.preview || !r.project || !env.valid(r)) return;
+    const id = r.project.projectId;
     if (!r.events.some((e) => e.kind === "preview.saved"))
       throw Error("助手未保存交互预览，请重新生成。");
     if (!env.valid(r) || r.events.some((e) => e.kind === "preview.closed"))
       return;
-    if (prefs.openMode !== "generate") await manager.start(id);
+    await manager.start(id);
     if (env.valid(r))
-      env.event(s, r, "preview.ready", { openMode: prefs.openMode });
+      env.event(s, r, "preview.ready", { openMode: "browser", projectId: id });
   }
   async function ui(raw: unknown) {
     const c = previewCommand.parse(raw);
@@ -253,7 +326,16 @@ export function createPreviewApi(
     }
     const s = c.sessionId && env.session(c.sessionId);
     if (!s || s.deletedAt || s.deletionPending) throw Error("Unknown session");
-    const id = s.id;
+    const projects = manager
+      .view()
+      .projects.filter((p) => p.sessionId === s.id);
+    const meta = c.projectId
+      ? projects.find((p) => p.projectId === c.projectId)
+      : projects.length === 1
+        ? projects[0]
+        : undefined;
+    if (!meta) throw Error("Specify a preview project in this conversation");
+    const id = meta.projectId;
     switch (c.action) {
       case "start":
         return manager.start(id);
@@ -280,7 +362,8 @@ export function createPreviewApi(
       return manager.save(id, manager.get(id, c.version), undefined, c.base);
     if (c.action === "sync" || c.action === "patch") {
       const spec = await capture(
-        s,
+        id,
+        { ...s, designId: meta.designId ?? s.designId },
         env.prefs(),
         undefined,
         c.patch,

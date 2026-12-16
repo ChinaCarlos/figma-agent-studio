@@ -74,7 +74,7 @@ test("one root settings file persists ordinary settings and keeps each section a
   });
   registry.configure({ binaries: { codex: "/test/codex" } });
   settings.patch({
-    outputStyle: "wireframe",
+    designPreference: "wireframe",
     engines: { selections: { cursor: { model: "another" } } },
   });
   const reopened = new SettingsStore(root);
@@ -179,4 +179,39 @@ test("pending preferences survive late broadcasts; failures roll back without dr
   requests[2].resolve(snapshot(3, "ember", "ja"));
   await japanese;
   assert.equal(client.getSnapshot().preferences.language, "ja");
+});
+test("obsolete task switches do not lock the new automatic workflow or reset other settings", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "auto-preference-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  writeFileSync(
+    join(root, "settings.json"),
+    JSON.stringify({
+      preferences: {
+        mode: "plan",
+        outputStyle: "visual",
+        language: "zh-CN",
+        theme: "dark",
+        preview: {
+          enabled: true,
+          scene: "op",
+          device: "tablet",
+          liveUpdate: false,
+        },
+      },
+    }),
+  );
+  const store = new SettingsStore(root);
+  const preferences = store.snapshot().preferences;
+  assert.equal(preferences.designPreference, "auto");
+  assert.equal("mode" in preferences, false);
+  assert.equal("outputStyle" in preferences, false);
+  assert.equal("enabled" in preferences.preview, false);
+  assert.equal(preferences.preview.liveUpdate, false);
+  assert.equal(preferences.theme, "dark");
+  assert.equal(preferences.language, "zh-CN");
+  store.patch({ designPreference: "visual" });
+  assert.equal(
+    new SettingsStore(root).snapshot().preferences.designPreference,
+    "visual",
+  );
 });

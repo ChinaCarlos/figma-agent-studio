@@ -16,7 +16,6 @@ import {
   RefreshCw,
   Check,
   Download,
-  Palette,
   ChevronDown,
 } from "lucide-react";
 import config from "../../../../bridge.config.json";
@@ -25,10 +24,7 @@ import {
   type Project,
   type Service,
   type PreviewList,
-  type Choice,
 } from "../../../shared/src/preview";
-import * as Popover from "@radix-ui/react-popover";
-import type { OutputStyle } from "../../../shared/src/generation";
 import {
   previewReport,
   type PreviewReport,
@@ -152,14 +148,14 @@ export function PreviewSettingsPanel({
         </span>
         <div>
           <b>{t("交互预览")}</b>
-          <p>{t("在设计稿之外生成可操作的本地网页。")}</p>
+          <p>
+            {t(
+              "AI 会根据需求生成交互预览。你也可以直接说“只改预览，不改原稿”。",
+            )}
+          </p>
         </div>
       </div>
-      {toggle("enabled", "自动生成 HTML 预览")}
-      {pick("openMode", "预览方式", { browser: "浏览器", generate: "仅生成" })}
-      {pick("scene", "页面类型", scenes)}
       {pick("device", "默认设备", devices)}
-      {toggle("mockEnabled", "生成模拟数据")}
       {toggle("liveUpdate", "实时更新")}
       {toggle("historyEnabled", "保留历史版本")}
       {prefs.historyEnabled &&
@@ -216,150 +212,6 @@ export function PreviewSettingsPanel({
   );
 }
 
-export function PreviewChoice({
-  output,
-  choose,
-  value,
-  onChange,
-  scene,
-  changeScene,
-  enabled,
-  disabled,
-  hasProject,
-  plan,
-}: {
-  output: OutputStyle;
-  choose: (v: OutputStyle) => void;
-  value: Choice;
-  onChange: (value: Choice) => void;
-  scene: string;
-  changeScene: (scene: PreviewSettings["scene"]) => void;
-  enabled: boolean;
-  disabled: boolean;
-  hasProject: boolean;
-  plan: boolean;
-}) {
-  const [show, toggle] = useState(false);
-  const checked = value === "inherit" ? enabled : value !== "off";
-  const options = [
-    {
-      id: "visual",
-      label: t("彩色 UI"),
-      description: t("配色、图标与视觉层级"),
-    },
-    {
-      id: "wireframe",
-      label: t("纯原型"),
-      description: t("灰度结构与交互流程"),
-    },
-  ] as const;
-  const label = options.find((o) => o.id === output)!.label;
-  return (
-    <Popover.Root open={show} onOpenChange={toggle}>
-      <Popover.Trigger
-        disabled={disabled}
-        className="select-trigger compact pv-choice"
-        aria-label={t("生成效果") + " · " + label + (checked ? " + HTML" : "")}
-      >
-        <Palette size={14} />
-        <span>{label}</span>
-        {checked && <em>HTML</em>}
-        <ChevronDown size={12} />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          side="top"
-          sideOffset={5}
-          align="start"
-          collisionPadding={9}
-          className="select-content select-options pv-picker"
-          aria-label={t("生成效果")}
-        >
-          <div role="radiogroup" aria-label={t("生成效果")}>
-            {options.map((o) => (
-              <button
-                type="button"
-                className="select-option"
-                key={o.id}
-                role="radio"
-                aria-checked={o.id === output}
-                data-state={o.id === output ? "checked" : "unchecked"}
-                onClick={() => {
-                  choose(o.id);
-                  toggle(false);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    choose(o.id === "visual" ? "wireframe" : "visual");
-                    (
-                      e.currentTarget.parentElement!.children[
-                        o.id === "visual" ? 1 : 0
-                      ] as HTMLElement
-                    ).focus();
-                  }
-                }}
-              >
-                <span className="select-option-copy">
-                  {o.label}
-                  <small>{o.description}</small>
-                </span>
-                {o.id === output && <Check size={14} />}
-              </button>
-            ))}
-          </div>
-          <div className="pv-divider" />
-          <button
-            className="pv-preview-switch"
-            type="button"
-            role="switch"
-            aria-checked={checked}
-            aria-label={t("生成 HTML 预览")}
-            onClick={() => onChange(checked ? "off" : "on")}
-          >
-            <span>{t("生成 HTML 预览")}</span>
-            <span className="pv-toggle" data-checked={checked}>
-              <i />
-            </span>
-          </button>
-          <div className="pv-hint">
-            <span>
-              {plan
-                ? t("仅规划时不生成网页")
-                : value === "inherit"
-                  ? t("跟随全局设置")
-                  : t("仅本次生效")}
-            </span>
-            {value !== "inherit" && (
-              <button onClick={() => onChange("inherit")}>{t("重置")}</button>
-            )}
-          </div>
-          {checked && (
-            <div className="pv-details">
-              <Select
-                compact
-                label={t("页面类型")}
-                value={scene}
-                options={choices(scenes)}
-                onChange={(v) => changeScene(v as PreviewSettings["scene"])}
-              />
-              {hasProject && (
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={value === "only"}
-                    onChange={(e) => onChange(e.target.checked ? "only" : "on")}
-                  />
-                  {t("仅修改预览")}
-                </label>
-              )}
-            </div>
-          )}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
 function Title({ text, close }: { text: string; close: () => void }) {
   return (
     <div className="pv-row">
@@ -405,7 +257,7 @@ export function Services({
   data: PreviewList;
   open: boolean;
   close: () => void;
-  launch: (id: string) => void;
+  launch: (id: string, projectId: string) => void;
   select: (id: string) => void;
   settings: () => void;
   timeout: number;
@@ -431,7 +283,12 @@ export function Services({
     try {
       await call(
         i
-          ? { action: "stop", sessionId: i.sessionId, instance: i.id }
+          ? {
+              action: "stop",
+              sessionId: i.sessionId,
+              projectId: i.projectId,
+              instance: i.id,
+            }
           : { action: "stopAll" },
       );
       setConfirm(false);
@@ -442,7 +299,7 @@ export function Services({
     }
   }
   const entries = data.services.flatMap((i) => {
-    const p = data.projects.find((p) => p.sessionId === i.sessionId);
+    const p = data.projects.find((p) => p.projectId === i.projectId);
     return p && p.title.toLowerCase().includes(filter.trim().toLowerCase())
       ? [{ i, p }]
       : [];
@@ -510,7 +367,7 @@ export function Services({
                     <PreviewAddress key={i.url} url={i.url} />
                     <Icon
                       title={t("浏览器预览")}
-                      on={() => launch(i.sessionId)}
+                      on={() => launch(i.sessionId, i.projectId)}
                     >
                       <ExternalLink size={14} />
                     </Icon>
@@ -864,7 +721,12 @@ export function PreviewSteps({
           const version = saved.data.version;
           setHistory({ version });
           try {
-            const { spec } = await call({ action: "read", sessionId, version });
+            const { spec } = await call({
+              action: "read",
+              sessionId,
+              projectId: run.project?.projectId ?? sessionId,
+              version,
+            });
             setHistory({ version, report: previewReport(spec) });
           } catch {
             /* A pruned version keeps its original event summary. */

@@ -4,7 +4,7 @@
 
 ## 产品：先把结构和状态讲清楚
 
-选择“纯原型”和“生成到 Figma”，适合评审需求、表单及状态流转。
+直接提出灰度原型需求，评审表单及状态流转。
 
 ```text
 Create editable grayscale wireframes for a mobile event registration flow:
@@ -19,7 +19,7 @@ from content and lock only the annotation group. Preserve existing designs.
 
 ## 运营：把活动需求变成可讨论方案
 
-复杂活动先选择“仅规划”，确认页面和模块边界，再生成代表页面。
+复杂活动可以先说“仅规划”，确认页面和模块边界，再要求生成代表页面。
 
 ```text
 Plan a limited-time voice-room item sale for a mobile H5 page.
@@ -29,7 +29,7 @@ Ask about missing business rules rather than inventing prices or policies.
 Do not modify the canvas in this planning step.
 ```
 
-规则明确后再切换生成模式。AI 不会连接真实支付或业务接口，产物用于设计评审。
+规则明确后再要求生成画面。AI 使用模拟数据演示交互。
 
 ## 设计：遵循现成规范做彩色 UI
 

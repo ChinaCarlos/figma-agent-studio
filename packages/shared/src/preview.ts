@@ -1,3 +1,4 @@
+import { outputStyleSchema } from "./generation.js";
 import { feedbackStates, validateFeedback } from "./preview-feedback.js";
 import { z } from "zod/v3";
 import { validateDesign, type Design, type DesignNode } from "./index.js";
@@ -5,15 +6,8 @@ import { validateDesign, type Design, type DesignNode } from "./index.js";
 export const sceneSchema = z.enum(["auto", "op", "h5", "app-h5"]);
 export const previewSettings = z
   .object({
-    enabled: z.boolean().default(false),
-    openMode: z.preprocess(
-      (v) => (v === "embedded" ? "browser" : v),
-      z.enum(["browser", "generate"]).default("browser"),
-    ),
-    scene: sceneSchema.default("auto"),
     device: z.enum(["auto", "mobile", "tablet", "desktop"]).default("auto"),
     liveUpdate: z.boolean().default(true),
-    mockEnabled: z.boolean().default(true),
     historyEnabled: z.boolean().default(true),
     historyLimit: z
       .union([z.literal(5), z.literal(10), z.literal(20)])
@@ -25,51 +19,29 @@ export const previewSettings = z
       .refine((n) => [0, 5, 10, 15, 30, 60].includes(n))
       .default(30),
   })
-  .strict();
+  .strip(); // Discard obsolete generation switches without resetting other preferences.
 export type PreviewSettings = z.infer<typeof previewSettings>;
-export const choice = z.enum(["inherit", "on", "off", "only"]);
-export type Choice = z.infer<typeof choice>;
-export function resolvePreview(
-  mode: string,
-  prompt: string,
-  override: Choice,
-  settings: PreviewSettings,
-) {
-  const text = prompt.toLowerCase();
-  if (
-    mode !== "design" ||
-    /仅画|只画|只生成\s*figma|(?:无需|不用|不要|关闭|不需要).{0,8}(?:html|预览|网页)|figma only|no (?:html|preview)|without (?:html|preview)/i.test(
-      text,
-    )
-  )
-    return undefined;
-  const only =
-    /(?:只|仅)(?:改|修改|更新)(?:一下)?\s*(?:html|网页|预览)|(?:edit|modify|update) (?:the )?(?:existing )?(?:html|preview)(?: preview)? only|(?:edit|modify|update) only (?:the )?(?:existing )?(?:html|preview)/.test(
-      text,
-    );
-  const browser = /浏览器.{0,8}(?:预览|体验|打开)|open in (?:a )?browser/.test(
-    text,
-  );
-  const request =
-    browser ||
-    /(?:只|仅)生成\s*(?:html|网页|预览)|生成.{0,12}可预览|(?:html|preview) only/.test(
-      text,
-    ) ||
-    /(?:交互|实时|html|网页|在线)\s*预览|可交互的?(?:原型|页面|网页)|生成.{0,8}html|interactive prototype|live preview|html preview|プレビューを生成|互動預覽|aperçu interactif|интерактивный прототип/.test(
-      text,
-    );
-  if (
-    !only &&
-    !request &&
-    (override === "off" || (override === "inherit" && !settings.enabled))
-  )
-    return undefined;
-  return {
-    ...settings,
-    openMode: browser ? ("browser" as const) : settings.openMode,
-    only: only || override === "only",
-  };
-}
+export const taskPlan = z
+  .object({
+    source: z.enum(["new", "design", "selection", "saved"]),
+    output: z.enum(["figma", "figma_and_html", "html"]),
+    style: outputStyleSchema
+      .optional()
+      .describe(
+        "Chosen fidelity for Figma writes. Respect explicit requirements and existing design before the general preference. Omit for HTML-only work.",
+      ),
+    projectId: z
+      .string()
+      .regex(/^[a-zA-Z0-9_-]{1,90}$/)
+      .optional(),
+    title: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict();
+export type DesignProject = z.infer<typeof taskPlan> & {
+  projectId: string;
+  title: string;
+  designId: string;
+};
 const key = z
   .string()
   .regex(/^[A-Za-z0-9_-]{1,64}$/)
@@ -278,7 +250,7 @@ export type PreviewSpec = {
   design: Design;
   ids: Record<string, string>;
   theme?: z.infer<typeof themeSchema>;
-  scene: Exclude<PreviewSettings["scene"], "auto">;
+  scene: Exclude<z.infer<typeof sceneSchema>, "auto">;
   rows: z.infer<typeof rowsSchema>;
   controls: Control[];
   balance: number;
@@ -289,6 +261,9 @@ export type PreviewSpec = {
 };
 export type Project = {
   sessionId: string;
+  projectId: string;
+  designId?: string;
+  fromSelection?: boolean;
   version: number;
   versions: number[];
   title: string;
@@ -298,6 +273,7 @@ export type Project = {
   runId?: string;
 };
 export type Service = {
+  projectId: string;
   sessionId: string;
   id: string;
   url: string;
@@ -308,6 +284,7 @@ export type Service = {
 };
 export type PreviewList = { projects: Project[]; services: Service[] };
 export const previewTools = [
+  "begin_design_task",
   "inspect_preview_source",
   "read_preview_source",
   "create_preview_from_selection",
@@ -348,9 +325,7 @@ export function makeSpec(
   theme?: PreviewSpec["theme"],
 ): PreviewSpec {
   const design = validateDesign(snapshot.design, 420000);
-  const scene =
-    patch.scene ??
-    (prefs.scene !== "auto" ? prefs.scene : (previous?.scene ?? "auto"));
+  const scene = patch.scene ?? previous?.scene ?? "auto";
   const resolved =
     scene === "auto" ? (design.screens[0].width > 900 ? "op" : "h5") : scene;
   const spec: PreviewSpec = {
@@ -366,7 +341,7 @@ export function makeSpec(
     rows: patch.rows ?? previous?.rows ?? [],
     edits: patch.edits ?? previous?.edits ?? [],
     scenario: patch.scenario ?? previous?.scenario ?? "normal",
-    balance: patch.balance ?? previous?.balance ?? (prefs.mockEnabled ? 3 : 0),
+    balance: patch.balance ?? previous?.balance ?? 0,
     rewards: patch.rewards ?? previous?.rewards ?? [],
   };
   const nodes = new Set<string>(),

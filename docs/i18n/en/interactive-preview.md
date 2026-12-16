@@ -1,10 +1,10 @@
 ## Generate and open
 
-In design mode, open the output style selector and enable **Generate HTML preview** for one turn. Set the default in Settings → Preview. Plan mode does not generate pages. Open the browser from the result card. Generate only saves a version until you click to start the service.
+Describe the outcome in chat. Ask for a Figma prototype, an interactive browser walkthrough, or both. Studio picks the relevant skills and the project for this turn. Mention the project name to continue earlier work. Each project keeps its own versions and link. Open the latest saved version from its card. Settings → Preview controls the device, live updates, history, port and idle timeout. A request for analysis only makes no changes.
 
 ## Start from existing frames
 
-Pin a Section or several Frames in a new chat, including any dialogs. Studio reads the pinned layers even when another conversation created them or a designer drew them by hand. Their ownership stays unchanged. Choose **Generate HTML preview** for the first version. **Edit preview only** requires a saved version and works without canvas access.
+Pin a Section or several Frames in a new chat, including any dialogs. Studio reads the pinned layers even when another conversation created them or a designer drew them by hand. Their ownership stays unchanged. Ask for an interactive preview of the attached frames. Saying “Edit the preview only” requires a saved version and works without canvas access.
 
 Sync reads the saved source on its original page. An unchanged sync keeps the current version. If generation fails, expand the status card for details. Restore the request and references to an empty composer, review attachments, then send it yourself. Split large selections by flow. Complex effects and auto layout can differ from Figma.
 

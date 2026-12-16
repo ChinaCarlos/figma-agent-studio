@@ -106,7 +106,7 @@ test("OP button icon bindings only accept Ant icon names", () => {
 });
 test("the OP preview prompt requires the normal flow and retry alongside direct inspection", () => {
   const prompt = previewPrompt({
-    ...previewSettings.parse({ scene: "op" }),
+    ...previewSettings.parse({}),
     only: false,
   });
   for (const expected of [
@@ -203,7 +203,8 @@ test("explicit feedback panels work with arbitrary frame names, validate a singl
     },
   ];
   const spec = () =>
-    makeSpec({ design }, previewSettings.parse({ scene: "op" }), "en", {
+    makeSpec({ design }, previewSettings.parse({}), "en", {
+      scene: "op",
       controls: actions,
       rows: [{ test: "do-not-persist-this-value" }],
     });

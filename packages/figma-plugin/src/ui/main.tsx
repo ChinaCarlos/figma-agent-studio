@@ -4,12 +4,10 @@ import {
   Services,
   ProjectCard,
   PreviewSettingsPanel,
-  PreviewChoice,
 } from "./Preview";
 import {
   previewSettings,
-  type Choice,
-  type PreviewSettings,
+  type Project,
   type Service,
 } from "../../../shared/src/preview";
 import { t, useLocale, setLocale, serviceText } from "./i18n";
@@ -63,7 +61,6 @@ import {
   MINI_WINDOW_SIZE,
 } from "../../../shared/src/window-size";
 import { useFocusTrap } from "./useFocusTrap";
-import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
 import { McpInstallation } from "./McpInstallation";
 import { UpdateSettings } from "./UpdateSettings";
@@ -98,7 +95,7 @@ import {
 } from "../../../shared/src/product";
 import {
   outputStyleLabels,
-  type OutputStyle,
+  type StylePreference,
 } from "../../../shared/src/generation";
 import { ConversationHistory } from "./ConversationHistory";
 import {
@@ -172,8 +169,7 @@ function App() {
   const hostSettings = useHostSettings(state.settings, connected, api, report);
   const {
     theme,
-    outputStyle,
-    mode,
+    designPreference,
     engines: enginePreferences,
   } = hostSettings.preferences;
   useEffect(
@@ -216,25 +212,19 @@ function App() {
       setSwitching(false);
     }
   }
-  function changeOutputStyle(value: OutputStyle) {
-    hostSettings.update({ outputStyle: value });
-  }
   const [input, setInput] = useState(""),
     [settings, setSettings] = useState(false);
   const [references, setReferences] = useState<SelectionReference[]>([]);
   const [capturing, setCapturing] = useState(false);
   const [settingsPresent, setSettingsPresent] = useState(false);
-  const [hub, showHub] = useState(false),
-    [choice, setChoice] = useState<Choice>("inherit"),
-    [scene, setScene] = useState<PreviewSettings["scene"]>("auto");
+  const [hub, showHub] = useState(false);
   const previewData = connected
     ? (state.previews ?? { projects: [], services: [] })
     : { projects: state.previews?.projects ?? [], services: [] };
   const prefs = hostSettings.preferences.preview ?? previewSettings.parse({});
   const callPreview = (args: Record<string, unknown>) =>
     api("/api/preview", args);
-  const service = previewData.services.find((i) => i.sessionId === selected);
-  const project = previewData.projects.find((p) => p.sessionId === selected);
+  const projects = previewData.projects.filter((p) => p.sessionId === selected);
   const settingsActive = settings || settingsPresent || hub;
   const settingsTabs = [
     { id: "general", label: t("通用") },
@@ -295,9 +285,6 @@ function App() {
     sidebarRef,
     () => setSidebar(false),
   );
-  function changeMode(value: "design" | "plan") {
-    hostSettings.update({ mode: value });
-  }
   const socket = useRef<WebSocket | undefined>(undefined),
     targetRef = useRef(target),
     bottom = useRef<HTMLDivElement>(null),
@@ -405,8 +392,6 @@ function App() {
           : !canGenerate
             ? t("在 Figma 中打开插件后，画布会自动连接。")
             : "";
-  const effectiveMode =
-    canGenerate || (choice === "only" && project) ? mode : "plan";
   const running = Boolean(state.activeRunId);
   const activeSession = state.sessions.find((s) =>
     s.runs.some((r) => r.id === state.activeRunId),
@@ -625,6 +610,13 @@ function App() {
                         ? r
                         : {
                             ...r,
+                            ...(m.event.kind === "task.planned"
+                              ? {
+                                  project: m.event.data.project,
+                                  outputStyle: m.event.data.project?.style,
+                                  preview: m.event.data.preview,
+                                }
+                              : {}),
                             events: r.events.some((e) => e.id === m.event.id)
                               ? r.events
                               : [...r.events, m.event],
@@ -706,12 +698,8 @@ function App() {
       if (selectedTarget) await composerDraft.flush();
       const result = await api("/api/run", {
         prompt: input,
-        preview: choice,
-        previewScene: scene === "auto" ? undefined : scene,
         attachments: attachments.uploads(),
         references,
-        mode: effectiveMode,
-        outputStyle,
         modelSelection,
         engine,
         sessionId: selected ?? undefined,
@@ -724,8 +712,6 @@ function App() {
       const latest = await api("/api/state");
       setState(latest);
       setSelected(result.sessionId);
-      setChoice("inherit");
-      setScene("auto");
     } catch (e) {
       report(e);
     } finally {
@@ -746,14 +732,15 @@ function App() {
     setSidebar(false);
     showHub(false);
   }
-  async function launch(id: string) {
-    // Resolve by conversation on every launch. A cached service may have expired or moved.
+  async function launch(id: string, projectId: string) {
+    // Resolve by project on every launch. A cached service may have expired or moved.
     const win = !embedded ? window.open("about:blank", "_blank") : null;
     if (win) win.opener = null;
     try {
       const item: Service = await callPreview({
         action: "start",
         sessionId: id,
+        projectId,
       });
       if (win) win.location.replace(item.url);
       else openExternal(item.url);
@@ -762,17 +749,27 @@ function App() {
       report(e);
     }
   }
-  useEffect(() => {
-    setChoice("inherit");
-    setScene("auto");
-  }, [selected]);
-  async function projectAction(action: string) {
+  function projectCard(project: Project) {
+    return (
+      <ProjectCard
+        key={project.projectId}
+        project={project}
+        service={previewData.services.find(
+          (i) => i.projectId === project.projectId,
+        )}
+        launch={() => void launch(project.sessionId, project.projectId)}
+        action={(action) => projectAction(project, action)}
+      />
+    );
+  }
+  async function projectAction(project: Project, action: string) {
     if (!session) return;
     try {
       const data = await callPreview({
         action,
         sessionId: session.id,
-        base: project?.version ?? 0,
+        projectId: project.projectId,
+        base: project.version,
       });
       if (action === "start") return data.url;
       if (action === "sync")
@@ -1134,25 +1131,13 @@ function App() {
                       ? () => {
                           setInput(run.prompt || t("生成 HTML 预览"));
                           setReferences(run.selectionReferences ?? []);
-                          setChoice(
-                            run.preview?.only && project ? "only" : "on",
-                          );
-                          setScene(run.preview?.scene ?? "auto");
-                          if (mode !== "design") changeMode("design");
                           textArea.current?.focus();
                         }
                       : undefined
                   }
-                  previewCard={
-                    project?.runId === run.id ? (
-                      <ProjectCard
-                        project={project}
-                        service={service}
-                        launch={() => void launch(session.id)}
-                        action={projectAction}
-                      />
-                    ) : null
-                  }
+                  previewCard={projects
+                    .filter((p) => p.runId === run.id)
+                    .map(projectCard)}
                   sessionId={session.id}
                   focus={focus}
                   focusReference={focusReference}
@@ -1165,39 +1150,12 @@ function App() {
                   }}
                 />
               ))}
-              {project ? (
-                project.runId ? null : (
-                  <ProjectCard
-                    project={project}
-                    service={service}
-                    launch={() => void launch(session.id)}
-                    action={projectAction}
-                  />
+              {projects
+                .filter(
+                  (p) =>
+                    !p.runId || !session.runs.some((r) => r.id === p.runId),
                 )
-              ) : (
-                session.runs.some((r) =>
-                  r.events.some(
-                    (e) =>
-                      e.kind === "canvas" && e.data?.tool === "apply_design",
-                  ),
-                ) && (
-                  <button
-                    className="pv-btn"
-                    disabled={!canGenerate || running}
-                    onClick={() => {
-                      setInput(
-                        t(
-                          "基于当前画板生成 HTML 预览，使用模拟数据，绑定所有按钮、表单和弹窗的交互，保留原有设计。",
-                        ),
-                      );
-                      setChoice("on");
-                      changeMode("design");
-                    }}
-                  >
-                    {t("生成交互预览")}
-                  </button>
-                )
-              )}
+                .map(projectCard)}
             </div>
           )}
           <div ref={bottom} />
@@ -1341,26 +1299,6 @@ function App() {
                     }}
                   />
                 </label>
-                <ModeSwitch
-                  mode={effectiveMode}
-                  canGenerate={canGenerate || !!(choice === "only" && project)}
-                  onChange={changeMode}
-                  disabled={running || sending}
-                />
-                <div className="output-style-choice">
-                  <PreviewChoice
-                    output={outputStyle}
-                    choose={changeOutputStyle}
-                    value={choice}
-                    onChange={setChoice}
-                    scene={scene}
-                    changeScene={setScene}
-                    enabled={prefs.enabled}
-                    disabled={running || sending}
-                    plan={effectiveMode === "plan"}
-                    hasProject={!!project}
-                  />
-                </div>
               </div>
               <div className="composer-actions">
                 <div className="engine-choice">
@@ -1428,24 +1366,11 @@ function App() {
               </div>
             </div>
           </div>
-          <div
-            className={`composer-caption ${effectiveMode === "design" ? "design-caption" : ""}`}
-            id="mode-description"
-            role="status"
-          >
-            <span>
-              {assistantDeleted
-                ? t("此对话的助手已删除，请切换其他助手或新建对话。")
-                : effectiveMode === "design"
-                  ? outputStyle === "visual"
-                    ? t("彩色 UI：配色、字体与图标，附静态流程标注。")
-                    : t("纯原型：灰度结构与真实文案，附静态流程标注。")
-                  : t(
-                      "仅规划「{0}」方案，不修改画布。",
-                      t(outputStyleLabels[outputStyle]),
-                    )}
-            </span>
-          </div>
+          {assistantDeleted && (
+            <div className="composer-caption" role="status">
+              {t("此对话的助手已删除，请切换其他助手或新建对话。")}
+            </div>
+          )}
         </div>
       </main>
       <aside
@@ -1649,6 +1574,24 @@ function App() {
               }))}
             />
           </label>
+          <label className="language-picker settings-preference-row">
+            <span>{t("设计风格偏好")}</span>
+            <Select
+              label={t("设计风格偏好")}
+              value={designPreference}
+              onChange={(v) =>
+                hostSettings.update({ designPreference: v as StylePreference })
+              }
+              options={[
+                { value: "auto", label: t("由 AI 判断") },
+                { value: "wireframe", label: t("纯原型") },
+                { value: "visual", label: t("彩色 UI") },
+              ]}
+            />
+          </label>
+          <p className="settings-note">
+            {t("优先遵循本次需求和原稿，未指定时参考此偏好。")}
+          </p>
           {embedded && (
             <fieldset className="size-picker">
               <legend>{t("插件窗口")}</legend>
@@ -2023,8 +1966,18 @@ function RunView({
           <Logo busy={busy} />
           <strong>{t(PRODUCT_LABEL)}</strong>
           <span>{engineName(run.engine ?? "codex", [], run.engineName)}</span>
-          <span>{run.mode === "plan" ? t("需求与方案") : t("设计与生成")}</span>
-          {run.preview && <span>HTML</span>}
+          {run.mode === "plan" && <span>{t("需求与方案")}</span>}
+          {run.project ? (
+            <span title={run.project.title}>
+              {run.project.output === "figma"
+                ? "Figma"
+                : run.project.output === "html"
+                  ? "HTML"
+                  : "Figma + HTML"}
+            </span>
+          ) : (
+            run.preview && <span>HTML</span>
+          )}
           {run.outputStyle && (
             <span>{t(outputStyleLabels[run.outputStyle])}</span>
           )}

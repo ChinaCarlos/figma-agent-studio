@@ -659,50 +659,6 @@ h1 > span {
   gap: 12px;
   min-width: 0;
 }
-.mode-switch {
-  display: flex;
-  align-items: center;
-  padding: 3px;
-  gap: 2px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  max-width: 100%;
-}
-.mode-switch button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  white-space: nowrap;
-  color: var(--muted);
-  border: 1px solid transparent;
-}
-.mode-switch button[aria-checked="true"] {
-  background: var(--surface);
-  color: var(--accent-ink);
-  border-color: var(--accent-border);
-  box-shadow: 0 1px 3px #21163208;
-  font-weight: 550;
-}
-.mode-switch button:disabled {
-  color: var(--disabled-text);
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-.mode-switch button[aria-checked="true"]:disabled {
-  background: var(--surface);
-  border-color: var(--border);
-}
-.mode-switch button:not(:disabled):hover {
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-}
 .model-label {
   display: flex;
   align-items: center;
@@ -1547,13 +1503,6 @@ h1 > span {
   .selection-count {
     display: none;
   }
-  .mode-switch button {
-    padding: 6px 8px;
-    font-size: 12px;
-  }
-  .mode-switch svg {
-    display: none;
-  }
   .composer-options {
     gap: 5px;
   }
@@ -1960,26 +1909,6 @@ h1 > span {
   width: 14px;
   height: 14px;
 }
-.composer .mode-switch {
-  padding: 1px;
-  border-radius: 7px;
-}
-.composer .mode-switch button {
-  min-height: 24px;
-  padding: 2px 6px;
-  gap: 4px;
-  font-size: 11px;
-  border-radius: 5px;
-}
-.composer .mode-switch svg {
-  width: 12px;
-  height: 12px;
-}
-.output-style-choice {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 .composer .select-trigger.compact {
   min-height: 28px;
   padding: 3px 6px;
@@ -2006,8 +1935,7 @@ h1 > span {
   .composer-actions {
     gap: 4px;
   }
-  .composer .select-trigger.compact,
-  .composer .mode-switch button {
+  .composer .select-trigger.compact {
     padding-inline: 4px;
     gap: 3px;
   }
@@ -2031,16 +1959,10 @@ h1 > span {
   .composer-options .model-label {
     display: none;
   }
-  .output-style-choice .select-trigger > svg {
-    display: none;
-  }
 }
 @media (max-width: 390px) {
   .composer-options {
     gap: 4px;
-  }
-  .composer .mode-switch button {
-    padding: 2px 5px;
   }
   .composer .select-trigger.compact {
     padding: 3px 6px;

@@ -9,10 +9,7 @@ import {
   previewPrompt,
 } from "../packages/runtime/src/preview/api.js";
 import { PreviewManager } from "../packages/runtime/src/preview/manager.js";
-import {
-  previewSettings,
-  resolvePreview,
-} from "../packages/shared/src/preview.js";
+import { previewSettings } from "../packages/shared/src/preview.js";
 import {
   type Target,
   type Session,
@@ -28,7 +25,7 @@ const target: Target = {
   instanceId: "a",
   previewSelectionVersion: 1,
 };
-const prefs = previewSettings.parse({ openMode: "generate" });
+const prefs = previewSettings.parse({});
 const layer = {
   id: "1:3",
   type: "TEXT",
@@ -146,7 +143,6 @@ test("new chat can create a preview from a pinned frame then sync only actual ch
     id: "r",
     mode: "design",
     status: "running",
-    preview: { ...prefs, only: false },
     prompt: "html",
     startedAt: "",
     events: [],
@@ -196,6 +192,10 @@ test("new chat can create a preview from a pinned frame then sync only actual ch
   });
   const invoke = (tool: string, input = {}) =>
     api.tool(s, run, { tool, input }) as Promise<any>;
+  const { projectId } = await invoke("begin_design_task", {
+    source: "selection",
+    output: "html",
+  });
   assert.equal((await invoke("read_preview")).exists, false);
   assert.equal((await invoke("sync_preview_from_figma")).synced, false);
   assert.equal((await invoke("inspect_preview_source")).kind, "native");
@@ -227,16 +227,30 @@ test("new chat can create a preview from a pinned frame then sync only actual ch
   const delta = await sync();
   assert.deepEqual(delta.changedScreens, [screen.key]);
   assert.equal(delta.version, 2);
-  assert.equal(mgr.get(s.id).balance, 7);
-  assert.deepEqual(mgr.get(s.id).edits, patch.edits);
-  assert.deepEqual(mgr.get(s.id).controls, patch.controls);
-  assert.equal(mgr.get(s.id).design.screens[0].children[0].text, "New");
+  assert.equal(mgr.get(projectId).balance, 7);
+  assert.deepEqual(mgr.get(projectId).edits, patch.edits);
+  assert.deepEqual(mgr.get(projectId).controls, patch.controls);
+  assert.equal(mgr.get(projectId).design.screens[0].children[0].text, "New");
   assert.equal(s.designId, "different");
-  run.preview!.only = true;
-  await assert.rejects(invoke("read_preview_source"), /cannot access/);
-  assert.equal(
-    resolvePreview("design", "只生成 HTML", "inherit", prefs)?.only,
-    false,
+  await assert.rejects(invoke("read_preview_source"), /Inactive/);
+  const editRun: Run = {
+    ...run,
+    id: "edit",
+    status: "running",
+    events: [],
+    selectionReferences: [],
+    project: undefined,
+    preview: undefined,
+    prompt: "只修改预览",
+  };
+  s.runs.push(editRun);
+  await api.tool(s, editRun, {
+    tool: "begin_design_task",
+    input: { source: "saved", output: "html", projectId },
+  });
+  await assert.rejects(
+    api.tool(s, editRun, { tool: "read_preview_source" }),
+    /cannot access/,
   );
   assert.match(
     previewPrompt({ ...prefs, only: false }, true),

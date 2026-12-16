@@ -1,4 +1,8 @@
-import { previewTools, previewPatch } from "../../shared/src/preview.js";
+import {
+  previewTools,
+  previewPatch,
+  taskPlan,
+} from "../../shared/src/preview.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod/v3";
@@ -146,6 +150,8 @@ if (
       {
         description: (
           {
+            begin_design_task:
+              "Choose this turn's project and deliverables before mutations. First list projects via get_preview_status. Use new + title for independent work, design + projectId for a managed design, selection for explicitly attached frames or selection + projectId for a read-only refresh, saved + projectId for HTML-only edits. Output figma, figma_and_html or html. Returns the scoped workflow.",
             inspect_preview_source:
               "Inspect the pinned Figma source, available screens and keys. Read-only. Never pass IDs.",
             read_preview_source:
@@ -161,12 +167,13 @@ if (
             validate_preview:
               "Check a proposed preview against the session design without saving it.",
             set_preview_data:
-              "Replace fictional data via rows, balance or rewards.",
+              "Replace fictional data via rows, balance or rewards. Include base from read_preview.",
             set_preview_scenario:
-              "Set the mock scenario, e.g. normal, loading, empty, error, ended.",
+              "Set the mock scenario, e.g. normal, loading, empty, error, ended. Include base from read_preview.",
             sync_preview_from_figma:
               "Capture the current managed screens after Figma changes. Keep interactions and local overrides.",
-            get_preview_status: "Read current project version and status.",
+            get_preview_status:
+              "Discover this conversation’s projects and versions. Does not request an HTML preview.",
           } as Record<string, string>
         )[name],
         annotations: {
@@ -180,9 +187,12 @@ if (
           destructiveHint: false,
           openWorldHint: false,
         },
-        inputSchema: write
-          ? { ...previewPatch.shape, base: z.number().int().optional() }
-          : {},
+        inputSchema:
+          name === "begin_design_task"
+            ? taskPlan.shape
+            : write
+              ? { ...previewPatch.shape, base: z.number().int().optional() }
+              : {},
       },
       async (input) =>
         result(await client.rpc("/preview", { tool: name, input })),

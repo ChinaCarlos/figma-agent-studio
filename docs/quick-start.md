@@ -50,7 +50,7 @@ pnpm start
 
 ## 4. 完成第一份设计
 
-输入框选择“生成到 Figma”和“彩色 UI”。可以从一个范围清晰的页面开始：
+直接描述想要的画面和交互。可以从一个范围清晰的页面开始。
 
 ```text
 Design a mobile reading app home screen for a 390px-wide viewport.
@@ -60,7 +60,7 @@ then inspect the rendered result and report any remaining issues.
 Preserve existing designs and select relevant skills as needed.
 ```
 
-希望先确认方案时选择“仅规划”；希望评审信息结构时选择“纯原型”。生成后检查真实画面，再选中需要调整的图层，用“添加当前 Figma 选区”引用它并继续修改。更多例子见 [使用场景](examples.md)。
+希望先确认方案时说“只规划，不画图”。评审信息结构时可说“画灰度原型”。生成后检查真实画面，再用“添加当前 Figma 选区”引用需要调整的图层。更多例子见 [使用场景](examples.md)。
 
 ## 5. 按需连接外部 MCP
 

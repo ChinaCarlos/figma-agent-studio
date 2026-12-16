@@ -67,7 +67,13 @@ export class PreviewManager {
   }
   recover(id: string) {
     try {
-      if (existsSync(this.path(id))) this.projects.set(id, this.read(id).meta);
+      if (!existsSync(this.path(id))) return;
+      const { meta, items } = this.read(id);
+      this.projects.set(id, {
+        ...meta,
+        projectId: id,
+        fromSelection: !!items.at(-1)?.spec.source,
+      });
     } catch {
       /* One damaged preview must not block the host. */
     }
@@ -90,7 +96,13 @@ export class PreviewManager {
     if (!spec) throw Error("Unknown preview version");
     return spec;
   }
-  save(id: string, spec: PreviewSpec, runId?: string, base?: number) {
+  save(
+    id: string,
+    spec: PreviewSpec,
+    runId?: string,
+    base?: number,
+    owner?: { sessionId: string; designId: string },
+  ) {
     const prev = this.current(id);
     if (base !== undefined && base !== (prev?.version ?? 0))
       throw Error("Preview changed. Reload and retry.");
@@ -107,7 +119,10 @@ export class PreviewManager {
     );
     const first = spec.design.screens[0];
     const meta: Project = {
-      sessionId: id,
+      fromSelection: !!spec.source,
+      projectId: id,
+      sessionId: prev?.sessionId ?? owner?.sessionId ?? id,
+      designId: prev?.designId ?? owner?.designId,
       version,
       versions: items.map((r) => r.version),
       title: spec.design.title,
@@ -149,7 +164,7 @@ export class PreviewManager {
     if (ws.readyState === 1) ws.send(JSON.stringify(data));
   }
   private push(i: Instance, previous?: PreviewSpec) {
-    const meta = this.current(i.service.sessionId);
+    const meta = this.current(i.service.projectId);
     if (!previous || !meta || !this.prefs().liveUpdate) {
       for (const client of i.clients) this.render(client, i);
       return;
@@ -179,7 +194,7 @@ export class PreviewManager {
       });
   }
   private render(client: WebSocket, i: Instance) {
-    const meta = this.current(i.service.sessionId);
+    const meta = this.current(i.service.projectId);
     const { ids, source, ...spec } = i.spec;
     this.send(client, {
       type: "render",
@@ -195,14 +210,14 @@ export class PreviewManager {
     this.notify();
     this.render(client, i);
     client.on("message", (buf) => {
-      if (this.active.get(i.service.sessionId) !== i) return;
+      if (this.active.get(i.service.projectId) !== i) return;
       if (buf.toString() === "active") {
         this.touch(i);
         this.notify();
         return;
       }
       void this.exclusive(async () => {
-        const id = i.service.sessionId;
+        const id = i.service.projectId;
         if (this.active.get(id) !== i) return;
         const input = JSON.parse(buf.toString());
         if (input.type === "refresh") {
@@ -213,7 +228,10 @@ export class PreviewManager {
           this.reset(id);
           return;
         }
-        if (this.busy(id) || input.base !== this.current(id)?.version)
+        if (
+          this.busy(i.service.sessionId) ||
+          input.base !== this.current(id)?.version
+        )
           throw Error("Version conflict");
         if (input.type === "restore" && Number.isInteger(input.version)) {
           this.save(id, this.get(id, input.version), undefined, input.base);
@@ -223,13 +241,7 @@ export class PreviewManager {
             .parse(input.patch);
           this.save(
             id,
-            makeSpec(
-              i.spec,
-              { ...this.prefs(), scene: i.spec.scene },
-              i.spec.locale,
-              patch,
-              i.spec,
-            ),
+            makeSpec(i.spec, this.prefs(), i.spec.locale, patch, i.spec),
             undefined,
             input.base,
           );
@@ -394,7 +406,8 @@ export class PreviewManager {
     }
     const key = randomBytes(24).toString("base64url");
     const service: Service = {
-      sessionId: id,
+      projectId: id,
+      sessionId: this.current(id)?.sessionId ?? id,
       id: randomUUID(),
       started: Date.now(),
       last: Date.now(),
@@ -444,6 +457,10 @@ export class PreviewManager {
   stopAll() {
     for (const id of [...this.active.keys()]) this.stop(id);
   }
+  removeSession(sessionId: string) {
+    for (const p of [...this.projects.values()])
+      if (p.sessionId === sessionId) this.remove(p.projectId);
+  }
   remove(id: string) {
     this.stop(id);
     rmSync(this.path(id), { force: true });
@@ -452,7 +469,7 @@ export class PreviewManager {
   }
   collect(now = Date.now()) {
     for (const [id, i] of this.active) {
-      if (this.busy(id)) this.touch(i, now);
+      if (this.busy(i.service.sessionId)) this.touch(i, now);
       this.expiry(i);
       if (i.service.expires && now >= i.service.expires) this.stop(id);
     }

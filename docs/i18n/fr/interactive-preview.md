@@ -1,6 +1,6 @@
 ## Générer et ouvrir
 
-En mode conception, ouvrez le sélecteur de style et activez « Générer un aperçu HTML » pour cette demande. Réglez la valeur par défaut dans Paramètres → Aperçu. Le mode planification ne génère aucune page. Ouvrez le navigateur depuis la carte du résultat. Le mode « Générer uniquement » enregistre une version sans démarrer le service.
+Décrivez le résultat souhaité dans la conversation. Demandez une maquette Figma, un aperçu interactif dans le navigateur ou les deux. L’assistant choisit les compétences adaptées. Précisez le nom du projet pour le reprendre. Chaque projet garde ses versions et son lien. Sa carte ouvre la dernière version enregistrée. Paramètres → Aperçu permet de régler l’appareil, les mises à jour en direct, l’historique, le port et le délai d’inactivité. Une demande d’analyse seule ne modifie rien.
 
 ## Partir de cadres existants
 

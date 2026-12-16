@@ -46,13 +46,12 @@ export function approvalResponse(
 export function managedDesignToolConfig(
   mode: "design" | "plan" | undefined,
   token: string,
-  preview = false,
 ) {
   if (mode !== "design" || !token) return "";
   // Only the task-local child server receives this config. The bridge enforces
   // the active designId and the plugin checks live node ownership before edits.
   const tools = [
-    ...(preview ? previewTools : []),
+    ...previewTools,
     "apply_design",
     "refresh_annotations",
     ...MANAGED_NODE_EDIT_TOOLS,

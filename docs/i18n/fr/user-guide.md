@@ -1,6 +1,6 @@
 ## Concevoir en discutant
 
-Créez une conversation et choisissez l’assistant, le modèle et le niveau de raisonnement disponible. Clarifiez les besoins en mode Plan, puis passez à Create in Figma. Wireframe privilégie la structure en gris ; Colored UI ajoute couleurs, typographie et icônes.
+Décrivez votre objectif. Demandez une analyse, une maquette filaire, une interface soignée ou un aperçu interactif. L’assistant choisit les outils. Le style défini dans les réglages généraux est automatique par défaut et cède la priorité à la demande en cours et à la maquette existante.
 
 Précisez les utilisateurs, les tâches, le format d’écran, les textes et les états importants. Affinez un écran représentatif avant les autres et inspectez le canevas. Les flèches de flux restent des annotations statiques, pas un prototype cliquable.
 
