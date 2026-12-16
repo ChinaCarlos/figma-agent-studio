@@ -1,3 +1,4 @@
+import { buildPreview } from "./build-preview.js";
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
 import { spawn } from "node:child_process";
@@ -7,6 +8,7 @@ const root = resolve(import.meta.dirname, "..");
 const config = JSON.parse(
   await readFile(resolve(root, "bridge.config.json"), "utf8"),
 );
+await buildPreview(root);
 const runtime = spawn(
   process.execPath,
   ["--import", "tsx", "packages/runtime/src/index.ts"],
@@ -17,9 +19,7 @@ const server = await createServer({
   root: resolve(root, "packages/figma-plugin/src/ui"),
   plugins: [react()],
   define: {
-    __RUNTIME_URL__: JSON.stringify(
-      `http://localhost:${config.runtimePort}`,
-    ),
+    __RUNTIME_URL__: JSON.stringify(`http://localhost:${config.runtimePort}`),
   },
   server: { host: config.host, port: config.uiPort, strictPort: true },
 });

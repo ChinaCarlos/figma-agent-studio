@@ -1,3 +1,4 @@
+import { previewTools } from "../../../shared/src/preview.js";
 import { READ_TOOLS } from "../../../shared/src/index.js";
 import { MANAGED_NODE_EDIT_TOOLS } from "../../../shared/src/design-edits.js";
 import { readFileSync } from "node:fs";
@@ -6,7 +7,9 @@ import { attachmentPath } from "../attachments.js";
 import type { EngineContext } from "./types.js";
 
 export function taskMcp(
-  context: Pick<EngineContext, "root" | "token" | "port" | "skills">,
+  context: Pick<EngineContext, "root" | "token" | "port" | "skills"> & {
+    run?: EngineContext["run"];
+  },
 ) {
   // Use the prepared task snapshot, without fetching any extension content.
   const hasProMax = context.skills?.sources.some((source) =>
@@ -17,6 +20,7 @@ export function taskMcp(
     args: [join(context.root, "dist/mcp/index.js")],
     env: {
       FIGMA_STUDIO_TASK_TOKEN: context.token,
+      FIGMA_STUDIO_PREVIEW: context.run?.preview ? "1" : "0",
       FIGMA_STUDIO_PORT: String(context.port),
       FIGMA_STUDIO_PRO_MAX: hasProMax ? "1" : "0",
     },
@@ -32,7 +36,8 @@ export function automaticTool(name: string, mode: string) {
       "search_ui_ux_pro_max",
     ].includes(tool) ||
     (mode === "design" &&
-      (READ_TOOLS.has(tool) ||
+      (previewTools.includes(tool) ||
+        READ_TOOLS.has(tool) ||
         MANAGED_NODE_EDIT_TOOLS.has(tool) ||
         ["apply_design", "refresh_annotations"].includes(tool)))
   );

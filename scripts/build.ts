@@ -1,3 +1,4 @@
+import { buildPreview } from "./build-preview.js";
 import { build } from "esbuild";
 import { build as viteBuild } from "vite";
 import react from "@vitejs/plugin-react";
@@ -61,6 +62,7 @@ for (const name of ["runtime"])
     target: "node22",
     logLevel: "info",
   });
+await buildPreview(root);
 await buildMcp();
 await writeFile(
   resolve(root, "dist/plugin/manifest.json"),

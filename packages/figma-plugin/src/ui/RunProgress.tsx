@@ -10,6 +10,12 @@ export function progressLabel(run: Run) {
   }
   if (pending.size) return t("等待你的确认");
   for (const e of [...run.events].reverse()) {
+    if (e.kind === "preview.step")
+      return e.data.stage === "retry"
+        ? t("正在检查预览问题")
+        : t("检查页面与交互");
+    if (e.kind === "preview.saved")
+      return e.data.unchanged ? t("画板没有变化") : t("已保存交互预览");
     if (e.kind === "activity")
       return e.data.status === "inProgress"
         ? ["mcpToolCall", "agentToolCall"].includes(e.data.type)

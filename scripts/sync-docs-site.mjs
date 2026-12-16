@@ -45,6 +45,7 @@ const t = (lang, source) =>
     ? source
     : (messages[lang]?.[source] ?? messages.en[source] ?? source);
 const titles = {
+  "interactive-preview": "HTML 交互预览",
   "quick-start": "快速开始",
   "user-guide": "完整使用手册",
   skills: "Skills 技能库",

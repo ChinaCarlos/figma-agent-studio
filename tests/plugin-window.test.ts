@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { resolve } from "node:path";
 import { build } from "esbuild";
-import { MINI_WINDOW_SIZE } from "../packages/shared/src/window-size.js";
+import { windowSettingsSchema } from "../packages/shared/src/settings.js";
+import {
+  DEFAULT_WINDOW_SIZE,
+  MINI_WINDOW_SIZE,
+} from "../packages/shared/src/window-size.js";
 
 const bundle = build({
   entryPoints: [resolve("packages/figma-plugin/src/main/index.ts")],
@@ -17,10 +21,13 @@ const bundle = build({
 });
 
 async function openPlugin() {
+  let initialSize: { width: number; height: number } | undefined;
   const sizes: Array<{ width: number; height: number }> = [];
   const messages: any[] = [];
   const figma: any = {
-    showUI: () => {},
+    showUI: (_html: string, { width, height }: typeof DEFAULT_WINDOW_SIZE) => {
+      initialSize = { width, height };
+    },
     on: () => {},
     fileKey: "test-file",
     root: { name: "Fixture" },
@@ -45,8 +52,18 @@ async function openPlugin() {
   });
   const send = (message: object) =>
     figma.ui.onmessage({ channelId: "current-ui", ...message });
-  return { sizes, messages, send };
+  return { initialSize, sizes, messages, send };
 }
+
+test("first launch and host use the same wider composer, preserving custom sizes", async () => {
+  const plugin = await openPlugin();
+  assert.deepEqual(plugin.initialSize, { width: 720, height: 760 });
+  assert.deepEqual(windowSettingsSchema.parse({}), {
+    ...plugin.initialSize,
+    mode: "full",
+  });
+  assert.equal(windowSettingsSchema.parse({ width: 480 }).width, 480);
+});
 
 test("fresh and reopened plugins apply host settings without clientStorage", async () => {
   const fullSize = { width: 1035, height: 825 };

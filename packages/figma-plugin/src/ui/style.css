@@ -1885,6 +1885,7 @@ h1 > span {
 }
 
 .composer-toolbar {
+  container: composer-controls / inline-size;
   margin-top: 8px;
   gap: 6px;
   flex-wrap: wrap;
@@ -1999,6 +2000,18 @@ h1 > span {
   width: 16px;
   height: 16px;
 }
+/* Measure the chat column after any sidebar or inspector takes its space. */
+@container composer-controls (max-width: 680px) {
+  .composer-options,
+  .composer-actions {
+    gap: 4px;
+  }
+  .composer .select-trigger.compact,
+  .composer .mode-switch button {
+    padding-inline: 4px;
+    gap: 3px;
+  }
+}
 .composer-caption {
   width: auto;
   padding: 0;
@@ -2073,6 +2086,8 @@ h1 > span {
   background: color-mix(in srgb, var(--accent-ink) 90%, #000);
 }
 .settings-modal {
+  /* Keep focus on a portalled option from scrolling the entire dialog. */
+  overflow: clip;
   width: 600px;
 }
 .theme-picker {

@@ -1,3 +1,4 @@
+import { previewTools, previewPatch } from "../../shared/src/preview.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod/v3";
@@ -126,5 +127,66 @@ if (
     },
     async (input) => result(await client.rpc("/skills/patterns", input)),
   );
+}
+if (
+  process.env.FIGMA_STUDIO_TASK_TOKEN &&
+  process.env.FIGMA_STUDIO_PREVIEW === "1"
+) {
+  for (const name of previewTools) {
+    const write = [
+      "create_preview_from_selection",
+      "create_preview",
+      "update_preview",
+      "validate_preview",
+      "set_preview_data",
+      "set_preview_scenario",
+    ].includes(name);
+    server.registerTool(
+      name,
+      {
+        description: (
+          {
+            inspect_preview_source:
+              "Inspect the pinned Figma source, available screens and keys. Read-only. Never pass IDs.",
+            read_preview_source:
+              "Read current Figma design and bindable node keys from the pinned source. Use for existing or hand-drawn selections, even from another conversation. No preview project required.",
+            create_preview_from_selection:
+              "Create a new interactive HTML preview from this turn's pinned selection after validate_preview. Supply bindings and mock data, never code or node IDs. No Figma writes.",
+            create_preview:
+              "Create this task's interactive preview from the completed Studio design. Bind controls to exact screen and bare node keys. Provide complete data-backed bindings on every screen including dialogs. Do not send HTML, code or URLs.",
+            read_preview:
+              "Read this session's preview model and version. Never fetch the private browser URL.",
+            update_preview:
+              "Patch preview properties without modifying Figma. Supplied arrays replace their old values. Read first. Supply base version.",
+            validate_preview:
+              "Check a proposed preview against the session design without saving it.",
+            set_preview_data:
+              "Replace fictional data via rows, balance or rewards.",
+            set_preview_scenario:
+              "Set the mock scenario, e.g. normal, loading, empty, error, ended.",
+            sync_preview_from_figma:
+              "Capture the current managed screens after Figma changes. Keep interactions and local overrides.",
+            get_preview_status: "Read current project version and status.",
+          } as Record<string, string>
+        )[name],
+        annotations: {
+          readOnlyHint: [
+            "inspect_preview_source",
+            "read_preview_source",
+            "validate_preview",
+            "read_preview",
+            "get_preview_status",
+          ].includes(name),
+          destructiveHint: false,
+          openWorldHint: false,
+        },
+        inputSchema: write
+          ? { ...previewPatch.shape, base: z.number().int().optional() }
+          : {},
+      },
+      async (input) =>
+        result(await client.rpc("/preview", { tool: name, input })),
+    );
+  }
 }
 await server.connect(new StdioServerTransport());

@@ -1,4 +1,5 @@
-export const DEFAULT_WINDOW_SIZE = { width: 480, height: 760 };
+export const DEFAULT_WINDOW_SIZE = { width: 720, height: 760 };
+export const WIDE_WINDOW_SIZE = { width: 1024, height: 800 };
 export const MINI_WINDOW_SIZE = { width: 400, height: 52 };
 export type WindowMode = "full" | "mini";
 export type PluginWindowState = {

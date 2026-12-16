@@ -49,6 +49,19 @@
   background: var(--surface);
   box-shadow: 0 8px 30px #21163224;
 }
+/* Constrain the popup to the owning dialog even for long translations. */
+[role="dialog"] .select-content {
+  --menu-width: min(
+    calc(100vw - 24px),
+    var(--radix-select-content-available-width)
+  );
+  min-width: min(
+    max(160px, var(--radix-select-trigger-width)),
+    var(--menu-width)
+  );
+  max-width: var(--menu-width);
+  overflow-wrap: anywhere;
+}
 .select-options {
   padding: 5px;
 }

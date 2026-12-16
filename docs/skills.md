@@ -62,6 +62,12 @@ Read `references/design-tokens.md` when product tokens are available.
 
 上传最多 10 MB；解压后最多 25 MB、1000 个文件和目录；单份 SKILL.md 最多 512 KB。必须包含有效的 `name`、`description` 和正文。导入只保存文件，不执行包内脚本、不安装依赖。
 
+## OP 预览规范
+
+预览技能应先查询 `get_preview_status`。新会话引用已有画板时用 `inspect_preview_source` 和 `read_preview_source` 获取可绑定的键，经过 `validate_preview` 校验后用 `create_preview_from_selection` 保存。仅修改预览时读取 `read_preview`，校验后用当前版本更新，避免访问画布。完整流程见 [MCP 使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/packages/mcp/README.md)。
+
+生成后台 HTML 时，助手会收到按 `OP HTML preview` 检索相关技能的提示。将企业配色、菜单层级、筛选字段、分页和弹窗行为写入本地技能及其参考文件。可配合[交互预览的本机主题](interactive-preview.md)控制按钮与选择器状态。实际读取以任务事件为准，导入不会自动运行脚本或写入主题文件。
+
 ## 停用、卸载与调优
 
 先停用可暂时从候选目录排除。卸载本地包需要确认，删除的是导入副本，不删除你原来的 ZIP。正在运行的任务引用该包时，任务结束后再卸载；更新本地包采用卸载后重新导入。

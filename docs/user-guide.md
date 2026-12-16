@@ -65,6 +65,10 @@ pnpm start
 
 任务运行中可用选区按钮准备下一轮引用，不重启 Bridge、不改变当前任务范围。重新打开插件时依靠 Runtime 恢复对话、输入、附件及引用。草稿作为对话数据保存在 `.local/composer-drafts.json`，不写入普通配置 `settings.json`；永久删除对话时清理关联草稿。两个窗口同时编辑同一草稿时会拒绝过期写入并提示，不静默覆盖。
 
+## HTML 交互预览
+
+在设计模式展开生成效果，开启“生成 HTML 预览”。已有原型时，可以在新对话里添加一个 Section 或多个 Frame 的选区引用，再让助手生成网页。选区保持只读。从同一轮对话的结果卡片打开浏览器，在设置旁的服务面板管理实例。在“设置 → 预览”更改默认开关、端口与空闲回收时间。操作步骤和示例见 [HTML 交互预览](interactive-preview.md)。
+
 ## Skills 技能库
 
 在设置中打开 **Skills 技能库**。默认只配置 [designer-skills](https://github.com/ChinaCarlos/designer-skills) 的来源地址，不随项目内置任何技能正文。升级会保留已有来源和启用状态。

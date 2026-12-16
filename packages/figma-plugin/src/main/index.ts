@@ -11,6 +11,8 @@ import {
 import {
   applyDesign,
   readDesign,
+  previewSnapshot,
+  selectedStudioSources,
   refreshAnnotations,
   cancelRun,
 } from "../renderer/design";
@@ -30,6 +32,8 @@ function context() {
   return {
     scopedEditsVersion: 1,
     selectionContextVersion: 1,
+    previewSnapshotVersion: 1,
+    previewSelectionVersion: 1,
     instanceId,
     fileKey: getFileKey(),
     fileName: figma.root.name,
@@ -63,6 +67,14 @@ figma.ui.onmessage = async (message: any) => {
     return;
   }
   if (!channelId || message.channelId !== channelId) return;
+  if (message.type === "studio.open-preview") {
+    if (
+      typeof message.url === "string" &&
+      /^http:\/\/127\.0\.0\.1:\d{4,5}\/p\/[\w-]{32}\/$/.test(message.url)
+    )
+      figma.openExternal(message.url);
+    return;
+  }
   if (message.type === "studio.apply-window") {
     const parsed = windowSettingsSchema.safeParse(message.window);
     if (!parsed.success) return;
@@ -106,6 +118,10 @@ figma.ui.onmessage = async (message: any) => {
           data = await captureSelection(nodeIds, params?.preview !== false);
         else if (tool === "apply_design")
           data = await applyDesign(params.designId, params.design, runId);
+        else if (tool === "studio.preview-source")
+          data = await selectedStudioSources(nodeIds);
+        else if (tool === "studio.snapshot")
+          data = previewSnapshot(params.designId);
         else if (tool === "read_design") data = readDesign(params.designId);
         else if (tool === "refresh_annotations")
           data = await refreshAnnotations(params.designId, runId);

@@ -1,4 +1,9 @@
 import test from "node:test";
+import {
+  previewTools,
+  previewSettings,
+} from "../packages/shared/src/preview.js";
+import type { Run } from "../packages/shared/src/index.js";
 import assert from "node:assert/strict";
 import { mkdtemp, writeFile, symlink, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -145,6 +150,40 @@ test(
       calls.map((c) => c.tool),
       ["get_document", "read_design"],
     );
+    for (const name of previewTools) {
+      assert.ok(!byName.has(name));
+      assert.ok(!baseTools.includes(name));
+    }
+    const scoped = new Client({ name: "preview-task", version: "1" });
+    t.after(() => scoped.close());
+    const run: Run = {
+      id: "test",
+      status: "running",
+      mode: "design",
+      startedAt: "",
+      events: [],
+      prompt: "preview",
+      preview: { ...previewSettings.parse({}), only: false },
+    };
+    await scoped.connect(
+      new StdioClientTransport(
+        taskMcp({ root: directory, token: "test-task", port, run }),
+      ),
+    );
+    const list = (await scoped.listTools()).tools;
+    for (const name of previewTools)
+      assert.ok(list.some((item) => item.name === name));
+    const patch = { rows: [{ name: "Example", active: true, count: 4 }] };
+    for (const name of [
+      "get_preview_status",
+      "read_preview",
+      "validate_preview",
+    ]) {
+      const input = name === "validate_preview" ? patch : {};
+      const response = await scoped.callTool({ name, arguments: input });
+      assert.notEqual(response.isError, true);
+      assert.deepEqual(calls.at(-1), { tool: name, input });
+    }
   },
 );
 

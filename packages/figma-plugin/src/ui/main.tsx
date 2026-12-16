@@ -1,3 +1,17 @@
+import {
+  PreviewSteps,
+  ServiceButton,
+  Services,
+  ProjectCard,
+  PreviewSettingsPanel,
+  PreviewChoice,
+} from "./Preview";
+import {
+  previewSettings,
+  type Choice,
+  type PreviewSettings,
+  type Service,
+} from "../../../shared/src/preview";
 import { t, useLocale, setLocale, serviceText } from "./i18n";
 import { LOCALES, isLocale } from "../../../shared/src/locales";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -43,7 +57,11 @@ import "./style.css";
 import { useHostSettings } from "./useHostSettings";
 import type { EnginePreferencesPatch } from "../../../shared/src/settings";
 import { usePluginWindow } from "./usePluginWindow";
-import { MINI_WINDOW_SIZE } from "../../../shared/src/window-size";
+import {
+  DEFAULT_WINDOW_SIZE,
+  WIDE_WINDOW_SIZE,
+  MINI_WINDOW_SIZE,
+} from "../../../shared/src/window-size";
 import { useFocusTrap } from "./useFocusTrap";
 import { ModeSwitch } from "./ModeSwitch";
 import { Select } from "./Select";
@@ -205,12 +223,22 @@ function App() {
   const [references, setReferences] = useState<SelectionReference[]>([]);
   const [capturing, setCapturing] = useState(false);
   const [settingsPresent, setSettingsPresent] = useState(false);
-  const settingsActive = settings || settingsPresent;
+  const [hub, showHub] = useState(false),
+    [choice, setChoice] = useState<Choice>("inherit"),
+    [scene, setScene] = useState<PreviewSettings["scene"]>("auto");
+  const previewData = state.previews ?? { projects: [], services: [] };
+  const prefs = hostSettings.preferences.preview ?? previewSettings.parse({});
+  const callPreview = (args: Record<string, unknown>) =>
+    api("/api/preview", args);
+  const service = previewData.services.find((i) => i.sessionId === selected);
+  const project = previewData.projects.find((p) => p.sessionId === selected);
+  const settingsActive = settings || settingsPresent || hub;
   const settingsTabs = [
     { id: "general", label: t("通用") },
     { id: "engines", label: t("AI 助手") },
     { id: "mcp", label: t("MCP 配置") },
     { id: "skills", label: t("Skills") },
+    { id: "preview", label: t("预览") },
   ] as const;
   const [settingsTab, setSettingsTab] =
     useState<(typeof settingsTabs)[number]["id"]>("general");
@@ -232,6 +260,7 @@ function App() {
   );
   const mini = pluginWindow.mini;
   const compact = pluginWindow.size.width < 900;
+  const nextWindowSize = compact ? WIDE_WINDOW_SIZE : DEFAULT_WINDOW_SIZE;
   const [updatePresent, setUpdatePresent] = useState(false);
   const updateNotice = useUpdateNotice(
     state.updates,
@@ -373,7 +402,8 @@ function App() {
           : !canGenerate
             ? t("在 Figma 中打开插件后，画布会自动连接。")
             : "";
-  const effectiveMode = canGenerate ? mode : "plan";
+  const effectiveMode =
+    canGenerate || (choice === "only" && project) ? mode : "plan";
   const running = Boolean(state.activeRunId);
   const activeSession = state.sessions.find((s) =>
     s.runs.some((r) => r.id === state.activeRunId),
@@ -569,6 +599,8 @@ function App() {
         if (m.type === "state") setState(m.state);
         if (m.type === "updates.state")
           setState((previous) => ({ ...previous, updates: m.updates }));
+        if (m.type === "preview.state")
+          setState((previous) => ({ ...previous, previews: m.previews }));
         if (m.type === "settings.state")
           setState((previous) => ({ ...previous, settings: m.settings }));
         if (m.type === "skills.state")
@@ -671,6 +703,8 @@ function App() {
       if (selectedTarget) await composerDraft.flush();
       const result = await api("/api/run", {
         prompt: input,
+        preview: choice,
+        previewScene: scene === "auto" ? undefined : scene,
         attachments: attachments.uploads(),
         references,
         mode: effectiveMode,
@@ -687,10 +721,75 @@ function App() {
       const latest = await api("/api/state");
       setState(latest);
       setSelected(result.sessionId);
+      setChoice("inherit");
+      setScene("auto");
     } catch (e) {
       report(e);
     } finally {
       setSending(false);
+    }
+  }
+  function openExternal(url: string) {
+    if (embedded) post({ type: "studio.open-preview", url });
+    else window.open(url, "_blank", "noopener,noreferrer");
+  }
+  function switchSession(id: string) {
+    if (selected !== id) {
+      setSelected(id);
+      setInput("");
+      setReferences([]);
+      attachments.clear();
+    }
+    setSidebar(false);
+    showHub(false);
+  }
+  async function launch(id: string) {
+    const existing = previewData.services.find((i) => i.sessionId === id);
+    if (existing) {
+      openExternal(existing.url);
+      return;
+    }
+    const win = !embedded ? window.open("about:blank", "_blank") : null;
+    if (win) win.opener = null;
+    try {
+      const item: Service = await callPreview({
+        action: "start",
+        sessionId: id,
+      });
+      if (win) win.location.replace(item.url);
+      else openExternal(item.url);
+    } catch (e) {
+      win?.close();
+      report(e);
+    }
+  }
+  useEffect(() => {
+    setChoice("inherit");
+    setScene("auto");
+  }, [selected]);
+  async function projectAction(action: string) {
+    if (!session) return;
+    try {
+      const data = await callPreview({
+        action,
+        sessionId: session.id,
+        base: project?.version ?? 0,
+      });
+      if (action === "sync")
+        return data.unchanged
+          ? t("画板没有变化")
+          : t("已更新预览 v{0}", data.version);
+      if (action === "export") {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([data], { type: "text/html" }),
+        );
+        link.download = "preview.html";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      }
+    } catch (e) {
+      report(e);
     }
   }
   async function focus(nodeIds: string[]) {
@@ -889,14 +988,34 @@ function App() {
                 className="icon-button"
                 aria-label={compact ? t("切换宽屏布局") : t("切换紧凑布局")}
                 title={
-                  compact ? t("宽屏 960 \u00D7 800") : t("紧凑 480 \u00D7 760")
+                  compact
+                    ? t(
+                        "宽屏 {0} × {1}",
+                        nextWindowSize.width,
+                        nextWindowSize.height,
+                      )
+                    : t(
+                        "紧凑 {0} × {1}",
+                        nextWindowSize.width,
+                        nextWindowSize.height,
+                      )
                 }
                 onClick={() =>
-                  pluginWindow.resize(compact ? 960 : 480, compact ? 800 : 760)
+                  pluginWindow.resize(
+                    nextWindowSize.width,
+                    nextWindowSize.height,
+                  )
                 }
               >
                 {compact ? <Maximize2 size={17} /> : <Minimize2 size={17} />}
               </button>
+            )}
+            {!mini && (
+              <ServiceButton
+                open={() => showHub(true)}
+                services={previewData.services}
+                disabled={!connected}
+              />
             )}
             {!mini && (
               <button
@@ -1005,6 +1124,34 @@ function App() {
                 <RunView
                   key={run.id}
                   run={run}
+                  retryPreview={
+                    !running &&
+                    !sending &&
+                    !input.trim() &&
+                    !references.length &&
+                    !attachments.items.length
+                      ? () => {
+                          setInput(run.prompt || t("生成 HTML 预览"));
+                          setReferences(run.selectionReferences ?? []);
+                          setChoice(
+                            run.preview?.only && project ? "only" : "on",
+                          );
+                          setScene(run.preview?.scene ?? "auto");
+                          if (mode !== "design") changeMode("design");
+                          textArea.current?.focus();
+                        }
+                      : undefined
+                  }
+                  previewCard={
+                    project?.runId === run.id ? (
+                      <ProjectCard
+                        project={project}
+                        service={service}
+                        launch={() => void launch(session.id)}
+                        action={projectAction}
+                      />
+                    ) : null
+                  }
                   sessionId={session.id}
                   focus={focus}
                   focusReference={focusReference}
@@ -1017,6 +1164,39 @@ function App() {
                   }}
                 />
               ))}
+              {project ? (
+                project.runId ? null : (
+                  <ProjectCard
+                    project={project}
+                    service={service}
+                    launch={() => void launch(session.id)}
+                    action={projectAction}
+                  />
+                )
+              ) : (
+                session.runs.some((r) =>
+                  r.events.some(
+                    (e) =>
+                      e.kind === "canvas" && e.data?.tool === "apply_design",
+                  ),
+                ) && (
+                  <button
+                    className="pv-btn"
+                    disabled={!canGenerate || running}
+                    onClick={() => {
+                      setInput(
+                        t(
+                          "基于当前画板生成 HTML 预览，使用模拟数据，绑定所有按钮、表单和弹窗的交互，保留原有设计。",
+                        ),
+                      );
+                      setChoice("on");
+                      changeMode("design");
+                    }}
+                  >
+                    {t("生成交互预览")}
+                  </button>
+                )
+              )}
             </div>
           )}
           <div ref={bottom} />
@@ -1133,6 +1313,7 @@ function App() {
                   busy={capturing}
                   add={captureReference}
                 />
+
                 <label
                   className="icon-button attachment-button"
                   title={t("添加图片或文件 \u00B7 支持拖拽与粘贴图片")}
@@ -1161,32 +1342,22 @@ function App() {
                 </label>
                 <ModeSwitch
                   mode={effectiveMode}
-                  canGenerate={canGenerate}
+                  canGenerate={canGenerate || !!(choice === "only" && project)}
                   onChange={changeMode}
                   disabled={running || sending}
                 />
                 <div className="output-style-choice">
-                  <Select
-                    label={t("生成效果")}
-                    value={outputStyle}
+                  <PreviewChoice
+                    output={outputStyle}
+                    choose={changeOutputStyle}
+                    value={choice}
+                    onChange={setChoice}
+                    scene={scene}
+                    changeScene={setScene}
+                    enabled={prefs.enabled}
                     disabled={running || sending}
-                    compact
-                    icon={<Palette size={14} aria-hidden="true" />}
-                    onChange={(value) =>
-                      changeOutputStyle(value as OutputStyle)
-                    }
-                    options={[
-                      {
-                        value: "visual",
-                        label: t("彩色 UI"),
-                        description: t("配色、图标与视觉层级"),
-                      },
-                      {
-                        value: "wireframe",
-                        label: t("纯原型"),
-                        description: t("灰度结构与交互流程"),
-                      },
-                    ]}
+                    plan={effectiveMode === "plan"}
+                    hasProject={!!project}
                   />
                 </div>
               </div>
@@ -1341,6 +1512,21 @@ function App() {
           {pluginWindow.size.width} × {pluginWindow.size.height}
         </output>
       )}
+      <Services
+        data={previewData}
+        open={hub}
+        close={() => showHub(false)}
+        launch={launch}
+        select={switchSession}
+        settings={() => {
+          showHub(false);
+          setSettingsTab("preview");
+          setSettings(true);
+        }}
+        timeout={prefs.idleTimeoutMinutes}
+        call={callPreview}
+        refresh={() => void api("/api/state").then(setState).catch(report)}
+      />
       <UpdateDialog
         key={updateNotice.release?.version}
         release={updateNotice.release}
@@ -1466,15 +1652,33 @@ function App() {
             <fieldset className="size-picker">
               <legend>{t("插件窗口")}</legend>
               <div>
-                <button onClick={() => pluginWindow.resize(480, 760)}>
+                <button
+                  onClick={() =>
+                    pluginWindow.resize(
+                      DEFAULT_WINDOW_SIZE.width,
+                      DEFAULT_WINDOW_SIZE.height,
+                    )
+                  }
+                >
                   <Minimize2 size={15} />
                   {t("紧凑 ")}
-                  <small>480 × 760</small>
+                  <small>
+                    {DEFAULT_WINDOW_SIZE.width} × {DEFAULT_WINDOW_SIZE.height}
+                  </small>
                 </button>
-                <button onClick={() => pluginWindow.resize(960, 800)}>
+                <button
+                  onClick={() =>
+                    pluginWindow.resize(
+                      WIDE_WINDOW_SIZE.width,
+                      WIDE_WINDOW_SIZE.height,
+                    )
+                  }
+                >
                   <Maximize2 size={15} />
                   {t("宽屏 ")}
-                  <small>960 × 800</small>
+                  <small>
+                    {WIDE_WINDOW_SIZE.width} × {WIDE_WINDOW_SIZE.height}
+                  </small>
                 </button>
               </div>
               <p>{t("右下角可拖拽调整，选中缩放柄后可用方向键微调。")}</p>
@@ -1649,6 +1853,19 @@ function App() {
             api={api}
           />
         </div>
+        <div
+          className="settings-panel"
+          role="tabpanel"
+          id="settings-preview-panel"
+          aria-labelledby="settings-preview-tab"
+          hidden={settingsTab !== "preview"}
+        >
+          <PreviewSettingsPanel
+            prefs={prefs}
+            call={callPreview}
+            change={(preview) => hostSettings.update({ preview })}
+          />
+        </div>
       </Modal>
       <Modal
         open={Boolean(switchEngine)}
@@ -1690,12 +1907,16 @@ function App() {
 }
 function RunView({
   run,
+  previewCard,
+  retryPreview,
   sessionId,
   focus,
   focusReference,
   approve,
 }: {
   run: Run;
+  previewCard?: React.ReactNode;
+  retryPreview?: () => void;
   sessionId: string;
   focus: (ids: string[]) => void;
   focusReference: (reference: SelectionReference) => void;
@@ -1800,6 +2021,7 @@ function RunView({
           <strong>{t(PRODUCT_LABEL)}</strong>
           <span>{engineName(run.engine ?? "codex", [], run.engineName)}</span>
           <span>{run.mode === "plan" ? t("需求与方案") : t("设计与生成")}</span>
+          {run.preview && <span>HTML</span>}
           {run.outputStyle && (
             <span>{t(outputStyleLabels[run.outputStyle])}</span>
           )}
@@ -1990,6 +2212,8 @@ function RunView({
             ))}
           </div>
         )}
+        {run.preview && <PreviewSteps run={run} retry={retryPreview} />}
+        {previewCard}
         {derived.diff && (
           <details className="diff">
             <summary>{t("查看文件改动")}</summary>

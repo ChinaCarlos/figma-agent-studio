@@ -1,0 +1,288 @@
+import { z } from "zod/v3";
+import {
+  makeSpec,
+  previewPatch,
+  previewTools,
+  type PreviewSettings,
+  type PreviewSnapshot,
+  type PreviewSource,
+} from "../../../shared/src/preview.js";
+import { type Run, type Session } from "../../../shared/src/index.js";
+import { PreviewManager } from "./manager.js";
+export const previewCommand = z
+  .object({
+    action: z.enum([
+      "start",
+      "stop",
+      "stopAll",
+      "port",
+      "read",
+      "patch",
+      "restore",
+      "reset",
+      "remove",
+      "sync",
+      "export",
+    ]),
+    sessionId: z.string().optional(),
+    instance: z.string().optional(),
+    version: z.number().int().optional(),
+    base: z.number().int().optional(),
+    patch: previewPatch.optional(),
+    port: z.number().int().min(1024).max(65535).optional(),
+  })
+  .strict();
+
+export const previewCall = z.object({
+  tool: z.string().refine((t) => previewTools.includes(t)),
+  input: previewPatch.extend({ base: z.number().int().optional() }).default({}),
+});
+
+export function previewPrompt(
+  prefs: PreviewSettings & { only: boolean },
+  pinned = false,
+) {
+  return `LIVE PREVIEW requested. Scene: ${prefs.scene}. ${prefs.only ? "Edit the existing HTML preview only. Do not change Figma." : pinned ? "Use inspect_preview_source and read_preview_source for the pinned Section or frames. A selection may come from any conversation. Prefer the returned keys over read_design. Study relevant screenshots when supported. Reuse actual colors, fonts, content, layout and navigation. Do not change Figma." : "Finish the managed Figma design first. Then use the Studio preview tools."}
+Call get_preview_status first. ${prefs.only ? "Read the saved project with read_preview. Never call source or canvas tools." : pinned ? "Use inspect_preview_source then read_preview_source. Work only with the pinned keys and never call apply_design or read_design." : "Read the completed Studio design before binding."} If project is null, skip read_preview and sync_preview_from_figma. Otherwise call read_preview and keep project.version for the update.
+Provide concise public progress updates during the same conversation for the design, binding, validation, and preview result, including what is still missing. Do not reveal private reasoning or invent test results. This must be a working interactive mock application. Before saving, call validate_preview with the complete proposed patch, fix diagnostics, then ${prefs.only ? "call update_preview with base=project.version" : "call " + (pinned ? "create_preview_from_selection" : "create_preview") + " for a new project or update_preview with base=project.version for an existing project"} using the validated patch. Include every visible business control and dialog on every screen. Provide inputs, select options, actions, submit validation, actual data mutations and cancel/back exits. A static picture, decorative hotspots or page switching alone will not pass. For OP call search_design_skills for "OP HTML preview" before binding. Read the applicable enabled skill and its referenced visual contract and binding recipe if present. Use the supplied local brand standards. In OP the host loads pinned Ant Design 4 and matching icons with local fallback. Never supply scripts, HTML or CDN URLs. For a supported button icon use the icon property (e.g. SearchOutlined) with a readable label. Use semantic menu, tabs and filters. Bind the actual list and submission actions so the host can simulate loading, success, empty results, failure and retry. Preserve any supplied state gallery as a shortcut with working actions back to the relevant list. Do not create static status panels as a substitute for the working flow. Keep overlay transitions in the host and use close for cancellation. Include a known match and no-match query and a failed submit followed by retry in the verification plan. Menu items have label, group, selected and target screen, tabs use target or field and item value to filter rows. For filters specify filters:[{field,label,kind:input|select|range,options?}] mapping to matching row fields. Include matching mock dates, tab names, status values and IDs. Avoid a second search inside the table when a filters region exists. Map repeated OP rows as a table with explicit operations filter,add,edit,delete,batch,toggle. Bind field to the toggle's boolean column. Supply createTarget/editTarget/removeTarget for designed overlay forms. Use kind=overlay for dialogs. For OP table removal, when the overlay has a single panel root, bind that panel once with kind=confirmation, label containing {count}, message describing impact, optional note, okText, field (row ID) and nameField (row name). This built-in control handles cancel and confirmRemove itself. Do not bind its descendants or hard-code names and counts. Use kind=identity for record summaries inside OP forms with field and nameField. For other custom overlays bind the individual controls. Use real control kinds for textarea, autocomplete, multiple, datetime, time, range, slider, alert, tag, badge, progress, tooltip, popover, popconfirm, collapse and dropdown. Supply options for choices and message for explanatory content. Use disabled for read-only fields. Do not substitute a static label for an interaction. Bind input/select/date fields to column keys, save and confirmRemove to commit the pending row or selected rows, close to cancel. Otherwise the renderer supplies standard working dialogs. H5: use draw with cost, counter with field wins, claim, exchange, list, modal exits and failure cases. Use only real screen/node keys. Supply only declarative bindings, never code. Each controls entry references screen and bare node key. Bind tap for a styled clickable frame, button for an Ant button, input/number/select/switch to field names, query to filter, table to the data region with columns and supported operations, counter with draw/claim/exchange to simulate rewards. Replace only the intended subtree. Use target screen keys for navigate. Use edits for preview-only visual changes. Supplied arrays replace previous arrays. ${prefs.mockEnabled ? "Provide meaningful fictional rows, rewards and balance when appropriate." : "Do not invent mock records."} No production APIs or external links. Validate and report actual bindings and limitations. Never claim browser interactions were tested by generating a preview.`;
+}
+export function comparePreview(
+  previous: import("../../../shared/src/preview.js").PreviewSpec | undefined,
+  next: import("../../../shared/src/preview.js").PreviewSpec,
+) {
+  const pages = new Map(
+    previous?.design.screens.map((s) => [s.key, JSON.stringify(s)]),
+  );
+  const changedScreens = next.design.screens
+    .filter((s) => pages.get(s.key) !== JSON.stringify(s))
+    .map((s) => s.key);
+  const removedScreens = [...pages.keys()].filter(
+    (k) => !next.design.screens.some((s) => s.key === k),
+  );
+  return {
+    changedScreens,
+    removedScreens,
+    unchanged: !!previous && JSON.stringify(previous) === JSON.stringify(next),
+  };
+}
+export function createPreviewApi(
+  manager: PreviewManager,
+  env: {
+    session: (id: string) => Session | undefined;
+    prefs: () => PreviewSettings;
+    locale: () => string;
+    snapshot: (
+      session: Session,
+      run?: Run,
+      previous?: PreviewSource,
+    ) => Promise<PreviewSnapshot>;
+    valid: (run: Run) => boolean;
+    event: (s: Session, r: Run, kind: string, data: any) => void;
+  },
+) {
+  async function capture(
+    s: Session,
+    prefs: PreviewSettings,
+    run?: Run,
+    patch: z.infer<typeof previewPatch> = {},
+    force = false,
+  ) {
+    const old = manager.current(s.id) ? manager.get(s.id) : undefined;
+    const source =
+      !old || force ? await env.snapshot(s, run, old?.source) : old;
+    const sameSource =
+      JSON.stringify(source.source?.nodeIds) ===
+      JSON.stringify(old?.source?.nodeIds);
+    const spec = makeSpec(
+      source,
+      prefs,
+      env.locale(),
+      patch,
+      sameSource ? old : undefined,
+    );
+    if (spec.scene === "op") spec.theme = manager.theme() ?? spec.theme;
+    return spec;
+  }
+  async function tool(s: Session, r: Run, raw: unknown) {
+    const { tool, input } = previewCall.parse(raw);
+    const prefs = r.preview;
+    if (!prefs || r.mode !== "design" || !env.valid(r))
+      throw Error("Preview is disabled for this task");
+    const id = s.id,
+      meta = manager.current(id);
+    if (tool === "get_preview_status")
+      return {
+        project: meta ?? null,
+        active: manager.view().services.some((i) => i.sessionId === id),
+      };
+    if (prefs.only && (!meta || tool === "sync_preview_from_figma"))
+      throw Error(
+        "Preview-only tasks require an existing preview and cannot access Figma",
+      );
+    const pinned =
+      !!r.selectionReferences?.length || !!(meta && manager.get(id).source);
+    if (tool === "inspect_preview_source" || tool === "read_preview_source") {
+      if (prefs.only) throw Error("Preview-only tasks cannot access Figma");
+      const source = await env.snapshot(
+        s,
+        r,
+        meta ? manager.get(id).source : undefined,
+      );
+      if (!env.valid(r)) throw Error("Task ended");
+      const screens = source.design.screens.map(
+        ({ key, title, width, height, kind }) => ({
+          key,
+          title,
+          width,
+          height,
+          kind,
+        }),
+      );
+      const kind = source.source?.kind ?? "studio";
+      env.event(s, r, "preview.step", {
+        stage: "source",
+        screens: screens.length,
+        kind,
+      });
+      return tool === "inspect_preview_source"
+        ? { kind, screens, title: source.design.title, project: meta ?? null }
+        : { kind, design: source.design, ids: source.ids };
+    }
+    if (tool === "read_preview") {
+      if (!meta)
+        return {
+          project: null,
+          exists: false,
+          next: pinned ? "create_preview_from_selection" : "create_preview",
+        };
+      const { images, ...data } = manager.get(id);
+      return { project: meta, ...data };
+    }
+    if (tool === "sync_preview_from_figma" && !meta)
+      return {
+        project: null,
+        synced: false,
+        next: pinned ? "create_preview_from_selection" : "create_preview",
+      };
+    if (tool === "create_preview_from_selection" && !pinned)
+      throw Error("Select a Section or Frame for preview");
+    if (tool === "create_preview_from_selection" && meta)
+      throw Error("Use update_preview");
+    if (tool === "create_preview" && meta) throw Error("Use update_preview");
+    if (
+      !meta &&
+      ![
+        "create_preview",
+        "create_preview_from_selection",
+        "validate_preview",
+      ].includes(tool)
+    )
+      throw Error("Use create_preview first");
+    const { base, ...patch } = input;
+    if (tool === "update_preview" && base === undefined)
+      throw Error("Supply the base version from read_preview");
+    const force =
+      tool === "sync_preview_from_figma" ||
+      (!prefs.only &&
+        (tool === "update_preview" || tool === "validate_preview"));
+    env.event(s, r, "preview.step", { stage: "capture", tool });
+    const spec = await capture(s, prefs, r, patch, force);
+    if (env.valid(r))
+      env.event(s, r, "preview.step", {
+        stage: "valid",
+        screens: spec.design.screens.length,
+        controls: spec.controls.length,
+        rows: spec.rows.length,
+      });
+    if (!env.valid(r)) throw Error("Task ended");
+    if (tool === "validate_preview")
+      return { valid: true, controls: spec.controls.length };
+    const prior = meta ? manager.get(id) : undefined;
+    const delta = comparePreview(prior, spec);
+    if (base !== undefined && base !== (meta?.version ?? 0))
+      throw Error("Preview changed. Reload and retry.");
+    const project =
+      meta && delta.unchanged
+        ? meta
+        : manager.save(id, spec, r.id, base ?? meta?.version ?? 0);
+    env.event(s, r, "preview.saved", {
+      version: project.version,
+      unchanged: delta.unchanged,
+      controls: spec.controls.length,
+      rows: spec.rows.length,
+    });
+    return { ...project, ...delta };
+  }
+  async function complete(s: Session, r: Run) {
+    if (!r.preview || !env.valid(r)) return;
+    const id = s.id,
+      prefs = r.preview;
+    if (!r.events.some((e) => e.kind === "preview.saved"))
+      throw Error("助手未保存交互预览，请重新生成。");
+    if (!env.valid(r) || r.events.some((e) => e.kind === "preview.closed"))
+      return;
+    if (prefs.openMode !== "generate") await manager.start(id);
+    if (env.valid(r))
+      env.event(s, r, "preview.ready", { openMode: prefs.openMode });
+  }
+  async function ui(raw: unknown) {
+    const c = previewCommand.parse(raw);
+
+    if (c.action === "port" && c.port) {
+      await manager.check(c.port);
+      return true;
+    }
+    if (c.action === "stopAll") {
+      manager.stopAll();
+      return true;
+    }
+    const s = c.sessionId && env.session(c.sessionId);
+    if (!s || s.deletedAt || s.deletionPending) throw Error("Unknown session");
+    const id = s.id;
+    switch (c.action) {
+      case "start":
+        return manager.start(id);
+      case "stop":
+        if (!c.instance) throw Error("Missing service id");
+        manager.stop(id, c.instance);
+        return true;
+      case "read":
+        return { meta: manager.current(id), spec: manager.get(id, c.version) };
+      case "export":
+        return manager.frame(manager.get(id));
+      case "reset":
+        manager.reset(id);
+        return true;
+    }
+    if (s.runs.some((r) => r.status === "running"))
+      throw Error("Finish the current task first");
+    if (c.action === "remove") {
+      manager.remove(id);
+      return true;
+    }
+    if (c.base === undefined) throw Error("Missing base version");
+    if (c.action === "restore" && c.version)
+      return manager.save(id, manager.get(id, c.version), undefined, c.base);
+    if (c.action === "sync" || c.action === "patch") {
+      const spec = await capture(
+        s,
+        env.prefs(),
+        undefined,
+        c.patch,
+        c.action === "sync",
+      );
+      const prior = manager.get(id);
+      if (c.base !== manager.current(id)?.version)
+        throw Error("Preview changed. Reload and retry.");
+      const delta = comparePreview(prior, spec);
+      return {
+        ...(delta.unchanged
+          ? manager.current(id)
+          : manager.save(id, spec, undefined, c.base)),
+        ...delta,
+      };
+    }
+    throw Error("Invalid preview operation");
+  }
+  return { ui, tool, complete };
+}

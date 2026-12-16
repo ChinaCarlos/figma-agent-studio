@@ -20,6 +20,10 @@
 
 架构参考 [Figma 官方 esbuild-react 示例](https://github.com/figma/plugin-samples/tree/main/esbuild-react)：UI 使用 React/Vite 打包为单文件 HTML，Figma 主线程通过 esbuild 编译。构建脚本为本项目编写。
 
+## 浏览器交互预览
+
+预览使用 [React](https://react.dev/)、[Ant Design 4](https://4x.ant.design/)、[Moment.js](https://momentjs.com/) 和 [Tailwind CSS](https://tailwindcss.com/)（均为 MIT）。构建阶段用 PostCSS 编译工具类，关闭全局样式重置，完整组件样式与离线所需组件随预览打包。OP 在线预览通过 jsDelivr 加载固定版本的 Ant Design 4.24.16 和 [Ant Design Icons](https://github.com/ant-design/ant-design-icons) 4.8.3（MIT），校验失败或超时则回退到本地组件。插件内的选项浮层使用 [Radix UI Popover](https://www.radix-ui.com/primitives/docs/components/popover)（MIT）。
+
 ## UI UX Pro Max Skill
 
 可选扩展来自 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，索引目录 `.claude/skills/ui-ux-pro-max`。本次核实版本为 `ad81b313fe9708039bde40a286605540bab736e9`，MIT License，Copyright (c) 2024 Next Level Builder。技能正文、参考文件、CSV 数据和许可证按版本缓存，不复制进插件发布包。每次使用的准确版本以设置和读取记录为准。

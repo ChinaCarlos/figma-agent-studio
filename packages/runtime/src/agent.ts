@@ -33,6 +33,7 @@ export class CodexAgent {
       port: number;
       token: string;
       skills?: SkillSession;
+      run?: import("../../shared/src/index.js").Run;
       binary?: string;
       maintenance?: boolean;
       requestTimeoutMs?: number;
@@ -64,7 +65,7 @@ export class CodexAgent {
     if (!this.options.maintenance)
       args.push(
         "-c",
-        `mcp_servers.figma_studio={command=${JSON.stringify(mcp.command)},args=${JSON.stringify(mcp.args)},enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=${JSON.stringify(Object.keys(mcp.env))}${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
+        `mcp_servers.figma_studio={command=${JSON.stringify(mcp.command)},args=${JSON.stringify(mcp.args)},enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=${JSON.stringify(Object.keys(mcp.env))}${managedDesignToolConfig(this.options.mode, this.options.token, !!this.options.run?.preview)}}`,
       );
     this.proc = spawn(
       this.options.binary || process.env.CODEX_BIN || "codex",

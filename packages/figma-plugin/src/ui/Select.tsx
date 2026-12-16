@@ -54,6 +54,8 @@ export function Select({
           className="select-content"
           data-select-dropdown="true"
           position="popper"
+          align={container ? "end" : "start"}
+          collisionBoundary={container}
           sideOffset={6}
           collisionPadding={12}
           onKeyDown={(e) => {

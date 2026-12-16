@@ -111,14 +111,16 @@ export const designSchema = z
   })
   .strict();
 export type Design = z.infer<typeof designSchema>;
-export function validateDesign(input: unknown): Design {
+export function validateDesign(input: unknown, maxBytes = 70000): Design {
   const design = designSchema.parse(input);
   if (
     encodeURIComponent(JSON.stringify(design)).replace(/%[0-9A-F]{2}|./g, "x")
-      .length > 70000
+      .length > maxBytes
   )
     throw new Error(
-      "Design exceeds 70,000 UTF-8 bytes; apply smaller screen batches.",
+      maxBytes === 70000
+        ? "Design exceeds 70,000 UTF-8 bytes; apply smaller screen batches."
+        : "Preview selection is too large. Select fewer frames.",
     );
   const screens = new Map<string, Set<string>>();
   let count = 0;
@@ -181,6 +183,8 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
 export type Target = {
   scopedEditsVersion?: 1;
   selectionContextVersion?: 1;
+  previewSnapshotVersion?: 1;
+  previewSelectionVersion?: 1;
   instanceId: string;
   fileKey: string;
   fileName: string;
@@ -196,6 +200,7 @@ export type AgentEvent = {
   data: any;
 };
 export type Run = {
+  preview?: import("./preview.js").PreviewSettings & { only: boolean };
   engineName?: string;
   engine?: import("./engines.js").EngineId;
   id: string;
@@ -249,6 +254,7 @@ export type CodexStatus = {
   message?: string;
 };
 export type StudioState = {
+  previews?: import("./preview.js").PreviewList;
   updates?: import("./updates.js").UpdateState;
   settings?: import("./settings.js").SettingsSnapshot;
   apiAssistants?: import("./api-assistants.js").ApiAssistant[];

@@ -67,6 +67,7 @@ const config = {
             item("多 Agent 引擎", "multi-engine"),
             item("自定义 API 助手", "custom-api-assistants"),
             item("Skills 技能库", "skills"),
+            item("HTML 交互预览", "interactive-preview"),
             item("基础设计工作流", "foundation-design"),
             item("MCP 安装与工具", "mcp"),
             item("本地配置与备份", "settings"),

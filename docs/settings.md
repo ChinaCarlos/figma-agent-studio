@@ -4,19 +4,20 @@
 
 ## 保存范围
 
-| 字段                               | 内容                                                         |
-| ---------------------------------- | ------------------------------------------------------------ |
-| `version` / `revision`             | 文件格式版本及写入序号，用于忽略迟到的旧响应                 |
-| `preferences.language` / `theme`   | 界面语言和主题，首次默认英语、极简白                         |
-| `preferences.mode` / `outputStyle` | 任务模式和生成效果，首次默认仅规划、彩色 UI                  |
-| `preferences.window`               | 完整窗口宽高及 full / mini 模式，mini 尺寸不覆盖完整尺寸     |
-| `preferences.engines`              | 新对话默认助手及每个助手的模型 / 推理强度偏好，默认 Codex    |
-| `engines.binaries`                 | 各 CLI 的可执行文件路径                                      |
-| `apiAssistants`                    | 自定义助手名称、地址、模型、高级选项、测试状态和系统密钥引用 |
+| 字段                               | 内容                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------- |
+| `version` / `revision`             | 文件格式版本及写入序号，用于忽略迟到的旧响应                                          |
+| `preferences.language` / `theme`   | 界面语言和主题，首次默认英语、极简白                                                  |
+| `preferences.mode` / `outputStyle` | 任务模式和生成效果，首次默认仅规划、彩色 UI                                           |
+| `preferences.preview`              | HTML 预览默认开关、打开方式、画板类型、设备、模拟数据、实时更新、历史、端口和空闲时间 |
+| `preferences.window`               | 完整窗口宽高及 full / mini 模式，mini 尺寸不覆盖完整尺寸                              |
+| `preferences.engines`              | 新对话默认助手及每个助手的模型 / 推理强度偏好，默认 Codex                             |
+| `engines.binaries`                 | 各 CLI 的可执行文件路径                                                               |
+| `apiAssistants`                    | 自定义助手名称、地址、模型、高级选项、测试状态和系统密钥引用                          |
 
 API Key 仍保存在操作系统凭据服务，`settings.json` 中只有引用。仅复制配置文件到另一台机器不能复制密钥，也不保证 CLI 可执行路径相同；需要重新填写密钥和检查路径。
 
-Skills 的来源、在线索引、下载文件和上传包继续由原来的 `.local/skills/` 管理，不从 `settings.json` 读取。会话、附件、任务记录仍在 `.local/`。端口仍由 `bridge.config.json` 管理；各 CLI 自己的全局配置由对应 CLI 管理。
+Skills 的来源、在线索引、下载文件和上传包继续由原来的 `.local/skills/` 管理，不从 `settings.json` 读取。会话、附件、任务记录仍在 `.local/`。基础端口和预览端口建议值由 `bridge.config.json` 管理。预览项目和本机主题在 `.local/previews/`，详见[交互预览](interactive-preview.md)。各 CLI 自己的全局配置由对应 CLI 管理。
 
 版本检查的成功结果保存在 `updates` 分区，包含发布渠道、上次成功检查时间、目标版本和更新说明数组。每次打开仍会联网检查 npm；缓存只用于展示和失败回退，不覆盖当前构建版本。
 

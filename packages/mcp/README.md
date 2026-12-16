@@ -78,6 +78,20 @@ npm install -g figma-agent-studio-mcp@beta
 
 普通设置仍由 Runtime 的 `settings.json` 管理，Skills、会话和附件不写入 npm 包目录。本包没有安装后脚本，不自动执行下载的 Skills 脚本或修改全局客户端配置。
 
+## Studio 交互预览
+
+开启 HTML 预览的 Studio 设计任务提供以下 11 个工具。独立 MCP 客户端不提供这组工具。
+
+| 场景                     | 调用顺序                                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 入口                     | 先调用 `get_preview_status`，当 `project` 为空时直接准备首次创建                                                                                       |
+| 从引用创建               | `inspect_preview_source` 查看画板，`read_preview_source` 获取可绑定的图层键，`validate_preview` 校验后用相同参数调用 `create_preview_from_selection`   |
+| 从当前对话生成的设计创建 | 画板完成后调用 `validate_preview` 和 `create_preview`                                                                                                  |
+| 迭代已有预览             | `read_preview` 读取版本，`validate_preview` 校验，再调用 `update_preview` 并传入 `base`。只改数据或场景可用 `set_preview_data`、`set_preview_scenario` |
+| 同步已有预览             | `sync_preview_from_figma` 重新读取原画板，返回变动和移除的画板键。未发生变化时沿用原版                                                                 |
+
+选区预览任务只读原稿。仅修改预览时禁止读取原稿和执行同步。首次生成时误调用读取或同步工具会返回空项目及下一步提示。预览端口由 Runtime 管理，详见[使用说明](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/docs/interactive-preview.md)。
+
 ## 版本更新记录
 
 发布包包含 [version.json](./version.json)，顶层为按版本从新到旧排列的 JSON 数组，记录组件版本、渠道、日期与更新说明。插件打开后由本地 Runtime 自动检查 npm，也可在“设置 → 通用 → 版本更新”手动检查。检查器只读取发布信息；更新 MCP 不会替换插件或 Runtime，具体步骤见 [更新指南](https://github.com/ChinaCarlos/figma-agent-studio/blob/main/docs/updates.md)。

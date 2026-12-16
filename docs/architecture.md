@@ -38,6 +38,16 @@ flowchart LR
 
 自定义助手的公开配置由 `runtime/api-assistants.ts` 管理，密钥存入系统凭据服务。`engines/api-client.ts` 处理请求和流式协议；`engines/api.ts` 管理工具循环、取消及本地上下文。CLI 适配器仍只使用各自原生协议。具体协议和附件限制见 [自定义 API 助手](custom-api-assistants.md)。
 
+## 交互预览
+
+Runtime 管理共享的本机 HTTP / WebSocket 服务和每个会话的独立随机路径。只有已开启预览的设计任务才提供预览 MCP 工具。Runtime 优先使用本轮固定引用，其次复用当前预览记录的来源，最后通过 `studio.snapshot` 读取当前会话管理的画板。仅修改已有预览时直接读取保存的版本，禁止访问画布。
+
+选区预览通过 `studio.preview-source` 按节点 ID 精确读取 Studio 画板。同一 Section 下的已选画板保留彼此之间的连接。普通画板通过 `get_node` 读取可见结构和样式，复杂叶节点使用 `get_screenshot` 保存 PNG。原始文件、页面和节点标识仅用于本地关联，浏览器的 WebSocket 消息与离线文件不附带来源引用。选区预览任务禁止写入画布。
+
+同步时比较画板、控件、数据和主题。内容一致时不新增版本。实时更新通过 `delta` 发送变动画板、排序与交互数据，浏览器发现基准版本不一致时请求完整快照。
+
+`packages/shared/src/preview.ts` 校验键、字段、跳转和弹窗动作。`packages/runtime/src/preview/` 负责版本、冲突检测、权限、服务回收和离线导出。`packages/preview-renderer/` 提供浏览器交互，预览与对话界面分开构建。使用说明见 [HTML 交互预览](interactive-preview.md)。
+
 ## 固定选区上下文
 
 `SelectionPicker` 读取 Bridge 持续上报的当前选区；无选区时仅显示提示，多选时由用户勾选最多 32 个节点。`/api/selection/capture` 转发至插件主线程，采集节点 ID、路径、结构摘要与可选预览，不创建临时分组或修改原图层。每条消息最多携带 4 组固定引用，切换画布选区不替换已添加的引用。
@@ -139,7 +149,6 @@ apply_design 支持 vector 节点的路径、描边和宽度，用于可编辑�
 新安装只预填 designer-skills。已有安装沿用用户保存的来源和启用状态，升级不补加 UI UX Pro Max。基础推荐目录不包含这项扩展。插件内的四种引擎共用任务索引快照，只有已启用来源的索引包含 `ui-ux-pro-max` 时，任务 MCP 才提供 `search_ui_ux_pro_max`。独立 MCP 保留工具接口，实际读取仍须使用当前有效索引里的技能 ID。
 
 模型可以通过 `search_design_skills` 发现扩展，再按需检索。扩展缺失时，任务继续使用现有设计方法和用户参考。`/skills/patterns` 读取固定版本 CSV，返回候选行、来源版本、检索方式与缺失说明。宿主解析数据并排序，不执行下载的脚本。design-system 查询关联同一产品类型的配色与 reasoning 行。
-
 
 ### 精确参考样式读取
 

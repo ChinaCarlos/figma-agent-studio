@@ -402,3 +402,132 @@ export async function refreshAnnotations(designId: string, runId?: string) {
     annotations: await annotations(root, design, font.regular, runId),
   };
 }
+
+// Read live properties. The stored spec alone misses styling and manual edits.
+export function previewSnapshot(
+  designId: string,
+  root = rootFor(designId),
+  frames?: FrameNode[],
+) {
+  const design = readSpec(root);
+  if (!root || !design || root.getPluginData("studio.pending") === "1")
+    throw Error("No complete Studio design on this page");
+  if (frames) {
+    const keys = new Set(frames.map((node) => node.getPluginData(KEY)));
+    design.screens = design.screens.filter((s) => keys.has(s.key));
+    design.flows = design.flows.filter(
+      (f) => keys.has(f.from.screen) && keys.has(f.to.screen),
+    );
+    if (design.screens.length !== frames.length)
+      throw Error("Missing screen or duplicate screen keys in selection");
+  }
+  const ids: Record<string, string> = {};
+  const hex = (paints: readonly Paint[] | typeof figma.mixed) => {
+    if (paints === figma.mixed) return;
+    const paint = paints.find(
+      (p) => p.visible !== false && p.type === "SOLID",
+    ) as SolidPaint | undefined;
+    return paint
+      ? "#" +
+          [paint.color.r, paint.color.g, paint.color.b]
+            .map((x) =>
+              Math.round(x * 255)
+                .toString(16)
+                .padStart(2, "0"),
+            )
+            .join("")
+      : undefined;
+  };
+  const liveNodes = frames
+    ? frames.flatMap((frame) => [
+        frame,
+        ...frame.findAll((n) => !!n.getPluginData(KEY)),
+      ])
+    : root.findAll((n) => !!n.getPluginData(KEY));
+  const all = new Map(liveNodes.map((n) => [n.getPluginData(KEY), n]));
+  function visit(nodes: DesignNode[], screen: string) {
+    for (const n of nodes) {
+      const key = screen + "/" + n.key;
+      const live = all.get(key);
+      if (!live) throw Error("Missing managed layer " + key);
+      ids[screen + "/" + n.key] = live.id;
+      Object.assign(n, {
+        x: live.x,
+        y: live.y,
+        width: live.width,
+        height: live.height,
+      });
+      if ("fills" in live) {
+        const fill = hex(live.fills);
+        if (fill) {
+          if (live.type === "TEXT") n.color = fill;
+          else n.fill = fill;
+        }
+      }
+      if ("strokes" in live) {
+        const stroke = hex(live.strokes);
+        if (stroke) {
+          n.stroke = stroke;
+          if (typeof live.strokeWeight === "number")
+            n.strokeWidth = Math.min(20, Math.max(0.5, live.strokeWeight));
+        }
+      }
+      if (live.type === "TEXT") {
+        n.text = live.characters;
+        if (typeof live.fontSize === "number") n.fontSize = live.fontSize;
+        if (typeof live.fontWeight === "number")
+          n.bold = live.fontWeight >= 550;
+      }
+      if ("cornerRadius" in live && typeof live.cornerRadius === "number")
+        n.radius = live.cornerRadius;
+      if (n.children) visit(n.children, screen);
+    }
+  }
+  for (const s of design.screens) {
+    const page = all.get(s.key);
+    if (!page || page.type !== "FRAME") throw Error("Missing screen " + s.key);
+    s.width = page.width;
+    s.height = page.height;
+    s.fill = hex(page.fills) ?? s.fill;
+    visit(s.children, s.key);
+  }
+  return { design, ids };
+}
+
+// Resolve by the exact pinned node, not the current selection or the first
+// section with the same owner (duplicated sections can share plugin data).
+export async function selectedStudioSources(ids: string[]) {
+  // Group siblings so links between pinned frames survive. A pinned parent
+  // already covers all its managed frames, independent of selection order.
+  const result: Record<string, ReturnType<typeof previewSnapshot> | null> = {};
+  const groups = new Map<string, { root: SectionNode; frames: FrameNode[] }>();
+  for (const id of ids) {
+    const node = await figma.getNodeByIdAsync(id);
+    if (!node) throw Error("Preview source missing: " + id);
+    const root =
+      node.type === "SECTION"
+        ? node
+        : node.type === "FRAME" && node.parent?.type === "SECTION"
+          ? node.parent
+          : null;
+    if (!root || !root.getPluginData(OWNER) || !root.getPluginData(SPEC))
+      continue;
+    if (root.getPluginData("studio.pending") === "1")
+      throw Error("Studio design is incomplete: " + id);
+    if (node.type === "FRAME" && !node.getPluginData(KEY)) continue;
+    const group = groups.get(root.id) ?? { root, frames: [] as FrameNode[] };
+    if (node.type === "FRAME") group.frames.push(node);
+    groups.set(root.id, group);
+    result[id] = null; // Covered by the combined snapshot below.
+  }
+  for (const { root, frames } of groups.values()) {
+    const whole = ids.includes(root.id);
+    const key = whole ? root.id : frames[0].id;
+    result[key] = previewSnapshot(
+      root.getPluginData(OWNER),
+      root,
+      whole ? undefined : frames,
+    );
+  }
+  return result;
+}

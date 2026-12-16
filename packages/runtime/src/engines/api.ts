@@ -1,3 +1,4 @@
+import { previewTools } from "../../../shared/src/preview.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
@@ -23,6 +24,7 @@ const skillTools = new Set([
 ]);
 const coreTools = new Set([
   ...skillTools,
+  ...previewTools,
   "get_selection",
   "get_node",
   "get_screenshot",

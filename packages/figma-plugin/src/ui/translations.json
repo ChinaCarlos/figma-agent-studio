@@ -265,19 +265,19 @@
     "ru": "Компактный вид",
     "fr": "Vue compacte"
   },
-  "宽屏 960 × 800": {
-    "en": "Wide 960 × 800",
-    "zh-TW": "寬屏 960 × 800",
-    "ja": "ワイド 960 × 800",
-    "ru": "Широкий 960 × 800",
-    "fr": "Large 960 × 800"
+  "宽屏 {0} × {1}": {
+    "en": "Wide {0} × {1}",
+    "zh-TW": "寬屏 {0} × {1}",
+    "ja": "ワイド {0} × {1}",
+    "ru": "Широкий {0} × {1}",
+    "fr": "Large {0} × {1}"
   },
-  "紧凑 480 × 760": {
-    "en": "Compact 480 × 760",
-    "zh-TW": "緊湊 480 × 760",
-    "ja": "コンパクト 480 × 760",
-    "ru": "Компактный 480 × 760",
-    "fr": "Compact 480 × 760"
+  "紧凑 {0} × {1}": {
+    "en": "Compact {0} × {1}",
+    "zh-TW": "緊湊 {0} × {1}",
+    "ja": "コンパクト {0} × {1}",
+    "ru": "Компактный {0} × {1}",
+    "fr": "Compact {0} × {1}"
   },
   "连接与设置": {
     "en": "Settings & connections",
@@ -4079,5 +4079,1020 @@
     "ja": "プラグインの ZIP は公開リリースページからダウンロードできます。404 が表示された場合は、バージョンと添付ファイルを確認してください。",
     "ru": "ZIP плагина доступен на открытой странице релиза. При ошибке 404 проверьте версию и файлы на этой странице.",
     "fr": "Le ZIP du plugin est disponible sur la page publique des versions. En cas d’erreur 404, vérifiez la version et les fichiers sur cette page."
+  },
+  "自动识别": {
+    "en": "Auto",
+    "zh-TW": "自動辨識",
+    "ja": "自動判定",
+    "ru": "Авто",
+    "fr": "Auto"
+  },
+  "跟随设计稿": {
+    "en": "Match design",
+    "zh-TW": "依設計稿",
+    "ja": "デザインに合わせる",
+    "ru": "По макету",
+    "fr": "Selon la maquette"
+  },
+  "桌面": {
+    "en": "Desktop",
+    "zh-TW": "桌面",
+    "ja": "デスクトップ",
+    "ru": "Компьютер",
+    "fr": "Bureau"
+  },
+  "手机": {
+    "en": "Phone",
+    "zh-TW": "手機",
+    "ja": "スマートフォン",
+    "ru": "Телефон",
+    "fr": "Téléphone"
+  },
+  "平板": {
+    "en": "Tablet",
+    "zh-TW": "平板",
+    "ja": "タブレット",
+    "ru": "Планшет",
+    "fr": "Tablette"
+  },
+  "交互预览": {
+    "en": "Live preview",
+    "zh-TW": "互動預覽",
+    "ja": "操作プレビュー",
+    "ru": "Интерактивный просмотр",
+    "fr": "Aperçu interactif"
+  },
+  "在设计稿之外生成可操作的本地网页。": {
+    "en": "Generate an interactive local page alongside your design.",
+    "zh-TW": "同時產生可操作的本機網頁。",
+    "ja": "デザインと一緒に操作可能なローカルページを生成します。",
+    "ru": "Создавайте локальную интерактивную страницу вместе с макетом.",
+    "fr": "Générez une page locale interactive avec votre maquette."
+  },
+  "自动生成 HTML 预览": {
+    "en": "Generate HTML by default",
+    "zh-TW": "自動產生 HTML 預覽",
+    "ja": "HTML プレビューを自動生成",
+    "ru": "Создавать HTML автоматически",
+    "fr": "Générer le HTML par défaut"
+  },
+  "预览方式": {
+    "en": "Open in",
+    "zh-TW": "預覽方式",
+    "ja": "表示方法",
+    "ru": "Открывать в",
+    "fr": "Ouvrir dans"
+  },
+  "插件内预览": {
+    "en": "In plugin",
+    "zh-TW": "外掛程式內預覽",
+    "ja": "プラグイン内",
+    "ru": "В плагине",
+    "fr": "Extension"
+  },
+  "浏览器": {
+    "en": "Browser",
+    "zh-TW": "瀏覽器",
+    "ja": "ブラウザー",
+    "ru": "Браузер",
+    "fr": "Navigateur"
+  },
+  "仅生成": {
+    "en": "Generate only",
+    "zh-TW": "僅產生",
+    "ja": "生成のみ",
+    "ru": "Только создать",
+    "fr": "Générer uniquement"
+  },
+  "页面类型": {
+    "en": "Page type",
+    "zh-TW": "頁面類型",
+    "ja": "ページタイプ",
+    "ru": "Тип страницы",
+    "fr": "Type de page"
+  },
+  "默认设备": {
+    "en": "Default device",
+    "zh-TW": "預設裝置",
+    "ja": "既定の端末",
+    "ru": "Устройство",
+    "fr": "Appareil par défaut"
+  },
+  "生成模拟数据": {
+    "en": "Generate mock data",
+    "zh-TW": "產生模擬資料",
+    "ja": "モックデータを生成",
+    "ru": "Тестовые данные",
+    "fr": "Simuler les données"
+  },
+  "实时更新": {
+    "en": "Live updates",
+    "zh-TW": "即時更新",
+    "ja": "自動更新",
+    "ru": "Автообновление",
+    "fr": "Mise à jour en direct"
+  },
+  "保留历史版本": {
+    "en": "Keep revisions",
+    "zh-TW": "保留歷史版本",
+    "ja": "履歴を保存",
+    "ru": "Хранить версии",
+    "fr": "Conserver les versions"
+  },
+  "版本数量": {
+    "en": "Revision limit",
+    "zh-TW": "版本數量",
+    "ja": "保存数",
+    "ru": "Число версий",
+    "fr": "Nombre de versions"
+  },
+  "服务配置": {
+    "en": "Service settings",
+    "zh-TW": "服務設定",
+    "ja": "サービス設定",
+    "ru": "Настройки сервиса",
+    "fr": "Configuration du service"
+  },
+  "端口模式": {
+    "en": "Port selection",
+    "zh-TW": "連接埠模式",
+    "ja": "ポート指定",
+    "ru": "Выбор порта",
+    "fr": "Choix du port"
+  },
+  "自动分配": {
+    "en": "Automatic",
+    "zh-TW": "自動分配",
+    "ja": "自動割り当て",
+    "ru": "Автоматически",
+    "fr": "Automatique"
+  },
+  "自定义": {
+    "en": "Custom",
+    "zh-TW": "自訂",
+    "ja": "カスタム",
+    "ru": "Вручную",
+    "fr": "Personnalisé"
+  },
+  "服务端口": {
+    "en": "Service port",
+    "zh-TW": "服務連接埠",
+    "ja": "ポート",
+    "ru": "Порт",
+    "fr": "Port"
+  },
+  "端口可用": {
+    "en": "Port available",
+    "zh-TW": "連接埠可用",
+    "ja": "利用可能",
+    "ru": "Порт доступен",
+    "fr": "Port disponible"
+  },
+  "端口无效或已占用": {
+    "en": "Port invalid or in use",
+    "zh-TW": "連接埠無效或已被使用",
+    "ja": "無効または使用中です",
+    "ru": "Порт занят или некорректен",
+    "fr": "Port invalide ou occupé"
+  },
+  "检测并应用": {
+    "en": "Check & apply",
+    "zh-TW": "檢查並套用",
+    "ja": "確認して適用",
+    "ru": "Проверить и применить",
+    "fr": "Vérifier et appliquer"
+  },
+  "空闲自动回收": {
+    "en": "Stop when idle",
+    "zh-TW": "閒置自動停止",
+    "ja": "待機時に停止",
+    "ru": "Остановка при простое",
+    "fr": "Arrêt après inactivité"
+  },
+  "{0} 分钟": {
+    "en": "{0} min",
+    "zh-TW": "{0} 分鐘",
+    "ja": "{0} 分",
+    "ru": "{0} мин",
+    "fr": "{0} min"
+  },
+  "永不": {
+    "en": "Never",
+    "zh-TW": "永不",
+    "ja": "しない",
+    "ru": "Никогда",
+    "fr": "Jamais"
+  },
+  "生成 HTML 预览": {
+    "en": "Generate HTML preview",
+    "zh-TW": "產生 HTML 預覽",
+    "ja": "HTML プレビューを生成",
+    "ru": "Создать HTML-просмотр",
+    "fr": "Générer un aperçu HTML"
+  },
+  "仅规划时不生成网页": {
+    "en": "No HTML in plan mode",
+    "zh-TW": "僅規劃時不產生網頁",
+    "ja": "計画時は生成しません",
+    "ru": "Для плана HTML не создаётся",
+    "fr": "Aucun HTML en mode plan"
+  },
+  "跟随全局设置": {
+    "en": "Use global setting",
+    "zh-TW": "依全域設定",
+    "ja": "共通設定を使用",
+    "ru": "По умолчанию",
+    "fr": "Paramètre global"
+  },
+  "仅本次生效": {
+    "en": "This turn only",
+    "zh-TW": "僅本次生效",
+    "ja": "今回のみ",
+    "ru": "Только этот запрос",
+    "fr": "Pour cette demande"
+  },
+  "重置": {
+    "en": "Reset",
+    "zh-TW": "重設",
+    "ja": "リセット",
+    "ru": "Сброс",
+    "fr": "Réinitialiser"
+  },
+  "仅修改预览": {
+    "en": "Edit preview only",
+    "zh-TW": "僅修改預覽",
+    "ja": "プレビューのみ編集",
+    "ru": "Только просмотр",
+    "fr": "Aperçu uniquement"
+  },
+  "关闭": {
+    "en": "Close",
+    "zh-TW": "關閉",
+    "ja": "閉じる",
+    "ru": "Закрыть",
+    "fr": "Fermer"
+  },
+  "预览服务管理": {
+    "en": "Preview services",
+    "zh-TW": "預覽服務管理",
+    "ja": "プレビュー管理",
+    "ru": "Сервисы просмотра",
+    "fr": "Services d’aperçu"
+  },
+  "搜索服务名称": {
+    "en": "Search previews",
+    "zh-TW": "搜尋服務名稱",
+    "ja": "サービス名を検索",
+    "ru": "Поиск сервиса",
+    "fr": "Rechercher un aperçu"
+  },
+  "刷新": {
+    "en": "Refresh",
+    "zh-TW": "重新整理",
+    "ja": "更新",
+    "ru": "Обновить",
+    "fr": "Actualiser"
+  },
+  "空闲": {
+    "en": "Idle",
+    "zh-TW": "閒置",
+    "ja": "待機中",
+    "ru": "Простой",
+    "fr": "Inactif"
+  },
+  "{0} 个连接": {
+    "en": "Connections · {0}",
+    "zh-TW": "{0} 個連線",
+    "ja": "接続数 {0}",
+    "ru": "Подключений {0}",
+    "fr": "Connexions · {0}"
+  },
+  "{0} 分钟后关闭": {
+    "en": "Stops in {0} min",
+    "zh-TW": "{0} 分鐘後關閉",
+    "ja": "{0} 分後に停止",
+    "ru": "Остановка через {0} мин",
+    "fr": "Arrêt dans {0} min"
+  },
+  "已运行 {0} 分钟": {
+    "en": "Uptime {0} min",
+    "zh-TW": "已執行 {0} 分鐘",
+    "ja": "稼働 {0} 分",
+    "ru": "Работает {0} мин",
+    "fr": "Actif depuis {0} min"
+  },
+  "复制地址": {
+    "en": "Copy link",
+    "zh-TW": "複製網址",
+    "ja": "リンクをコピー",
+    "ru": "Копировать ссылку",
+    "fr": "Copier le lien"
+  },
+  "关闭服务": {
+    "en": "Stop service",
+    "zh-TW": "關閉服務",
+    "ja": "サービスを停止",
+    "ru": "Остановить сервис",
+    "fr": "Arrêter le service"
+  },
+  "暂无数据": {
+    "en": "No data",
+    "zh-TW": "暫無資料",
+    "ja": "データなし",
+    "ru": "Нет данных",
+    "fr": "Aucune donnée"
+  },
+  "关闭全部预览服务？": {
+    "en": "Stop all previews?",
+    "zh-TW": "關閉全部預覽服務？",
+    "ja": "すべて停止しますか？",
+    "ru": "Остановить все сервисы?",
+    "fr": "Arrêter tous les aperçus ?"
+  },
+  "已打开的网页将停止访问，已保存的原型和对话会保留。": {
+    "en": "Open pages will stop. Saved prototypes and chats will remain.",
+    "zh-TW": "開啟的網頁將停止，保留已儲存的原型和對話。",
+    "ja": "ページは停止します。保存済みの原型と会話は残ります。",
+    "ru": "Страницы закроются. Макеты и чаты сохранятся.",
+    "fr": "Les pages seront arrêtées. Les prototypes et discussions restent enregistrés."
+  },
+  "全部关闭": {
+    "en": "Stop all",
+    "zh-TW": "全部關閉",
+    "ja": "すべて停止",
+    "ru": "Остановить все",
+    "fr": "Tout arrêter"
+  },
+  "关闭全部服务": {
+    "en": "Stop all services",
+    "zh-TW": "關閉全部服務",
+    "ja": "全サービスを停止",
+    "ru": "Остановить все сервисы",
+    "fr": "Arrêter tous les services"
+  },
+  "暂无运行中的预览服务": {
+    "en": "No active previews",
+    "zh-TW": "沒有執行中的預覽服務",
+    "ja": "実行中のプレビューなし",
+    "ru": "Нет активных сервисов",
+    "fr": "Aucun aperçu actif"
+  },
+  "在生成原型时开启交互预览，或从历史对话重新启动。": {
+    "en": "Enable HTML preview when designing or restart a preview from a previous chat.",
+    "zh-TW": "產生原型時啟用互動預覽，或從歷史對話重新啟動。",
+    "ja": "デザイン時に有効にするか、過去の会話から再開できます。",
+    "ru": "Включите просмотр при создании макета или запустите из истории.",
+    "fr": "Activez l’aperçu pendant la conception ou relancez-le depuis une discussion."
+  },
+  "前往预览设置": {
+    "en": "Preview settings",
+    "zh-TW": "前往預覽設定",
+    "ja": "プレビュー設定",
+    "ru": "Настройки просмотра",
+    "fr": "Réglages de l’aperçu"
+  },
+  "已停止": {
+    "en": "Stopped",
+    "zh-TW": "已停止",
+    "ja": "停止中",
+    "ru": "Остановлен",
+    "fr": "Arrêté"
+  },
+  "启动预览": {
+    "en": "Start preview",
+    "zh-TW": "啟動預覽",
+    "ja": "プレビュー開始",
+    "ru": "Запустить",
+    "fr": "Démarrer"
+  },
+  "导出 HTML": {
+    "en": "Export HTML",
+    "zh-TW": "匯出 HTML",
+    "ja": "HTML を出力",
+    "ru": "Экспорт HTML",
+    "fr": "Exporter le HTML"
+  },
+  "返回对话": {
+    "en": "Back to chat",
+    "zh-TW": "返回對話",
+    "ja": "会話に戻る",
+    "ru": "К чату",
+    "fr": "Retour à la discussion"
+  },
+  "页面": {
+    "en": "Page",
+    "zh-TW": "頁面",
+    "ja": "ページ",
+    "ru": "Страница",
+    "fr": "Page"
+  },
+  "设备": {
+    "en": "Device",
+    "zh-TW": "裝置",
+    "ja": "端末",
+    "ru": "Устройство",
+    "fr": "Appareil"
+  },
+  "缩放": {
+    "en": "Zoom",
+    "zh-TW": "縮放",
+    "ja": "ズーム",
+    "ru": "Масштаб",
+    "fr": "Zoom"
+  },
+  "适应宽度": {
+    "en": "Fit width",
+    "zh-TW": "符合寬度",
+    "ja": "幅に合わせる",
+    "ru": "По ширине",
+    "fr": "Ajuster"
+  },
+  "从 Figma 更新": {
+    "en": "Sync from Figma",
+    "zh-TW": "從 Figma 更新",
+    "ja": "Figma から同期",
+    "ru": "Из Figma",
+    "fr": "Depuis Figma"
+  },
+  "添加到对话": {
+    "en": "Add to chat",
+    "zh-TW": "新增至對話",
+    "ja": "会話に追加",
+    "ru": "В чат",
+    "fr": "Ajouter à la discussion"
+  },
+  "定位图层": {
+    "en": "Locate layer",
+    "zh-TW": "定位圖層",
+    "ja": "レイヤーを表示",
+    "ru": "Найти слой",
+    "fr": "Voir le calque"
+  },
+  "文案": {
+    "en": "Text",
+    "zh-TW": "文案",
+    "ja": "テキスト",
+    "ru": "Текст",
+    "fr": "Texte"
+  },
+  "颜色": {
+    "en": "Color",
+    "zh-TW": "顏色",
+    "ja": "色",
+    "ru": "Цвет",
+    "fr": "Couleur"
+  },
+  "保存": {
+    "en": "Save",
+    "zh-TW": "儲存",
+    "ja": "保存",
+    "ru": "Сохранить",
+    "fr": "Enregistrer"
+  },
+  "点击预览中的元素以编辑或添加到对话": {
+    "en": "Select an element to edit or add to chat.",
+    "zh-TW": "選取元素以編輯或加入對話",
+    "ja": "要素を選択して編集、または会話に追加",
+    "ru": "Выберите элемент для изменения или добавления в чат",
+    "fr": "Sélectionnez un élément à modifier ou à ajouter à la discussion."
+  },
+  "即将自动关闭，点击继续使用": {
+    "en": "Stopping soon. Click to stay active.",
+    "zh-TW": "即將自動關閉，點擊繼續使用",
+    "ja": "まもなく停止。クリックで延長",
+    "ru": "Скоро остановка. Нажмите для продления",
+    "fr": "Arrêt imminent. Cliquez pour continuer"
+  },
+  "加载中": {
+    "en": "Loading",
+    "zh-TW": "載入中",
+    "ja": "読み込み中",
+    "ru": "Загрузка",
+    "fr": "Chargement"
+  },
+  "模拟数据": {
+    "en": "Mock data",
+    "zh-TW": "模擬資料",
+    "ja": "モックデータ",
+    "ru": "Тестовые данные",
+    "fr": "Données simulées"
+  },
+  "重置数据": {
+    "en": "Reset data",
+    "zh-TW": "重設資料",
+    "ja": "データをリセット",
+    "ru": "Сброс данных",
+    "fr": "Réinitialiser"
+  },
+  "恢复": {
+    "en": "Restore",
+    "zh-TW": "還原",
+    "ja": "復元",
+    "ru": "Восстановить",
+    "fr": "Restaurer"
+  },
+  "手动刷新": {
+    "en": "Manual refresh",
+    "zh-TW": "手動重新整理",
+    "ja": "手動更新",
+    "ru": "Вручную",
+    "fr": "Actualisation manuelle"
+  },
+  "模拟场景": {
+    "en": "Scenario",
+    "zh-TW": "模擬情境",
+    "ja": "シナリオ",
+    "ru": "Сценарий",
+    "fr": "Scénario"
+  },
+  "正常": {
+    "en": "Normal",
+    "zh-TW": "正常",
+    "ja": "通常",
+    "ru": "Обычный",
+    "fr": "Normal"
+  },
+  "暂无权限": {
+    "en": "Access denied",
+    "zh-TW": "沒有權限",
+    "ja": "権限なし",
+    "ru": "Доступ запрещён",
+    "fr": "Accès refusé"
+  },
+  "网络异常": {
+    "en": "Network error",
+    "zh-TW": "網路異常",
+    "ja": "ネットワークエラー",
+    "ru": "Ошибка сети",
+    "fr": "Erreur réseau"
+  },
+  "活动已结束": {
+    "en": "Event ended",
+    "zh-TW": "活動已結束",
+    "ja": "イベント終了",
+    "ru": "Событие завершено",
+    "fr": "Événement terminé"
+  },
+  "余额不足": {
+    "en": "Insufficient balance",
+    "zh-TW": "餘額不足",
+    "ja": "残高不足",
+    "ru": "Недостаточно средств",
+    "fr": "Solde insuffisant"
+  },
+  "历史版本": {
+    "en": "Version history",
+    "zh-TW": "版本記錄",
+    "ja": "変更履歴",
+    "ru": "История версий",
+    "fr": "Historique"
+  },
+  "确认移除 {0} 项？": {
+    "en": "Remove {0} items?",
+    "zh-TW": "確認移除 {0} 項？",
+    "ja": "{0} 件を削除しますか？",
+    "ru": "Удалить {0} элементов?",
+    "fr": "Supprimer {0} éléments ?"
+  },
+  "移除": {
+    "en": "Remove",
+    "zh-TW": "移除",
+    "ja": "削除",
+    "ru": "Удалить",
+    "fr": "Retirer"
+  },
+  "已移除": {
+    "en": "Removed",
+    "zh-TW": "已移除",
+    "ja": "削除しました",
+    "ru": "Удалено",
+    "fr": "Supprimé"
+  },
+  "搜索": {
+    "en": "Search",
+    "zh-TW": "搜尋",
+    "ja": "検索",
+    "ru": "Поиск",
+    "fr": "Rechercher"
+  },
+  "批量移除": {
+    "en": "Remove selected",
+    "zh-TW": "批次移除",
+    "ja": "一括削除",
+    "ru": "Удалить выбранное",
+    "fr": "Retirer la sélection"
+  },
+  "新增": {
+    "en": "Add",
+    "zh-TW": "新增",
+    "ja": "追加",
+    "ru": "Добавить",
+    "fr": "Ajouter"
+  },
+  "操作": {
+    "en": "Actions",
+    "zh-TW": "操作",
+    "ja": "操作",
+    "ru": "Действия",
+    "fr": "Actions"
+  },
+  "已保存": {
+    "en": "Saved",
+    "zh-TW": "已儲存",
+    "ja": "保存しました",
+    "ru": "Сохранено",
+    "fr": "Enregistré"
+  },
+  "请填写此字段": {
+    "en": "Required field",
+    "zh-TW": "請填寫此欄位",
+    "ja": "入力必須です",
+    "ru": "Обязательное поле",
+    "fr": "Champ obligatoire"
+  },
+  "已领取": {
+    "en": "Claimed",
+    "zh-TW": "已領取",
+    "ja": "受取済み",
+    "ru": "Получено",
+    "fr": "Reçu"
+  },
+  "成功": {
+    "en": "Success",
+    "zh-TW": "成功",
+    "ja": "成功",
+    "ru": "Успешно",
+    "fr": "Succès"
+  },
+  "重试": {
+    "en": "Retry",
+    "zh-TW": "重試",
+    "ja": "再試行",
+    "ru": "Повторить",
+    "fr": "Réessayer"
+  },
+  "预览服务已停止": {
+    "en": "Preview stopped",
+    "zh-TW": "預覽服務已停止",
+    "ja": "プレビュー停止",
+    "ru": "Просмотр остановлен",
+    "fr": "Aperçu arrêté"
+  },
+  "预览": {
+    "en": "Preview",
+    "zh-TW": "預覽",
+    "ja": "プレビュー",
+    "ru": "Просмотр",
+    "fr": "Aperçu"
+  },
+  "生成交互预览": {
+    "en": "Generate interactive preview",
+    "zh-TW": "產生互動預覽",
+    "ja": "操作プレビューを生成",
+    "ru": "Создать просмотр",
+    "fr": "Générer un aperçu"
+  },
+  "已生成画板与流程预览，尚未绑定业务控件。": {
+    "en": "Preview uses screen links only. No business controls are bound.",
+    "zh-TW": "已產生畫板與流程預覽，尚未綁定業務控制項。",
+    "ja": "画面遷移のみ。業務操作は未設定です。",
+    "ru": "Только переходы между экранами. Действия не заданы.",
+    "fr": "Aperçu des écrans et parcours uniquement. Aucun contrôle métier associé."
+  },
+  "预览 v{0} · {1} 个控件 · {2} 条模拟数据": {
+    "en": "Preview v{0} · {1} controls · {2} mock rows",
+    "zh-TW": "預覽 v{0} · {1} 個控制項 · {2} 筆模擬資料",
+    "ja": "プレビュー v{0} · 操作 {1} 件 · データ {2} 件",
+    "ru": "Просмотр v{0} · {1} элементов · {2} записей",
+    "fr": "Aperçu v{0} · {1} contrôles · {2} lignes"
+  },
+  "启动并预览": {
+    "en": "Start & open",
+    "zh-TW": "啟動並預覽",
+    "ja": "起動して開く",
+    "ru": "Запустить и открыть",
+    "fr": "Lancer et ouvrir"
+  },
+  "更新失败，请刷新后重试": {
+    "en": "Update failed. Refresh and retry.",
+    "zh-TW": "更新失敗，請重新整理後重試",
+    "ja": "再読み込みしてください",
+    "ru": "Обновите страницу и повторите",
+    "fr": "Actualisez la page et réessayez"
+  },
+  "结束日期不能早于开始日期": {
+    "en": "End date must follow start date",
+    "zh-TW": "結束日期不能早於開始日期",
+    "ja": "終了日を確認してください",
+    "ru": "Проверьте дату окончания",
+    "fr": "Vérifiez la date de fin"
+  },
+  "基于当前画板生成 HTML 预览，使用模拟数据，绑定所有按钮、表单和弹窗的交互，保留原有设计。": {
+    "en": "Generate an HTML preview of these screens with mock data, functional buttons, forms and dialogs. Keep the existing design.",
+    "zh-TW": "保留目前設計，以模擬資料產生按鈕、表單和彈窗皆可操作的 HTML 預覽。",
+    "ja": "現在のデザインを保ち、モックデータでボタン、フォーム、ダイアログが動く HTML プレビューを作成してください。",
+    "ru": "Сохраните макет и создайте HTML с тестовыми данными, рабочими кнопками, формами и диалогами.",
+    "fr": "Générez un aperçu HTML avec des données simulées, des boutons, formulaires et fenêtres fonctionnels, sans modifier la maquette."
+  },
+  "需要补充交互绑定": {
+    "en": "Missing interaction bindings",
+    "zh-TW": "需要補充互動綁定",
+    "ja": "操作の関連付けが必要です",
+    "ru": "Не хватает действий",
+    "fr": "Actions manquantes"
+  },
+  "检查页面与交互": {
+    "en": "Checking screens and actions",
+    "zh-TW": "檢查畫面與互動",
+    "ja": "画面と操作を確認中",
+    "ru": "Проверка экранов и действий",
+    "fr": "Vérification des écrans et interactions"
+  },
+  "已保存交互预览": {
+    "en": "Interactive preview saved",
+    "zh-TW": "已儲存互動預覽",
+    "ja": "プレビューを保存しました",
+    "ru": "Просмотр сохранён",
+    "fr": "Aperçu enregistré"
+  },
+  "浏览器预览已就绪": {
+    "en": "Browser preview ready",
+    "zh-TW": "瀏覽器預覽已就緒",
+    "ja": "ブラウザーで確認できます",
+    "ru": "Просмотр готов",
+    "fr": "Aperçu prêt"
+  },
+  "读取画板和控件绑定": {
+    "en": "Reading screens and controls",
+    "zh-TW": "讀取畫板和控制項",
+    "ja": "画面と操作を読み込み中",
+    "ru": "Чтение экранов и элементов",
+    "fr": "Lecture des écrans et des contrôles"
+  },
+  "已校验 {0} 个画板和 {1} 个绑定": {
+    "en": "Checked {0} screens and {1} bindings",
+    "zh-TW": "已檢查 {0} 個畫板和 {1} 個綁定",
+    "ja": "画面 {0} 件、操作 {1} 件を確認",
+    "ru": "Проверено экранов {0}, действий {1}",
+    "fr": "Vérification de {0} écrans et {1} liaisons"
+  },
+  "当前原型未包含该页面": {
+    "en": "This page is outside the prototype.",
+    "zh-TW": "此頁面不在目前原型中",
+    "ja": "この画面は対象外です",
+    "ru": "Эта страница не включена в прототип",
+    "fr": "Cette page ne fait pas partie du prototype."
+  },
+  "全部": {
+    "en": "All",
+    "zh-TW": "全部",
+    "ja": "すべて",
+    "ru": "Все",
+    "fr": "Tous"
+  },
+  "查询": {
+    "en": "Search",
+    "zh-TW": "查詢",
+    "ja": "検索",
+    "ru": "Поиск",
+    "fr": "Rechercher"
+  },
+  "请重新打开新版 Figma 插件后再生成交互预览。": {
+    "en": "Reopen the updated Figma plugin before generating an interactive preview.",
+    "zh-TW": "請重新開啟新版 Figma 外掛後再產生互動預覽。",
+    "ja": "更新した Figma プラグインを開き直してからプレビューを生成してください。",
+    "ru": "Перед созданием интерактивного предпросмотра заново откройте обновлённый плагин Figma.",
+    "fr": "Rouvrez le plugin Figma mis à jour avant de générer un aperçu interactif."
+  },
+  "助手未保存交互预览，请补全控件和弹窗绑定后重试。": {
+    "en": "No preview was saved. Bind the controls and dialogs, then retry.",
+    "zh-TW": "助手未儲存互動預覽，請補全控制項和彈窗綁定後重試。",
+    "ja": "プレビューが保存されませんでした。操作部品とダイアログを関連付けて再試行してください。",
+    "ru": "Предпросмотр не сохранён. Привяжите элементы управления и диалоги и повторите попытку.",
+    "fr": "Aucun aperçu enregistré. Liez les contrôles et les boîtes de dialogue puis réessayez."
+  },
+  "未找到对应画板，请检查引用的选区和所在页面。": {
+    "en": "Check the referenced selection and its page. No matching frame was found.",
+    "zh-TW": "找不到對應畫板，請檢查引用的選區和所在頁面。",
+    "ja": "参照した選択範囲とページを確認してください。",
+    "ru": "Проверьте выбранный фрейм и страницу.",
+    "fr": "Vérifiez la sélection et sa page. Aucun cadre correspondant."
+  },
+  "选区内容超出限制，请减少画板或图层。": {
+    "en": "Selection too large. Choose fewer frames or layers.",
+    "zh-TW": "選區過大，請減少畫板或圖層。",
+    "ja": "フレームやレイヤーを減らしてください。",
+    "ru": "Выберите меньше фреймов или слоёв.",
+    "fr": "Sélectionnez moins de cadres ou de calques."
+  },
+  "当前对话还没有预览，请先创建。": {
+    "en": "Create a preview for this chat first.",
+    "zh-TW": "此對話還沒有預覽，請先建立。",
+    "ja": "先にこの会話のプレビューを作成してください。",
+    "ru": "Сначала создайте просмотр для этого чата.",
+    "fr": "Créez un aperçu pour cette conversation."
+  },
+  "部分控件或弹窗缺少有效绑定，请查看详情。": {
+    "en": "Some controls or dialogs need bindings. See details.",
+    "zh-TW": "部分控制項或彈窗缺少繫結，請查看詳情。",
+    "ja": "一部の操作やダイアログに関連付けが必要です。",
+    "ru": "Не все элементы привязаны. См. подробности.",
+    "fr": "Certaines commandes ou fenêtres restent à lier. Voir les détails."
+  },
+  "预览端口不可用，请在设置中更换端口。": {
+    "en": "Change the unavailable preview port in settings.",
+    "zh-TW": "預覽連接埠無法使用，請在設定中變更。",
+    "ja": "設定でプレビューポートを変更してください。",
+    "ru": "Измените порт просмотра в настройках.",
+    "fr": "Changez le port de l’aperçu dans les paramètres."
+  },
+  "预览版本已更新，请刷新后重试。": {
+    "en": "Preview changed. Refresh and retry.",
+    "zh-TW": "預覽版本已更新，請重新整理後重試。",
+    "ja": "更新して再試行してください。",
+    "ru": "Обновите страницу и повторите попытку.",
+    "fr": "Actualisez l’aperçu et réessayez."
+  },
+  "请检查 Figma 插件连接后重试。": {
+    "en": "Check the Figma plugin connection and retry.",
+    "zh-TW": "請檢查 Figma 外掛連線後重試。",
+    "ja": "Figma プラグインの接続を確認してください。",
+    "ru": "Проверьте подключение плагина Figma.",
+    "fr": "Vérifiez la connexion au plugin Figma."
+  },
+  "助手未保存交互预览，请重新生成。": {
+    "en": "No preview was saved. Generate it again.",
+    "zh-TW": "助手未儲存互動預覽，請重新產生。",
+    "ja": "未保存です。再生成してください。",
+    "ru": "Просмотр не сохранён. Повторите создание.",
+    "fr": "Aperçu non enregistré. Relancez la génération."
+  },
+  "已读取 {0} 个画板": {
+    "en": "Read {0} frames",
+    "zh-TW": "已讀取 {0} 個畫板",
+    "ja": "{0} 個のフレームを取得",
+    "ru": "Прочитано фреймов — {0}",
+    "fr": "{0} cadres lus"
+  },
+  "预览已保存，服务未启动": {
+    "en": "Preview saved, service not started",
+    "zh-TW": "預覽已儲存，服務未啟動",
+    "ja": "保存済み・サービス未起動",
+    "ru": "Сохранено, сервис не запущен",
+    "fr": "Aperçu enregistré, service arrêté"
+  },
+  "预览未生成": {
+    "en": "Preview not generated",
+    "zh-TW": "預覽未產生",
+    "ja": "プレビュー未生成",
+    "ru": "Просмотр не создан",
+    "fr": "Aperçu non généré"
+  },
+  "正在生成预览": {
+    "en": "Generating preview",
+    "zh-TW": "正在產生預覽",
+    "ja": "プレビューを生成中",
+    "ru": "Создание просмотра",
+    "fr": "Génération de l’aperçu"
+  },
+  "交互预览已就绪": {
+    "en": "Preview ready",
+    "zh-TW": "互動預覽已就緒",
+    "ja": "プレビューの準備完了",
+    "ru": "Просмотр готов",
+    "fr": "Aperçu prêt"
+  },
+  "正在检查预览问题": {
+    "en": "Checking preview issues",
+    "zh-TW": "正在檢查預覽問題",
+    "ja": "プレビューを確認中",
+    "ru": "Проверка просмотра",
+    "fr": "Vérification de l’aperçu"
+  },
+  "将原需求和引用放回输入框，确认后发送": {
+    "en": "Restore the prompt and references. Review before sending.",
+    "zh-TW": "將原需求和引用放回輸入框，確認後送出",
+    "ja": "依頼と参照を復元して送信前に確認",
+    "ru": "Вернуть запрос и ссылки для проверки",
+    "fr": "Restaurer la demande et les références avant envoi"
+  },
+  "请先处理当前任务或草稿": {
+    "en": "Finish your task or draft first",
+    "zh-TW": "請先處理目前的任務或草稿",
+    "ja": "現在の作業を先に完了してください",
+    "ru": "Сначала завершите задачу или черновик",
+    "fr": "Terminez la tâche ou le brouillon en cours"
+  },
+  "重新准备预览": {
+    "en": "Restore request",
+    "zh-TW": "還原預覽需求",
+    "ja": "依頼を復元",
+    "ru": "Вернуть запрос",
+    "fr": "Restaurer la demande"
+  },
+  "复制详情": {
+    "en": "Copy details",
+    "zh-TW": "複製詳情",
+    "ja": "詳細をコピー",
+    "ru": "Копировать детали",
+    "fr": "Copier les détails"
+  },
+  "画板没有变化": {
+    "en": "No changes",
+    "zh-TW": "畫板沒有變化",
+    "ja": "変更なし",
+    "ru": "Без изменений",
+    "fr": "Aucun changement"
+  },
+  "已更新预览 v{0}": {
+    "en": "Preview updated to v{0}",
+    "zh-TW": "已更新預覽 v{0}",
+    "ja": "プレビュー v{0} に更新",
+    "ru": "Обновлено до v{0}",
+    "fr": "Aperçu v{0} mis à jour"
+  },
+  "共计 {0} 条": {
+    "en": "{0} records",
+    "zh-TW": "共計 {0} 筆",
+    "ja": "全 {0} 件",
+    "ru": "Всего записей — {0}",
+    "fr": "{0} enregistrements"
+  },
+  "复制编号 {0}": {
+    "en": "Copy ID {0}",
+    "zh-TW": "複製編號 {0}",
+    "ja": "ID {0} をコピー",
+    "ru": "Копировать ID {0}",
+    "fr": "Copier l’identifiant {0}"
+  },
+  "复制失败，请重试": {
+    "en": "Could not copy. Try again.",
+    "zh-TW": "複製失敗，請重試",
+    "ja": "コピーできません。もう一度お試しください",
+    "ru": "Не удалось скопировать. Повторите попытку.",
+    "fr": "Échec de la copie. Réessayez."
+  },
+  "输入编号后显示模拟资料": {
+    "en": "Enter an ID to preview sample details",
+    "zh-TW": "輸入編號後顯示模擬資料",
+    "ja": "ID を入力してサンプル情報を表示",
+    "ru": "Введите ID для просмотра примера",
+    "fr": "Saisissez un identifiant pour afficher les données de démonstration"
+  },
+  "清空筛选": {
+    "en": "Clear filters",
+    "zh-TW": "清空篩選",
+    "ja": "絞り込みをクリア",
+    "ru": "Сбросить фильтры",
+    "fr": "Effacer les filtres"
+  },
+  "返回列表": {
+    "en": "Back to list",
+    "zh-TW": "返回列表",
+    "ja": "一覧に戻る",
+    "ru": "Вернуться к списку",
+    "fr": "Retour à la liste"
+  },
+  "下次请求失败": {
+    "en": "Fail next request",
+    "zh-TW": "下次請求失敗",
+    "ja": "次のリクエストを失敗にする",
+    "ru": "Ошибка следующего запроса",
+    "fr": "Échec à la prochaine requête"
+  },
+  "正在提交": {
+    "en": "Submitting",
+    "zh-TW": "正在提交",
+    "ja": "送信中",
+    "ru": "Отправка",
+    "fr": "Envoi en cours"
+  },
+  "查询成功": {
+    "en": "Query completed",
+    "zh-TW": "查詢成功",
+    "ja": "検索が完了しました",
+    "ru": "Запрос выполнен",
+    "fr": "Recherche terminée"
+  },
+  "正在查询": {
+    "en": "Searching",
+    "zh-TW": "正在查詢",
+    "ja": "検索中",
+    "ru": "Поиск",
+    "fr": "Recherche en cours"
+  },
+  "查询无结果": {
+    "en": "No matches",
+    "zh-TW": "查詢無結果",
+    "ja": "該当なし",
+    "ru": "Совпадений нет",
+    "fr": "Aucun résultat"
+  },
+  "查询失败": {
+    "en": "Search failed",
+    "zh-TW": "查詢失敗",
+    "ja": "検索に失敗しました",
+    "ru": "Ошибка поиска",
+    "fr": "Échec de la recherche"
   }
 }
