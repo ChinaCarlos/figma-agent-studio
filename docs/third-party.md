@@ -22,7 +22,7 @@
 
 ## UI UX Pro Max Skill
 
-默认来源为 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，索引目录 `.claude/skills/ui-ux-pro-max`。本次核实版本为 `ad81b313fe9708039bde40a286605540bab736e9`，MIT License，Copyright (c) 2024 Next Level Builder。技能正文、参考文件、CSV 数据和许可证按版本缓存，不复制进插件发布包。每次使用的准确版本以设置和读取记录为准。
+可选扩展来自 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)，索引目录 `.claude/skills/ui-ux-pro-max`。本次核实版本为 `ad81b313fe9708039bde40a286605540bab736e9`，MIT License，Copyright (c) 2024 Next Level Builder。技能正文、参考文件、CSV 数据和许可证按版本缓存，不复制进插件发布包。每次使用的准确版本以设置和读取记录为准。
 
 本项目的 `search_ui_ux_pro_max` 使用自行实现的只读 CSV 检索适配，不复制或自动执行上游 Python 搜索脚本，不宣称排序或设计系统生成与上游完全一致。返回候选结果与版本供模型判断相关性；无法匹配时明确报告。
 

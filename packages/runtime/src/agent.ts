@@ -5,6 +5,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { parse } from "smol-toml";
 import { managedDesignToolConfig } from "./approvals.js";
+import { taskMcp } from "./engines/common.js";
+import type { SkillSession } from "./skills.js";
 
 export class CodexAgent {
   private proc?: ChildProcessWithoutNullStreams;
@@ -30,6 +32,7 @@ export class CodexAgent {
       cwd: string;
       port: number;
       token: string;
+      skills?: SkillSession;
       binary?: string;
       maintenance?: boolean;
       requestTimeoutMs?: number;
@@ -57,10 +60,11 @@ export class CodexAgent {
     } catch {
       /* Codex handles missing or malformed user config itself. */
     }
+    const mcp = taskMcp(this.options);
     if (!this.options.maintenance)
       args.push(
         "-c",
-        `mcp_servers.figma_studio={command=${JSON.stringify(process.execPath)},args=[${JSON.stringify(join(this.options.root, "dist/mcp/index.js"))}],enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=["FIGMA_STUDIO_TASK_TOKEN","FIGMA_STUDIO_PORT"]${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
+        `mcp_servers.figma_studio={command=${JSON.stringify(mcp.command)},args=${JSON.stringify(mcp.args)},enabled=true,startup_timeout_sec=20,tool_timeout_sec=150,env_vars=${JSON.stringify(Object.keys(mcp.env))}${managedDesignToolConfig(this.options.mode, this.options.token)}}`,
       );
     this.proc = spawn(
       this.options.binary || process.env.CODEX_BIN || "codex",
@@ -69,8 +73,7 @@ export class CodexAgent {
         cwd: this.options.cwd,
         env: {
           ...process.env,
-          FIGMA_STUDIO_TASK_TOKEN: this.options.token,
-          FIGMA_STUDIO_PORT: String(this.options.port),
+          ...mcp.env,
         },
         stdio: ["pipe", "pipe", "pipe"],
         detached: process.platform !== "win32",

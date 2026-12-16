@@ -134,11 +134,11 @@ apply_design 支持 vector 节点的路径、描边和宽度，用于可编辑�
 
 屏幕与标注同属一个 Section，只有标注组锁定；refresh_annotations 从实际移动后的位置重新计算。核心策略位于 designer-skills 仓库，绘制约束位于工具实现，两者职责不同。修改本地 Skills 源文件不会改写固定提交的缓存；需发布后更新索引才能用于正常远程任务。
 
-## 默认视觉资料与只读检索
+## 可选视觉资料与只读检索
 
-Skills 来源配置通过 defaultsVersion 做一次性迁移，为旧安装添加 UI UX Pro Max 官方公开来源，不覆盖已有仓库的启用状态；用户后续移除不会被重建。新增独立 MCP `search_ui_ux_pro_max` 对应 `/skills/patterns`，同样使用任务索引快照，返回候选行、来源版本、检索方式与缺失说明。宿主解析 CSV 并排序，不调用下载的脚本。design-system 查询关联同一产品类型的配色与 reasoning 行，避免任意拼凑。
+新安装只预填 designer-skills。已有安装沿用用户保存的来源和启用状态，升级不补加 UI UX Pro Max。基础推荐目录不包含这项扩展。插件内的四种引擎共用任务索引快照，只有已启用来源的索引包含 `ui-ux-pro-max` 时，任务 MCP 才提供 `search_ui_ux_pro_max`。独立 MCP 保留工具接口，实际读取仍须使用当前有效索引里的技能 ID。
 
-UI UX Pro Max 作为可选资料源，启动只给出目录信息。模型针对未解决的风格、字体、配色等问题读取并检索，优先遵循用户规范与已确定的视觉方案。需要原生平台检查时可按需读 pro-rules；不把原生移动端规范强制套给桌面网页。
+模型可以通过 `search_design_skills` 发现扩展，再按需检索。扩展缺失时，任务继续使用现有设计方法和用户参考。`/skills/patterns` 读取固定版本 CSV，返回候选行、来源版本、检索方式与缺失说明。宿主解析数据并排序，不执行下载的脚本。design-system 查询关联同一产品类型的配色与 reasoning 行。
 
 
 ### 精确参考样式读取

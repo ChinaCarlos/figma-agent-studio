@@ -9,7 +9,11 @@ import {
   searchDesignPatterns,
 } from "../packages/runtime/src/design-patterns.js";
 import { SkillLibrary } from "../packages/runtime/src/skills.js";
-import { PRO_MAX_SOURCE } from "../packages/shared/src/design-patterns.js";
+const PRO_MAX_SOURCE = {
+  url: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  ref: "",
+  subdir: ".claude/skills/ui-ux-pro-max",
+};
 
 test("CSV handles quoted commas, multiline cells and escaped quotes; ranking is relevant", () => {
   const rows = parseCsv(
@@ -20,9 +24,13 @@ test("CSV handles quoted commas, multiline cells and escaped quotes; ranking is 
   assert.deepEqual(rankPatterns(rows, "xyzunmatched"), []);
   assert.throws(() => parseCsv('Name\n"bad'), /Invalid quoted/);
 });
-test("default source migration happens once and preserves removal and disabled preferences", async (t) => {
+test("fresh and legacy libraries never add Pro Max and preserve user source choices", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "source-migration-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
+  assert.deepEqual(
+    new SkillLibrary(dir).view().sources.map((s) => s.url),
+    ["https://github.com/ChinaCarlos/designer-skills"],
+  );
   await writeFile(
     join(dir, "sources.json"),
     JSON.stringify({
@@ -39,13 +47,20 @@ test("default source migration happens once and preserves removal and disabled p
     }),
   );
   const library = new SkillLibrary(dir);
-  const pro = library.view().sources.find((s) => s.url === PRO_MAX_SOURCE.url)!;
-  assert.ok(pro.enabled);
+  assert.deepEqual(
+    library.view().sources.map((s) => [s.id, s.enabled]),
+    [["mine", false]],
+  );
+  const id = library.add(PRO_MAX_SOURCE);
+  const reopened = new SkillLibrary(dir);
+  assert.equal(reopened.view().sources.find((s) => s.id === id)?.enabled, true);
+  reopened.enable(id, false);
+  const disabled = new SkillLibrary(dir);
   assert.equal(
-    library.view().sources.find((s) => s.id === "mine")?.enabled,
+    disabled.view().sources.find((s) => s.id === id)?.enabled,
     false,
   );
-  library.remove(pro.id);
+  disabled.remove(id);
   assert.equal(
     new SkillLibrary(dir)
       .view()
@@ -87,8 +102,9 @@ test("pattern search uses pinned real CSV contents, supports offline cache, neve
         return Buffer.from(files[path]);
       },
     },
-    [PRO_MAX_SOURCE],
+    [],
   );
+  library.add(PRO_MAX_SOURCE);
   const snapshot = library.session();
   const skill = (await library.search(snapshot)).skills[0];
   const result = await searchDesignPatterns(library, snapshot, {

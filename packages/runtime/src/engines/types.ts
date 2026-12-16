@@ -1,4 +1,5 @@
 import type { Session, Run } from "../../../shared/src/index.js";
+import type { SkillSession } from "../skills.js";
 import type {
   ModelSelection,
   ModelCatalog,
@@ -14,6 +15,7 @@ export type EngineContext = {
   local: string;
   port: number;
   token: string;
+  skills?: SkillSession;
   binary: string;
   session: Session;
   run: Run;

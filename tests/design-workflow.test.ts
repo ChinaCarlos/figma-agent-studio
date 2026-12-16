@@ -17,7 +17,6 @@ async function fixture(t: any, extra: Record<string, string> = {}) {
     "prototype-strategy",
     "ui-art-direction",
     "figma-native-ui",
-    "ui-ux-pro-max",
     "wireframe-spec",
     "layout-grid",
     "figma-flow-annotations",
@@ -49,6 +48,8 @@ async function fixture(t: any, extra: Record<string, string> = {}) {
 
 test("both fidelities bootstrap only the router, expose discovery metadata and leave specialties uncached", async (t) => {
   const library = await fixture(t, {
+    "skills/ui-ux-pro-max/SKILL.md":
+      "---\nname: ui-ux-pro-max\ndescription: Extension\n---\nUnique method for ui-ux-pro-max.",
     "skills/ui-ux-pro-max/references/quick-reference.md":
       "EXPENSIVE OPTIONAL REFERENCE".repeat(1000),
     "skills/prototype-strategy/references/workflows.json": JSON.stringify({
@@ -77,12 +78,29 @@ test("both fidelities bootstrap only the router, expose discovery metadata and l
     assert.equal(library.view().cached, 1);
     assert.match(result.context, /Unique method for prototype-strategy/);
     assert.match(result.context, /figma-native-ui/);
+    assert.doesNotMatch(result.context, /ui[- ]ux[- ]pro[- ]max/i);
     assert.doesNotMatch(
       result.context,
       /Unique method for (color-system|wireframe-spec|ui-ux-pro-max)/,
     );
     assert.doesNotMatch(result.context, /EXPENSIVE OPTIONAL REFERENCE/);
     assert.deepEqual(result.warnings, []);
+  }
+});
+
+test("a missing extension cannot block visual or wireframe tasks", async (t) => {
+  const library = await fixture(t);
+  for (const style of ["visual", "wireframe"] as const) {
+    const result = await prepareDesignWorkflow(
+      library,
+      library.session(),
+      style,
+      () => {},
+    );
+    assert.deepEqual(result.names, ["prototype-strategy"]);
+    assert.deepEqual(result.warnings, []);
+    assert.match(result.context, /figma-native-ui/);
+    assert.doesNotMatch(result.context, /ui[- ]ux[- ]pro[- ]max/i);
   }
 });
 

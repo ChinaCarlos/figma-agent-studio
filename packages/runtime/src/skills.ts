@@ -9,7 +9,6 @@ import {
 import { mkdir, readFile, writeFile, rename, rm } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 import { randomUUID } from "node:crypto";
-import { PRO_MAX_SOURCE } from "../../shared/src/design-patterns.js";
 import { parseDocument } from "yaml";
 import type {
   SkillInfo,
@@ -109,7 +108,7 @@ export class SkillLibrary {
   constructor(
     private directory: string,
     remote?: SkillRemote,
-    defaults: SkillSourceInput[] = [DEFAULT_SOURCE, PRO_MAX_SOURCE],
+    defaults: SkillSourceInput[] = [DEFAULT_SOURCE],
   ) {
     this.remote = remote ?? new GithubRemote(join(directory, "git"));
     const file = join(directory, "sources.json");
@@ -118,17 +117,6 @@ export class SkillLibrary {
       if (data.version !== 1 || !Array.isArray(data.sources))
         throw new Error("Skills 配置版本无效。");
       this.sources = data.sources;
-      // Add the newly introduced default once; later removal/disable is respected.
-      if (!data.defaultsVersion) {
-        for (const preset of defaults.slice(1))
-          if (
-            !this.sources.some(
-              (s) => s.url.toLowerCase() === preset.url.toLowerCase(),
-            )
-          )
-            this.sources.push({ ...preset, id: randomUUID(), enabled: true });
-        this.save();
-      }
     } else {
       this.sources = defaults.map((source) => ({
         ...source,
@@ -147,6 +135,7 @@ export class SkillLibrary {
     const path = join(this.directory, "sources.json");
     writeFileSync(
       path + ".tmp",
+      // Keep older runtimes from re-adding a removed source on downgrade.
       JSON.stringify({ version: 1, defaultsVersion: 1, sources: this.sources }),
       { mode: 0o600 },
     );

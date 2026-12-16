@@ -105,19 +105,26 @@ server.registerTool(
   },
   async (input) => result(await client.rpc("/skills/read", input)),
 );
-server.registerTool(
-  "search_ui_ux_pro_max",
-  {
-    annotations: {
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: true,
+// Standalone clients keep their stable catalog. Plugin tasks only expose
+// extension tools for sources enabled in their own skill snapshot.
+if (
+  !process.env.FIGMA_STUDIO_TASK_TOKEN ||
+  process.env.FIGMA_STUDIO_PRO_MAX === "1"
+) {
+  server.registerTool(
+    "search_ui_ux_pro_max",
+    {
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      description:
+        "Optional extension. Use only for a relevant design question after search_design_skills returns an enabled ui-ux-pro-max skill. Supply its exact ID. Skip if unavailable. Search revision-pinned CSV data with a focused 2-5 term English query. design-system retrieves product, style, palette, typography and reasoning candidates. Verify fit before applying.",
+      inputSchema: patternSearchSchema.shape,
     },
-    description:
-      "Search the selected UI UX Pro Max skill's real, revision-pinned CSV design data without executing remote scripts. Use a focused 2-5 term English query. design-system retrieves product, style, palette, typography and reasoning candidates; other domains target one concern. Returns provenance and warnings; verify fit before applying. Supply the exact skill ID from the current workflow or search_design_skills.",
-    inputSchema: patternSearchSchema.shape,
-  },
-  async (input) => result(await client.rpc("/skills/patterns", input)),
-);
+    async (input) => result(await client.rpc("/skills/patterns", input)),
+  );
+}
 await server.connect(new StdioServerTransport());

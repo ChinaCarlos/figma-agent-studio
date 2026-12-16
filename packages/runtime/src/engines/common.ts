@@ -6,14 +6,19 @@ import { attachmentPath } from "../attachments.js";
 import type { EngineContext } from "./types.js";
 
 export function taskMcp(
-  context: Pick<EngineContext, "root" | "token" | "port">,
+  context: Pick<EngineContext, "root" | "token" | "port" | "skills">,
 ) {
+  // Use the prepared task snapshot, without fetching any extension content.
+  const hasProMax = context.skills?.sources.some((source) =>
+    source.index?.entries.some((entry) => entry.name === "ui-ux-pro-max"),
+  );
   return {
     command: process.execPath,
     args: [join(context.root, "dist/mcp/index.js")],
     env: {
       FIGMA_STUDIO_TASK_TOKEN: context.token,
       FIGMA_STUDIO_PORT: String(context.port),
+      FIGMA_STUDIO_PRO_MAX: hasProMax ? "1" : "0",
     },
   };
 }

@@ -15,7 +15,6 @@ const discovery = [
   "critique-composition",
   "user-flow-diagram",
   "figma-flow-annotations",
-  "ui-ux-pro-max",
 ];
 type Loaded = Awaited<ReturnType<SkillLibrary["read"]>>;
 
@@ -85,7 +84,7 @@ export async function prepareDesignWorkflow(
     names: loaded.map((skill) => skill.name),
     warnings,
     context: `Selected output profile: ${style}. Skill policy: on-demand. Only the routing resource below was preloaded; catalog entries are metadata, NOT loaded or applied skills. Use the current user request to choose the task, scope and stage. For a targeted edit, preserve the current visual direction and load only the specialty needed. For a new visual screen, choose one art-direction method, then read construction and review methods when reaching those stages. For wireframes, use structural methods without decorative visual direction. For plan-only work, do not load Figma execution resources unless explaining their implementation is the requested task.
-Prefer the exact IDs in this catalog for matching names (explicit local imports take precedence); search_design_skills can discover other skills, including future user-provided brand or app design standards. Read each selected body via read_design_skill before following it; read only stage-relevant references. Do not load this entire catalog, or repeat bodies already present in the conversation at the same revision. A cached download is not proof that a body is in the model context. If a reference is missing after context compaction, reload it. Pin the shared visual contract across stages instead of letting each skill redesign the product. UI UX Pro Max is an optional data source: use its scoped search for a concrete unanswered question, not its full quick reference on every turn. Public progress should identify the current stage and why a selected skill helps, not private reasoning. Only report names actually read, with honest source revisions and limitations.
+Prefer the exact IDs in this catalog for matching names (explicit local imports take precedence); search_design_skills can discover other skills, including future user-provided brand or app design standards. Read each selected body via read_design_skill before following it; read only stage-relevant references. Do not load this entire catalog, or repeat bodies already present in the conversation at the same revision. A cached download is not proof that a body is in the model context. If a reference is missing after context compaction, reload it. Pin the shared visual contract across stages instead of letting each skill redesign the product. Extensions mentioned by a skill may be absent. Use an extension only when relevant and available in this task. Otherwise continue with the available methods and user references without prompting for installation. Public progress should identify the current stage and why a selected skill helps, not private reasoning. Only report names actually read, with honest source revisions and limitations.
 ${JSON.stringify({ loadedCount: loaded.length, resources: loaded.map(({ name, id, repository, revision, path, content }) => ({ name, id, repository, revision, path, content })), catalog, warnings })}`,
   };
 }

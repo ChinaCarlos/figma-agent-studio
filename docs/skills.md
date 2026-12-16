@@ -4,9 +4,11 @@ Skills 是 AI 按需读取的设计方法与约束，不是 Figma 插件，也�
 
 ## 建立来源索引
 
-打开“设置 → Skills 技能库”。默认预配置 designer-skills 与 UI UX Pro Max 两个公开仓库地址，但没有捆绑技能正文。点击“建立索引”读取技能名称、用途、路径和提交版本。数量随仓库变化，界面显示当前实际结果。
+打开“设置 → Skills 技能库”。新安装仅预填 designer-skills 的公开仓库地址，技能正文按需下载。点击“建立索引”读取技能名称、用途、路径和提交版本。数量随仓库变化，界面显示当前实际结果。
 
 添加来源时支持 GitHub 公开仓库、指定分支 / 标签 / 提交及子目录。目前不支持私有仓库认证与 GitHub Enterprise。来源可以启用、停用、移除；变更不会改写全局 CLI 的技能目录。
+
+UI UX Pro Max 是可选扩展。纯原型和彩色 UI 都可以独立生成。如果需要它的配色、字体或图标资料，在“添加技能来源 → GitHub 仓库”填写 `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill`，子目录填 `.claude/skills/ui-ux-pro-max`，点击“添加并索引”。已有来源会保留原来的启用状态，停用后从下一次任务起生效。
 
 ## AI 如何选择
 

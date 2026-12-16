@@ -70,7 +70,8 @@ npm install -g figma-agent-studio-mcp@beta
 
 - 基础图层读取、创建、修改、组合、样式和变量操作。
 - `apply_design`、`read_design`、`refresh_annotations`、`set_node_locked`：可编辑页面与静态箭头标注。
-- `search_design_skills`、`read_design_skill`、`search_ui_ux_pro_max`：使用本地服务管理的 Skills 来源与缓存。
+- `search_design_skills`、`read_design_skill` 使用本地服务管理的 Skills 来源与缓存。
+- `search_ui_ux_pro_max` 用于可选扩展。请先用 `search_design_skills` 确认已启用的来源中有 `ui-ux-pro-max`，再按返回的 ID 检索。没有此扩展时直接跳过。
 - `get_screenshot`、`save_screenshots`：查看截图和保存切图，保留 PNG 压缩能力。
 
 工具列表以客户端实际发现的结果为准。MCP 握手和工具发现成功只说明进程启动正常；调用 `list_files` 能确认 Runtime 连通性，返回已连接文件后才能操作画布。连接失败会提示启动本地服务或检查端口，空列表表示尚未连接 Figma 插件。

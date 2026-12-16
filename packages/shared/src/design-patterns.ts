@@ -1,9 +1,4 @@
 import { z } from "zod/v3";
-export const PRO_MAX_SOURCE = {
-  url: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-  ref: "",
-  subdir: ".claude/skills/ui-ux-pro-max",
-};
 export const patternSearchSchema = z.object({
   id: z.string().regex(/^[a-f0-9]{64}$/),
   query: z.string().trim().min(2).max(200),

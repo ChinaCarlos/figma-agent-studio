@@ -1,6 +1,6 @@
 ## Des méthodes à la demande
 
-Les Skills décrivent des méthodes et contraintes de design. Les sources par défaut sont designer-skills et UI UX Pro Max, sans texte embarqué. Créez l’index dans les réglages : l’agent choisit les instructions utiles selon l’étape, sans tout injecter.
+Les Skills décrivent des méthodes et des contraintes de conception. À la première installation, seule l’adresse du dépôt designer-skills est préconfigurée. Créez l’index dans les réglages pour que l’agent consulte les instructions utiles à chaque étape. UI UX Pro Max est une extension facultative. Vous pouvez créer des maquettes filaires et des interfaces en couleur sans l’installer. Les mises à jour conservent vos sources et vos préférences.
 
 Ajoutez un dépôt GitHub public, une branche, un tag, un commit ou un sous-dossier. L’authentification des dépôts privés et GitHub Enterprise ne sont pas pris en charge. Le premier accès télécharge une révision précise ; les suivants utilisent le cache. La mise à jour est manuelle et une tâche active conserve sa version.
 

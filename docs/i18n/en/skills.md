@@ -1,6 +1,6 @@
 ## Add knowledge, not another model
 
-Skills describe design methods and constraints. The default sources are designer-skills and UI UX Pro Max; their full contents are not bundled. Build the index in Settings → Skills. Agents search and read relevant skills by task stage, rather than injecting the whole library.
+Skills describe design methods and constraints. New installations start with the designer-skills repository address only. Build the index in Settings → Skills. The agent reads relevant skills as needed. UI UX Pro Max is an optional extension. You can create wireframes and visual designs without installing it. Upgrades preserve your existing sources and preferences.
 
 ## Sources and updates
 

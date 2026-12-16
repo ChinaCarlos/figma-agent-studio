@@ -11,6 +11,8 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import { encode, decode } from "msgpackr";
 import { parse } from "smol-toml";
 import { MANAGED_NODE_EDIT_TOOLS } from "../packages/shared/src/design-edits.js";
+import { taskMcp } from "../packages/runtime/src/engines/common.js";
+import { SkillLibrary } from "../packages/runtime/src/skills.js";
 import {
   approvalResponse,
   isMcpToolApproval,
@@ -82,6 +84,35 @@ test(
         `${tool.name} must declare its actual effect`,
       );
     const byName = new Map(catalog.map((tool) => [tool.name, tool]));
+    assert.ok(byName.has("search_ui_ux_pro_max"));
+    const library = new SkillLibrary(join(directory, "skills"), undefined, []);
+    const taskTools = async () => {
+      const config = taskMcp({
+        root: directory,
+        port,
+        token: "test-task",
+        skills: library.session(),
+      });
+      const task = new Client({ name: "studio-task", version: "1" });
+      try {
+        await task.connect(new StdioClientTransport(config));
+        return (await task.listTools()).tools.map((tool) => tool.name);
+      } finally {
+        await task.close();
+      }
+    };
+    const baseTools = await taskTools();
+    assert.ok(baseTools.includes("search_design_skills"));
+    assert.ok(!baseTools.includes("search_ui_ux_pro_max"));
+    await library.importFile({
+      name: "SKILL.md",
+      data: Buffer.from(
+        "---\nname: ui-ux-pro-max\ndescription: Design data\n---\nUse targeted queries.",
+      ).toString("base64"),
+    });
+    assert.ok((await taskTools()).includes("search_ui_ux_pro_max"));
+    library.enable(library.view().sources[0].id, false);
+    assert.deepEqual(await taskTools(), baseTools);
     for (const name of [
       "get_document",
       "read_design",

@@ -408,13 +408,15 @@ async function startRun(input: z.infer<typeof runSchema>) {
   const cwd = taskDirectory(local, session.id);
   mkdirSync(cwd, { recursive: true, mode: 0o700 });
   const token = randomBytes(24).toString("base64url");
-  scopes.set(token, { session, run, skills: skillLibrary.session() });
+  const skills = skillLibrary.session();
+  scopes.set(token, { session, run, skills });
   const agent = engineRegistry.create(engine, {
     root,
     local,
     cwd,
     port: config.runtimePort,
     token,
+    skills,
     session,
     run,
     emit: (kind, data) => {
@@ -458,7 +460,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
       });
       const workflow = await prepareDesignWorkflow(
         skillLibrary,
-        scopes.get(token)!.skills,
+        skills,
         input.outputStyle,
         (skill) => {
           if (active === current) {

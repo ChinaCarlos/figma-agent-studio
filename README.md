@@ -127,6 +127,6 @@ vendor/          上游来源与许可证
 
 ## 许可证与致谢
 
-本项目采用 [MIT License](LICENSE)。保留 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit) 的基础桥接代码与版权声明；设计技能来源包括 [designer-skills](https://github.com/ChinaCarlos/designer-skills) 和 [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)。Skills 按需下载，不随插件内置。官网使用 [Rspress](https://rspress.rs/)，结构参考 figma-agent-kit 文档站；其他依赖与复用范围见 [第三方说明](docs/third-party.md)。
+本项目采用 [MIT License](LICENSE)，保留 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit) 的基础桥接代码与版权声明。新安装仅预填 [designer-skills](https://github.com/ChinaCarlos/designer-skills) 仓库地址，技能按需下载。[UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) 是用户可自行添加的扩展。官网使用 [Rspress](https://rspress.rs/)，结构参考 figma-agent-kit 文档站。其他依赖与复用范围见 [第三方说明](docs/third-party.md)。
 
 本项目是社区项目，与 Figma、OpenAI、Anthropic 或 Cursor 无官方隶属关系。
