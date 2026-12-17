@@ -169,6 +169,34 @@ test(
     const list = (await scoped.listTools()).tools;
     for (const name of previewTools)
       assert.ok(list.some((item) => item.name === name));
+    // Provider tool APIs require an object, never a tuple array, in "items".
+    for (const name of [
+      "apply_design",
+      "preview_design_changes",
+      "apply_design_patch",
+    ]) {
+      const tool = list.find((t) => t.name === name);
+      assert.ok(tool);
+      const found = new Set<string>();
+      function inspect(value: unknown) {
+        if (!value || typeof value !== "object") return;
+        for (const [key, field] of Object.entries(value)) {
+          if (key === "items")
+            assert.ok(
+              !Array.isArray(field),
+              name + " contains unsupported tuple items",
+            );
+          if (key === "corners" || key === "padding") {
+            found.add(key);
+            assert.equal(field.minItems, 4);
+            assert.equal(field.maxItems, 4);
+          }
+          inspect(field);
+        }
+      }
+      inspect(tool.inputSchema);
+      assert.deepEqual([...found].sort(), ["corners", "padding"]);
+    }
     const searchInput = {
       query: "管理后台",
       stage: "preview",

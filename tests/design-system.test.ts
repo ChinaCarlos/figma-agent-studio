@@ -76,6 +76,17 @@ test("versions survive restart, isolate sessions and projects, restore without d
   const first = store.begin("session", run);
   assert.equal(store.versions("session", "one").length, 0);
   store.commit("session", run);
+  // A second write of the same revision (overlay or HTML) must be idempotent
+  // even when restoring defaults changes the insertion order of keys.
+  assert.equal(store.commit("session", run), undefined);
+  assert.equal(store.versions("session", "one").length, 1);
+  const previous = first.tokens.primary;
+  first.tokens.primary = "#123456";
+  assert.throws(
+    () => store.commit("session", run),
+    /Conflicting design revision/,
+  );
+  first.tokens.primary = previous;
   const second = store.update("session", run, {
     base: 1,
     layers: [

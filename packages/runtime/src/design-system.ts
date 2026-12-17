@@ -447,7 +447,7 @@ export class DesignSystems {
     const latest = versions.at(-1);
     if (latest?.revision === next.revision) {
       if (
-        JSON.stringify(latest.tokens) !== JSON.stringify(next.tokens) ||
+        keys.some((key) => latest.tokens[key] !== next.tokens[key]) ||
         latest.direction !== next.direction ||
         latest.fidelity !== next.fidelity ||
         latest.platform !== next.platform

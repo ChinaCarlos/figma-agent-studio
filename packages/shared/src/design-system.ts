@@ -180,7 +180,11 @@ const variant = z.enum([
 const align = z.enum(["MIN", "CENTER", "MAX"]);
 const point = z.number().min(-500).max(500);
 const unit = z.number().min(0).max(1);
-const corners = z.tuple([radius, radius, radius, radius]);
+// A tuple emits array-valued JSON Schema items, which some agent clients reject.
+const corners = z
+  .array(radius)
+  .length(4)
+  .describe("Top-left, top-right, bottom-right, bottom-left.");
 const mode = z.enum(["FIXED", "HUG", "FILL"]);
 export const visualProps = z
   .object({
@@ -228,7 +232,11 @@ export const visualProps = z
       .object({
         axis: z.enum(["HORIZONTAL", "VERTICAL"]),
         gap: gap.optional(),
-        padding: z.tuple([gap, gap, gap, gap]).optional(),
+        padding: z
+          .array(gap)
+          .length(4)
+          .describe("Top, right, bottom, left.")
+          .optional(),
         justify: align.or(z.literal("SPACE_BETWEEN")).optional(),
         align: align.optional(),
         wrap: z.boolean().optional(),

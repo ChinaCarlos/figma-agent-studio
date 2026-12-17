@@ -233,6 +233,10 @@ export const control = z
             field: key,
             title: z.string().max(48),
             editable: z.boolean().optional(),
+            autoIncrement: z.boolean().optional(),
+            defaultValue: z
+              .union([z.string().max(500), z.number().finite(), z.boolean()])
+              .optional(),
             min: z.number().optional(),
             options: z.array(z.string().max(80)).max(30).optional(),
           })
@@ -244,6 +248,7 @@ export const control = z
       .array(z.enum(["add", "edit", "delete", "batch", "filter", "toggle"]))
       .optional(),
     cost: z.number().positive().optional(),
+    rewardAmount: z.number().positive().optional(),
     pageSize: z.number().int().min(1).max(100).optional(),
   })
   .strict();

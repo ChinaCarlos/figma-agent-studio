@@ -1,3 +1,4 @@
+import { claimCredit, newRow } from "./mock";
 import { applyTokens, nodeStyle } from "./design-system";
 import { Picker, Feedback } from "./feedback";
 import {
@@ -163,7 +164,7 @@ function DataTable({
       return;
     }
     form.resetFields();
-    if (index >= 0) form.setFieldsValue(rows[index]);
+    form.setFieldsValue(index >= 0 ? rows[index] : newRow(c, rows, defaults));
     edit(index);
   }
   function remove(keys: React.Key[]) {
@@ -373,7 +374,7 @@ function DataTable({
             request("submit", () => {
               setRows(
                 editing === -1
-                  ? [{ ...defaults, ...values }, ...rows]
+                  ? [newRow(c, rows, { ...defaults, ...values }), ...rows]
                   : rows.map((row, i) =>
                       i === editing ? { ...row, ...values } : row,
                     ),
@@ -385,38 +386,40 @@ function DataTable({
             })
           }
         >
-          {fields.map((col) => (
-            <Form.Item
-              key={col.field}
-              name={col.field}
-              label={col.title}
-              rules={[
-                { required: true, message: t("请填写此字段") },
-                ...(col.min !== undefined
-                  ? [{ type: "number" as const, min: col.min }]
-                  : []),
-              ]}
-            >
-              {col.options ? (
-                <Select
-                  disabled={editing !== -1 && col.editable === false}
-                  options={col.options.map((value) => ({
-                    label: value,
-                    value,
-                  }))}
-                />
-              ) : col.min !== undefined ||
-                typeof rows[0]?.[col.field] === "number" ? (
-                <InputNumber
-                  disabled={editing !== -1 && col.editable === false}
-                  min={col.min}
-                  style={{ width: "100%" }}
-                />
-              ) : (
-                <Input disabled={editing !== -1 && col.editable === false} />
-              )}
-            </Form.Item>
-          ))}
+          {fields
+            .filter((col) => col.editable !== false && !col.autoIncrement)
+            .map((col) => (
+              <Form.Item
+                key={col.field}
+                name={col.field}
+                label={col.title}
+                rules={[
+                  { required: true, message: t("请填写此字段") },
+                  ...(col.min !== undefined
+                    ? [{ type: "number" as const, min: col.min }]
+                    : []),
+                ]}
+              >
+                {col.options ? (
+                  <Select
+                    disabled={editing !== -1 && col.editable === false}
+                    options={col.options.map((value) => ({
+                      label: value,
+                      value,
+                    }))}
+                  />
+                ) : col.min !== undefined ||
+                  typeof rows[0]?.[col.field] === "number" ? (
+                  <InputNumber
+                    disabled={editing !== -1 && col.editable === false}
+                    min={col.min}
+                    style={{ width: "100%" }}
+                  />
+                ) : (
+                  <Input disabled={editing !== -1 && col.editable === false} />
+                )}
+              </Form.Item>
+            ))}
         </Form>
       </Modal>
     </div>
@@ -715,10 +718,16 @@ function App({ spec }: { spec: PreviewSpec }) {
           notify.error(t("结束日期不能早于开始日期"));
           return;
         }
+        const table = spec.controls.find(
+          (item) =>
+            item.kind === "table" &&
+            item.createTarget === s &&
+            item.screen === base.key,
+        );
         commit(
           ids.length === 1
             ? rows.map((row, k) => (k === ids[0] ? { ...row, ...draft } : row))
-            : [{ ...tabs, ...draft }, ...rows],
+            : [newRow(table, rows, { ...tabs, ...draft }), ...rows],
           target,
         );
         return;
@@ -732,14 +741,18 @@ function App({ spec }: { spec: PreviewSpec }) {
         else notify.warning(t("暂无数据"));
         return;
       }
-      if (action === "claim") {
+      if (c && action === "claim") {
         if (claimed.includes(id)) {
           notify.info(t("已领取"));
           return;
         }
-        setClaimed([...claimed, id]);
-        setAmount(amount + 1);
-        notify.success(c?.message ?? t("已领取"));
+        request("submit", () => {
+          setClaimed((previous) => [...previous, id]);
+          setAmount((previous) => previous + claimCredit(c));
+          notify.success(c.message ?? t("已领取"));
+          if (target) go(target);
+        });
+        return;
       }
       if (action === "draw" || action === "exchange") {
         const cost = c?.cost ?? 1;
@@ -781,7 +794,10 @@ function App({ spec }: { spec: PreviewSpec }) {
         );
       if (target) go(target);
     }
+    const collected = c?.action === "claim" && claimed.includes(id);
     const clickable =
+      !collected &&
+      !busy &&
       (!c || c.kind === "button" || c.kind === "tap") &&
       !c?.disabled &&
       Boolean(target || c?.action);
@@ -810,7 +826,9 @@ function App({ spec }: { spec: PreviewSpec }) {
     const set = (v: string | number | boolean) =>
       write({ ...draft, [field]: v });
     const caption = n.children?.find((item) => item.type === "text")?.text;
-    const label = c?.label ?? n.text ?? caption ?? n.name ?? n.key;
+    const label = collected
+      ? t("已领取")
+      : (c?.label ?? n.text ?? caption ?? n.name ?? n.key);
     const opButton =
       spec.scene === "op" &&
       c &&
@@ -847,7 +865,14 @@ function App({ spec }: { spec: PreviewSpec }) {
           />
         </svg>
       ) : (
-        n.children?.map((k) => node(k, s))
+        n.children?.map((k) =>
+          node(
+            collected && k.type === "text" && k.text === caption
+              ? { ...k, text: label }
+              : k,
+            s,
+          ),
+        )
       );
     switch (c?.kind) {
       case "textarea":
@@ -960,7 +985,7 @@ function App({ spec }: { spec: PreviewSpec }) {
         break;
       case "button":
         content = (
-          <Button type="primary" disabled={c.disabled}>
+          <Button type="primary" disabled={c.disabled || collected || !!busy}>
             {label}
           </Button>
         );
@@ -1105,7 +1130,7 @@ function App({ spec }: { spec: PreviewSpec }) {
       content = (
         <Button
           icon={ButtonIcon ? <ButtonIcon /> : undefined}
-          disabled={c.disabled}
+          disabled={c.disabled || collected || !!busy}
           type={
             danger || c.action === "close" || c.action === "back"
               ? "default"
@@ -1294,7 +1319,8 @@ function App({ spec }: { spec: PreviewSpec }) {
               value,
               label,
             })),
-            ...(spec.scene === "op"
+            ...(spec.scene === "op" ||
+            spec.controls.some((item) => item.action === "claim")
               ? [{ value: "nextError", label: t("下次请求失败") }]
               : []),
           ]}
