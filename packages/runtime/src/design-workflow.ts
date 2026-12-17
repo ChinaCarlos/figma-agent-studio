@@ -239,6 +239,7 @@ export async function planSkills(
     // product-specific matches over a generic web method when available.
     const specialists = focused.skills.filter(
       (s) =>
+        !s.hints?.match?.length &&
         s.score >= 12 &&
         (stage !== "review" || /review|critique|audit/i.test(s.name)) &&
         (stage !== "preview" || /preview|html/i.test(s.name)) &&

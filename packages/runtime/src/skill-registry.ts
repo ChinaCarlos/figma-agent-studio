@@ -15,6 +15,7 @@ export function parseSkillHints(metadata: unknown): SkillHints | undefined {
   const props = metadata as Record<string, unknown>;
   const hints: SkillHints = {};
   for (const key of [
+    "match",
     "keywords",
     "stages",
     "requires",
@@ -152,7 +153,11 @@ export class SkillRegistry {
     const documents = Array.from(this.groups.values(), ([entry]) => {
       const name = tokens(entry.name);
       this.headlines.set(entry.id, name);
-      const keywords = tokens(entry.hints?.keywords?.join(" ") ?? "");
+      const keywords = tokens(
+        [...(entry.hints?.keywords ?? []), ...(entry.hints?.match ?? [])].join(
+          " ",
+        ),
+      );
       const text = tokens(entry.description);
       const path = tokens(entry.path.replace(/SKILL\.md$/i, ""));
       this.words.set(
@@ -191,6 +196,15 @@ export class SkillRegistry {
     const stageWords = stage ? stageTerms[stage].split(" ") : [];
     const ranked = [];
     for (const [entry, ...others] of this.groups.values()) {
+      const scope = entry.hints?.match;
+      if (
+        query.trim() &&
+        scope?.length &&
+        exact !== entry &&
+        !scope.some((k) => normalize(intent.query).includes(normalize(k))) &&
+        !normalize(query).includes(normalize(entry.name))
+      )
+        continue;
       if (query.trim() && !scores.has(entry.id) && exact !== entry) continue;
       const words = this.words.get(entry.id)!;
       const matched = [...expanded].filter((word) => words.has(word));

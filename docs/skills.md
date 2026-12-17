@@ -21,12 +21,12 @@ UI UX Pro Max 是可选扩展。纯原型和彩色 UI 都可以独立生成。�
 
 ### 用具体需求检查推荐
 
-| 试着输入 | 重点检查 |
-| --- | --- |
-| 只画 App 灰度线框，不要 HTML | 线框和移动端方法优先，排除预览推荐 |
-| H5 抽奖，中奖后弹窗展示奖品 | 保留活动交互和弹层方法，避免把弹窗当成多模态输入 |
-| 只改预览中的模拟数据，别改 Figma | 计划的推荐集中在预览阶段，复用已有项目 |
-| 只改弹窗里的确认按钮，其余不变 | 优先考虑组件和弹层，减少无关的视觉评审 |
+| 试着输入                         | 重点检查                                         |
+| -------------------------------- | ------------------------------------------------ |
+| 只画 App 灰度线框，不要 HTML     | 线框和移动端方法优先，排除预览推荐               |
+| H5 抽奖，中奖后弹窗展示奖品      | 保留活动交互和弹层方法，避免把弹窗当成多模态输入 |
+| 只改预览中的模拟数据，别改 Figma | 计划的推荐集中在预览阶段，复用已有项目           |
+| 只改弹窗里的确认按钮，其余不变   | 优先考虑组件和弹层，减少无关的视觉评审           |
 
 检索根据常见表达和已启用技能的元数据调整候选。实际写入范围由任务绑定和工具权限决定。若搜不到团队规范，先核对对应来源是否启用、索引是否更新，再检查关键词和适用阶段。
 
@@ -34,12 +34,13 @@ UI UX Pro Max 是可选扩展。纯原型和彩色 UI 都可以独立生成。�
 
 普通 SKILL.md 只需要原有名称、描述与正文。若要改善整句搜索或声明依赖，可在 YAML 中增加 metadata。下面的示例依赖一个基础技能，使用时请替换成实际技能名，或删除不需要的字段。
 
-~~~markdown
+```markdown
 ---
 name: member-console
 description: Design a membership dashboard with filters and edit dialogs.
 metadata:
   studio-keywords: "会员管理, 运营后台, member administration"
+  studio-match: "会员管理, 会员后台, member administration"
   studio-stages: "structure, figma, interaction"
   studio-requires: "product-foundation"
   studio-recommends: "table-patterns"
@@ -48,9 +49,11 @@ metadata:
 ---
 
 Use the existing product styles and check empty and error states.
-~~~
+```
 
 阶段可用 plan、structure、visual、figma、interaction、preview 和 review。每个字段接受逗号分隔的字符串或列表，最多 16 项，每项最多 120 个字符。requires 按依赖顺序提示，recommends 按需补充，conflicts 避免互相矛盾，fallback 在依赖缺失、冲突或循环时提供替代。依赖不会触发自动安装或脚本执行。旧版索引仍可按名称与说明匹配，GitHub 新增元数据后需更新索引，本地包可上传有变更的版本。
+
+团队专用的风格可以用 `studio-match` 限定推荐范围。针对非空需求，命中任意一个短语或明确点名技能即可进入候选筛选。普通技能不需要填写。尽量使用产品名与具体业务词，避免单独使用“页面”“按钮”等通用词。短语匹配不能理解全部否定语义，建议在匹配测试里同时检查正例与反例。
 
 ## 下载与更新
 
@@ -103,6 +106,29 @@ Read `references/design-tokens.md` when product tokens are available.
 - 按需更新来源索引，重新读取匹配的版本。本地导入的同名包会优先匹配，可重新导入新版或停用旧包。更新技能不会改写既有画布或历史规范。
 
 工具详情见[项目设计规范的生命周期](architecture.md#项目设计规范的生命周期)。
+
+### 可选的结构化规则
+
+将以下文件放在与 `SKILL.md` 同级的 `rules/studio.json` 中，连同说明一起导入 ZIP。单文件导入仍然可用。这里给出一份移动端示例。
+
+```json
+{
+  "tokens": {
+    "primary": "#2255CC",
+    "onPrimary": "#FFFFFF",
+    "controlRadius": 12,
+    "controlHeight": 44
+  },
+  "requiredRoles": ["input", "button"],
+  "minTap": 44,
+  "minBody": 14
+}
+```
+
+- 文件最多 8192 个字符，四个顶层字段均可省略。颜色使用六位十六进制。未知字段、格式错误或超限会返回规则错误提示，正文仍可读取。规则只描述数据，不执行脚本。
+- 助手读过主文件后，可将 `profile.tokens` 中的值写入项目设计约定，来源使用 `skill`，标签填写准确的技能名。与规则声明不一致的数值须按真实来源单独声明。仅在推荐列表出现的技能不能作为来源。
+- 规则检查依赖本轮读取的修订版与约定来源匹配。`requiredRoles` 最多 24 项，检查整份设计是否使用了对应角色。`minTap` 在 16 到 100 之间，按按钮宽高较小值检查。`minBody` 在 8 到 40 之间，只检查正文角色。字号与尺寸单位均为像素。
+- 对话中的“交付检查”列出规范来源、标注的组件数、显式覆盖与待核对的差异。来源为 `spec` 表示输入参数，`canvas` 表示画布回读，`preview` 表示预览数据。设计师仍需确认特殊插画、局部配色和实机触控效果。
 
 ## OP 预览规范
 

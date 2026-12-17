@@ -1,3 +1,4 @@
+import { buildDefines, buildId, builtAt } from "./build-id.js";
 import { buildPreview } from "./build-preview.js";
 import { build } from "esbuild";
 import { build as viteBuild } from "vite";
@@ -48,7 +49,10 @@ await build({
   format: "iife",
   platform: "browser",
   target: "es2018",
-  define: { __PLUGIN_VERSION__: JSON.stringify(PRODUCT_VERSION) },
+  define: {
+    ...buildDefines,
+    __PLUGIN_VERSION__: JSON.stringify(PRODUCT_VERSION),
+  },
   logLevel: "info",
 });
 for (const name of ["runtime"])
@@ -57,6 +61,7 @@ for (const name of ["runtime"])
     outfile: resolve(root, `dist/${name}/index.js`),
     bundle: true,
     platform: "node",
+    define: buildDefines,
     format: "esm",
     packages: "external",
     target: "node22",
@@ -90,5 +95,6 @@ await writeFile(
 console.log("Plugin: dist/plugin/manifest.json");
 await writeFile(
   resolve(root, "dist/plugin/build.json"),
-  JSON.stringify({ version: PRODUCT_VERSION }, null, 2) + "\n",
+  JSON.stringify({ version: PRODUCT_VERSION, buildId, builtAt }, null, 2) +
+    "\n",
 );

@@ -294,6 +294,7 @@ test("renderer simulation: add a screen, patch text, recolor and restore without
     fontName = { family: "Inter", style: "Regular" };
     fontWeight = 400;
     constructor(public type: string) {}
+    remove() {}
     getPluginData(k: string) {
       return this.data.get(k) ?? "";
     }

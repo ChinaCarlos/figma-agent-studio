@@ -61,6 +61,7 @@ export const actions: Record<string, string> = {
   reset: "重置",
   claim: "领取",
   draw: "抽奖",
+  purchase: "购买",
   exchange: "兑换",
   message: "提示",
   feedback: "加载中 / 空态 / 失败重试",

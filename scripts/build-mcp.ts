@@ -1,3 +1,4 @@
+import { stamp, buildDefines } from "./build-id.js";
 import { build } from "esbuild";
 import { mkdir, copyFile, chmod } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -16,7 +17,8 @@ export async function buildMcp() {
     format: "esm",
     packages: "external",
     target: "node22",
-    banner: { js: "#!/usr/bin/env node" },
+    define: buildDefines,
+    banner: { js: "#!/usr/bin/env node\n" + stamp },
     logLevel: "info",
   });
   await chmod(output, 0o755);

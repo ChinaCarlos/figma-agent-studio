@@ -194,6 +194,7 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
   });
 }
 export type Target = {
+  buildId?: string;
   designSystemVersion?: 1;
   scopedEditsVersion?: 1;
   selectionContextVersion?: 1;
@@ -269,6 +270,7 @@ export type CodexStatus = {
   message?: string;
 };
 export type StudioState = {
+  builds?: import("./build.js").Builds;
   previews?: import("./preview.js").PreviewList;
   updates?: import("./updates.js").UpdateState;
   settings?: import("./settings.js").SettingsSnapshot;

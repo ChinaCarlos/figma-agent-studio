@@ -1,4 +1,4 @@
-import { claimCredit, newRow } from "./mock";
+import { transaction, newRow } from "./mock";
 import { applyTokens, nodeStyle } from "./design-system";
 import { Picker, Feedback } from "./feedback";
 import {
@@ -455,6 +455,10 @@ function App({ spec }: { spec: PreviewSpec }) {
   const [rows, setRows] = useState(spec.rows),
     [draft, write] = useState<Row>({}),
     [query, apply] = useState<Row>({});
+  const filteredRows = React.useMemo(
+    () => rows.filter((row) => matches(row, query)),
+    [rows, query],
+  );
   const [amount, setAmount] = useState(spec.balance);
   const [busy, setBusy] = useState<"" | "query" | "submit">("");
   const [failed, setFailed] = useState(false);
@@ -497,10 +501,14 @@ function App({ spec }: { spec: PreviewSpec }) {
       done();
     }, 600);
   }
-  const [claimed, setClaimed] = useState<string[]>([]);
+  const [uses, setUses] = useState<Record<string, number>>({});
   const [wins, record] = useState<string[]>([]);
   useEffect(() => setRows(spec.rows), [JSON.stringify(spec.rows)]);
-  useEffect(() => setAmount(spec.balance), [spec.balance]);
+  useEffect(() => {
+    setAmount(spec.balance);
+    setUses({});
+    record([]);
+  }, [spec.balance]);
 
   const first =
     design.screens.find((s) => s.kind === "page") ?? design.screens[0];
@@ -583,8 +591,8 @@ function App({ spec }: { spec: PreviewSpec }) {
   function search(values: Row, target?: string) {
     if (requestTimer.current !== undefined) return;
     simulate(scenario === "nextError" ? scenario : "normal");
-    apply({ ...values });
     request("query", () => {
+      apply({ ...values });
       if (target) go(target);
       notify.success(t("查询成功"));
     });
@@ -674,6 +682,8 @@ function App({ spec }: { spec: PreviewSpec }) {
       !["navigate", "create", "save", "confirmRemove"].includes(c.action)
         ? undefined
         : flow?.to.screen);
+    const transactionKey = c?.transactionId ?? id;
+    const used = Object.hasOwn(uses, transactionKey) ? uses[transactionKey] : 0;
     function act() {
       if (requestTimer.current !== undefined || closing) return;
       const action = c?.action;
@@ -688,10 +698,8 @@ function App({ spec }: { spec: PreviewSpec }) {
       if (action === "reset") {
         write({});
         apply({});
-        setRows(spec.rows);
-        setAmount(spec.balance);
-        record([]);
-        setClaimed([]);
+        clearQuery();
+        return;
       }
       if (action === "save") {
         const invalid = spec.controls.find(
@@ -741,32 +749,41 @@ function App({ spec }: { spec: PreviewSpec }) {
         else notify.warning(t("暂无数据"));
         return;
       }
-      if (c && action === "claim") {
-        if (claimed.includes(id)) {
-          notify.info(t("已领取"));
+      if (
+        c &&
+        ["claim", "purchase", "exchange", "draw"].includes(action ?? "")
+      ) {
+        const result = transaction(
+          c,
+          amount,
+          used,
+          Math.random(),
+          spec.rewards,
+        );
+        if ("error" in result) {
+          notify.warning(
+            t(
+              result.error === "funds"
+                ? "余额不足"
+                : result.error === "stock"
+                  ? "库存不足"
+                  : action === "claim"
+                    ? "已领取"
+                    : "已达次数上限",
+            ),
+          );
           return;
         }
         request("submit", () => {
-          setClaimed((previous) => [...previous, id]);
-          setAmount((previous) => previous + claimCredit(c));
-          notify.success(c.message ?? t("已领取"));
+          setUses((old) => ({ ...old, [transactionKey]: result.uses }));
+          setAmount(result.balance);
+          if (result.record) record((old) => [result.record!, ...old]);
+          notify.success(
+            result.record ?? t(action === "claim" ? "已领取" : "成功"),
+          );
           if (target) go(target);
         });
         return;
-      }
-      if (action === "draw" || action === "exchange") {
-        const cost = c?.cost ?? 1;
-        if (amount < cost) {
-          notify.warning(t("余额不足"));
-          return;
-        }
-        setAmount(amount - cost);
-        const win =
-          spec.rewards[Math.floor(Math.random() * spec.rewards.length)] ??
-          c?.message ??
-          t("成功");
-        record([win, ...wins]);
-        notify.success(win);
       }
       if (action === "create" && target) {
         openPanel(target, []);
@@ -794,7 +811,7 @@ function App({ spec }: { spec: PreviewSpec }) {
         );
       if (target) go(target);
     }
-    const collected = c?.action === "claim" && claimed.includes(id);
+    const collected = c?.action === "claim" && used >= (c.limit ?? 1);
     const clickable =
       !collected &&
       !busy &&
@@ -807,7 +824,8 @@ function App({ spec }: { spec: PreviewSpec }) {
       width: n.width,
       height: n.height,
       borderRadius: n.type === "ellipse" ? "50%" : n.radius,
-      background: n.type === "text" || n.type === "vector" ? undefined : n.fill,
+      backgroundColor:
+        n.type === "text" || n.type === "vector" ? undefined : n.fill,
       border:
         n.stroke && n.type !== "vector"
           ? String(n.strokeWidth ?? 1) + "px solid " + n.stroke
@@ -822,6 +840,21 @@ function App({ spec }: { spec: PreviewSpec }) {
           }
         : {}),
     };
+    if (
+      spec.scene !== "op" &&
+      style.border &&
+      n.stroke &&
+      n.type !== "vector"
+    ) {
+      // An inset stroke leaves the original Figma child coordinate system intact.
+      style.border = undefined;
+      style.boxShadow = [
+        "inset 0 0 0 " + (n.strokeWidth ?? 1) + "px " + n.stroke,
+        style.boxShadow,
+      ]
+        .filter(Boolean)
+        .join(", ");
+    }
     const value = draft[field] ?? "";
     const set = (v: string | number | boolean) =>
       write({ ...draft, [field]: v });
@@ -850,7 +883,8 @@ function App({ spec }: { spec: PreviewSpec }) {
       (spec.scene === "op" && c && !["tap", "counter", "list"].includes(c.kind))
     ) {
       style.border = undefined;
-      style.background = undefined;
+      style.backgroundColor = undefined;
+      style.backgroundImage = undefined;
     }
     let content: ReactNode =
       n.type === "text" ? (
@@ -918,22 +952,26 @@ function App({ spec }: { spec: PreviewSpec }) {
           />
         );
         break;
-      case "list":
+      case "list": {
+        const items =
+          field === "wins"
+            ? wins
+            : filteredRows.map((row) =>
+                c.field
+                  ? String(row[c.field] ?? "")
+                  : Object.values(row).join("  "),
+              );
         content = (
           <div className="collection divide-y divide-slate-100 overflow-y-auto">
-            {(field === "wins"
-              ? wins
-              : rows.map((row) =>
-                  c.field
-                    ? String(row[c.field])
-                    : Object.values(row).join("  "),
-                )
-            ).map((v, i) => (
-              <div key={i}>{v}</div>
-            ))}
+            {items.length ? (
+              items.map((v, i) => <div key={i}>{v}</div>)
+            ) : (
+              <div>{t("暂无数据")}</div>
+            )}
           </div>
         );
         break;
+      }
       case "identity": {
         const row = rows.find((r) => String(r[field]) === String(value));
         content = (
@@ -990,7 +1028,45 @@ function App({ spec }: { spec: PreviewSpec }) {
           </Button>
         );
         break;
-      case "input":
+      case "input": {
+        const hint = n.children?.find(
+          (child) => child.type === "text" && !child.hidden,
+        );
+        if (spec.scene !== "op" && n.role === "input" && hint) {
+          const padding = Math.max(0, n.width - hint.x - hint.width);
+          content = (
+            <>
+              {n.children
+                ?.filter(
+                  (child) =>
+                    child.type !== "text" &&
+                    (child.role === "icon" || child.type === "vector"),
+                )
+                .map((child) => node(child, s))}
+              <input
+                className="mobile-input"
+                aria-label={label}
+                placeholder={label}
+                value={String(value)}
+                disabled={c.disabled}
+                onChange={(e) => set(e.target.value)}
+                style={
+                  {
+                    paddingLeft: hint.x,
+                    paddingRight: padding,
+                    fontSize: hint.fontSize,
+                    fontFamily: nodeStyle(hint).fontFamily,
+                    fontWeight: hint.fontWeight,
+                    letterSpacing: hint.letterSpacing,
+                    color: spec.system?.tokens.foreground ?? hint.color,
+                    "--hint-color": hint.color,
+                  } as CSSProperties
+                }
+              />
+            </>
+          );
+          break;
+        }
         content = (
           <Input
             aria-label={label}
@@ -1001,6 +1077,7 @@ function App({ spec }: { spec: PreviewSpec }) {
           />
         );
         break;
+      }
       case "number":
         content = (
           <InputNumber
@@ -1112,16 +1189,27 @@ function App({ spec }: { spec: PreviewSpec }) {
         );
         break;
       case "counter":
+        if (field === "filteredRows") {
+          const count = String(filteredRows.length);
+          content = c.label?.includes("{count}")
+            ? c.label.replace("{count}", count)
+            : count;
+          break;
+        }
         content =
-          field === "wins"
-            ? wins.join(" · ")
-            : field === "reward"
-              ? wins[0]
-              : field === "selected"
-                ? String(ids.length)
-                : field === "rows"
-                  ? String(rows.length)
-                  : String(amount);
+          field === "stock"
+            ? String(Math.max(0, (c.stock ?? 0) - used))
+            : field === "uses"
+              ? String(used)
+              : field === "wins"
+                ? wins.join(" · ")
+                : field === "reward"
+                  ? wins[0]
+                  : field === "selected"
+                    ? String(ids.length)
+                    : field === "rows"
+                      ? String(rows.length)
+                      : String(amount);
         break;
     }
     const ButtonIcon =
@@ -1144,6 +1232,56 @@ function App({ spec }: { spec: PreviewSpec }) {
     return (
       <div
         key={id}
+        ref={
+          opButton
+            ? (el) => {
+                if (!el) return;
+                const child = el.firstElementChild as HTMLElement | null;
+                const parent = el.offsetParent as HTMLElement | null;
+                if (!child || !parent) return;
+                el.style.width = n.width + "px";
+                el.style.left = n.x + "px";
+                const required = child.scrollWidth - child.clientWidth;
+                if (required <= 0) return;
+                let left = 0,
+                  right = parent.clientWidth;
+                for (const other of Array.from(
+                  parent.children,
+                ) as HTMLElement[]) {
+                  if (
+                    other === el ||
+                    !other.dataset.node ||
+                    other.offsetTop + other.offsetHeight <= n.y ||
+                    other.offsetTop >= n.y + n.height
+                  )
+                    continue;
+                  if (other.offsetLeft >= n.x + n.width)
+                    right = Math.min(right, other.offsetLeft - 4);
+                  if (other.offsetLeft + other.offsetWidth <= n.x)
+                    left = Math.max(
+                      left,
+                      other.offsetLeft + other.offsetWidth + 4,
+                    );
+                }
+                const w = Math.max(
+                  n.width,
+                  Math.min(n.width + required + 4, right - left),
+                );
+                el.style.left =
+                  Math.max(
+                    left,
+                    Math.min(
+                      right - w,
+                      n.x + n.width > parent.clientWidth / 2
+                        ? n.x + n.width - w
+                        : n.x,
+                    ),
+                  ) + "px";
+                el.style.width = w + "px";
+                el.title = label;
+              }
+            : undefined
+        }
         data-node={id}
         data-component={n.role}
         className={
@@ -1320,7 +1458,11 @@ function App({ spec }: { spec: PreviewSpec }) {
               label,
             })),
             ...(spec.scene === "op" ||
-            spec.controls.some((item) => item.action === "claim")
+            spec.controls.some((item) =>
+              ["claim", "purchase", "draw", "exchange"].includes(
+                item.action ?? "",
+              ),
+            )
               ? [{ value: "nextError", label: t("下次请求失败") }]
               : []),
           ]}

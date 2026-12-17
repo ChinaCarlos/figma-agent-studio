@@ -17,6 +17,7 @@ import type {
   SkillSourceInput,
   SkillUpload,
 } from "../../shared/src/skills.js";
+import { parseProfile } from "./quality.js";
 import { SkillRegistry, parseSkillHints } from "./skill-registry.js";
 import type { SkillStage } from "../../shared/src/skills.js";
 import { unpackSkillUpload } from "./skill-import.js";
@@ -697,6 +698,19 @@ export class SkillLibrary {
       await writeFile(temporary, content, { mode: 0o600 });
       await rename(temporary, localPath);
     }
+    const profilePath = posix.join(
+      posix.dirname(entry.path),
+      "rules/studio.json",
+    );
+    const hasProfile = path === entry.path && tree.files.includes(profilePath);
+    const profile = hasProfile
+      ? parseProfile(
+          await readFile(
+            join(this.cachePath(entry), "repo", profilePath),
+            "utf8",
+          ).catch(() => undefined),
+        )
+      : undefined;
     const binary =
       content.subarray(0, 8192).includes(0) ||
       /\.(png|jpe?g|webp|gif|pdf|zip|woff2?|ttf)$/i.test(path);
@@ -707,6 +721,11 @@ export class SkillLibrary {
       repository: entry.repository,
       revision: entry.revision,
       path,
+      ...(hasProfile
+        ? profile
+          ? { profile }
+          : { profileError: "Invalid or unavailable rules/studio.json" }
+        : {}),
       localPath,
       cacheHit,
       binary,

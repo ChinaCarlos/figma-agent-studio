@@ -266,18 +266,30 @@ export function resolveContract(
     for (const layer of change.layers ?? []) {
       const skill =
         layer.source === "skill"
-          ? run.events.find(
-              (e) =>
-                e.kind === "skill.loaded" &&
-                e.data.primary !== false &&
-                e.data.name === layer.label,
-            )?.data
+          ? [...run.events]
+              .reverse()
+              .find(
+                (e) =>
+                  e.kind === "skill.loaded" &&
+                  e.data.primary !== false &&
+                  e.data.name === layer.label,
+              )?.data
           : undefined;
       if (layer.source === "skill" && !skill)
         throw Error("Read the matching skill before citing it");
       for (const key of keys) {
         let value = layer.tokens[key];
         if (value === undefined) continue;
+        const declared = skill?.profile?.tokens?.[key];
+        if (
+          declared !== undefined &&
+          String(declared).toLowerCase() !== String(value).toLowerCase()
+        )
+          throw Error(
+            "Skill token mismatch for " +
+              key +
+              ". Use the declared value or cite its actual source.",
+          );
         if (
           next.fidelity === "wireframe" &&
           typeof value === "string" &&

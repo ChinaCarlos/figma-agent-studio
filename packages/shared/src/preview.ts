@@ -37,6 +37,7 @@ export const deliveryAction = z.enum([
   "draw",
   "claim",
   "exchange",
+  "purchase",
   "upload",
   "tabs",
   "menu",
@@ -217,6 +218,7 @@ export const control = z
         "draw",
         "claim",
         "exchange",
+        "purchase",
         "message",
         "remove",
         "reset",
@@ -248,6 +250,9 @@ export const control = z
       .array(z.enum(["add", "edit", "delete", "batch", "filter", "toggle"]))
       .optional(),
     cost: z.number().positive().optional(),
+    limit: z.number().int().positive().optional(),
+    stock: z.number().int().nonnegative().optional(),
+    transactionId: key.optional(),
     rewardAmount: z.number().positive().optional(),
     pageSize: z.number().int().min(1).max(100).optional(),
   })
@@ -287,12 +292,14 @@ export type PreviewSource = {
   title: string;
 };
 export type PreviewSnapshot = {
+  explicitStyles?: Record<string, Record<string, string | number>>;
   design: Design;
   ids?: Record<string, string>;
   source?: PreviewSource;
   images?: Record<string, string>;
 };
 export type PreviewSpec = {
+  explicitStyles?: PreviewSnapshot["explicitStyles"];
   system?: Settings;
   source?: PreviewSource;
   images?: Record<string, string>;
@@ -384,6 +391,7 @@ export function makeSpec(
     ids: snapshot.ids ?? previous?.ids ?? {},
     source: snapshot.source,
     images: snapshot.images,
+    explicitStyles: snapshot.explicitStyles,
     locale,
     theme: resolved === "op" ? (theme ?? previous?.theme) : undefined,
     scene: resolved,
@@ -405,6 +413,34 @@ export function makeSpec(
     if (bindings.has(descriptor(c)))
       throw Error("Duplicate preview control " + descriptor(c));
     bindings.add(descriptor(c));
+    if (c.rewardAmount !== undefined && c.action !== "claim")
+      throw Error("rewardAmount requires claim: " + descriptor(c));
+    if (c.action === "purchase" && c.cost === undefined)
+      throw Error("Supply purchase cost for " + descriptor(c));
+    if (c.kind === "table") {
+      const keys = new Set();
+      for (const col of c.columns ?? []) {
+        if (keys.has(col.field))
+          throw Error("Duplicate table field " + col.field);
+        keys.add(col.field);
+        if (
+          col.defaultValue !== undefined &&
+          col.options &&
+          !col.options.includes(String(col.defaultValue))
+        )
+          throw Error("Unknown column default " + col.field);
+        if (
+          col.autoIncrement &&
+          spec.rows.some(
+            (row) =>
+              row[col.field] !== undefined &&
+              (!/^\d+$/.test(String(row[col.field])) ||
+                !Number.isSafeInteger(Number(row[col.field]) + 1)),
+          )
+        )
+          throw Error("autoIncrement requires numeric IDs: " + col.field);
+      }
+    }
     if (c.target && !design.screens.some((s) => s.key === c.target))
       throw Error("Unknown target " + c.target);
     if (c.action === "navigate" && !c.target) throw Error("Missing target");
@@ -649,6 +685,7 @@ export function auditInteractions(spec: PreviewSpec) {
               "draw",
               "claim",
               "exchange",
+              "purchase",
               "confirmRemove",
               "remove",
             ].includes(c.action)) ||

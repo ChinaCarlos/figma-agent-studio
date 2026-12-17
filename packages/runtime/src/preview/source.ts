@@ -1,3 +1,4 @@
+import { readAppearance } from "../../../shared/src/readback.js";
 import { createHash } from "node:crypto";
 import {
   validateDesign,
@@ -148,6 +149,7 @@ function native(node: RawNode, assets: Map<string, string>): PreviewSnapshot {
         Math.max(0.5, Number(s.strokeWeight) || 1),
       );
     }
+    readAppearance(item, { ...s, opacity: n.opacity });
     // Group coordinates in Figma are relative to the group's containing frame.
     if (children.length)
       item.children = children.map((v) =>

@@ -4,7 +4,35 @@ import type { Tokens } from "../../shared/src/design-system";
 export function nodeStyle(n: DesignNode): CSSProperties {
   const shadow = n.shadow,
     g = n.gradient;
+  const alpha = (v: number) =>
+    Math.round(v * 255)
+      .toString(16)
+      .padStart(2, "0");
+  const ramp =
+    g?.stops
+      ?.map(
+        (s) =>
+          s.color +
+          alpha((s.opacity ?? 1) * (n.fillOpacity ?? 1)) +
+          " " +
+          s.position * 100 +
+          "%",
+      )
+      .join(", ") ??
+    (g
+      ? g.from +
+        (n.fillOpacity !== undefined ? alpha(n.fillOpacity) : "") +
+        ", " +
+        g.to +
+        (n.fillOpacity !== undefined ? alpha(n.fillOpacity) : "")
+      : "");
   return {
+    ...(n.fillOpacity !== undefined && n.fill
+      ? { backgroundColor: n.fill + alpha(n.fillOpacity) }
+      : {}),
+    ...(n.fillOpacity !== undefined && n.color
+      ? { color: n.color + alpha(n.fillOpacity) }
+      : {}),
     opacity: n.opacity,
     fontFamily: n.fontFamily
       ? '"' + n.fontFamily + '", system-ui, sans-serif'
@@ -36,6 +64,7 @@ export function nodeStyle(n: DesignNode): CSSProperties {
     ...(shadow
       ? {
           boxShadow:
+            (shadow.inset ? "inset " : "") +
             [shadow.x, shadow.y, shadow.blur, shadow.spread ?? 0]
               .map((v) => v + "px")
               .join(" ") +
@@ -50,18 +79,8 @@ export function nodeStyle(n: DesignNode): CSSProperties {
       ? {
           backgroundImage:
             g.type === "linear"
-              ? "linear-gradient(" +
-                (g.angle ?? 90) +
-                "deg, " +
-                g.from +
-                ", " +
-                g.to +
-                ")"
-              : "radial-gradient(ellipse closest-side, " +
-                g.from +
-                ", " +
-                g.to +
-                ")",
+              ? "linear-gradient(" + (g.angle ?? 90) + "deg, " + ramp + ")"
+              : "radial-gradient(ellipse closest-side, " + ramp + ")",
         }
       : {}),
   };

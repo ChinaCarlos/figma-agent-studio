@@ -1,3 +1,4 @@
+import { stamp } from "./build-id.js";
 import { build } from "esbuild";
 import { resolve } from "node:path";
 import postcss from "postcss";
@@ -7,6 +8,7 @@ export async function buildPreview(root: string) {
   await build({
     entryPoints: [resolve(root, "packages/preview-renderer/src/index.tsx")],
     bundle: true,
+    banner: { js: stamp },
     format: "iife",
     platform: "browser",
     minify: true,

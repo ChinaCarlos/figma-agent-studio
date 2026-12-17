@@ -1,4 +1,5 @@
 import { DesignSystemCard } from "./DesignSystemCard";
+import { BuildInfo, Evidence } from "./Evidence";
 import { TaskProgress } from "./TaskProgress";
 import {
   PreviewSteps,
@@ -1680,6 +1681,7 @@ function App() {
               </button>
             ))}
           </fieldset>
+          <BuildInfo state={state} />
           <UpdateSettings
             state={state.updates}
             connected={connected}
@@ -2010,6 +2012,7 @@ function RunView({
           )}
         </div>
         <TaskProgress run={run} />
+        <Evidence run={run} />
         {run.events
           .filter((e) => e.kind === "design.applied")
           .slice(-1)

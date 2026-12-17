@@ -201,6 +201,8 @@ export const visualProps = z
       .enum(["NONE", "HEIGHT", "WIDTH_AND_HEIGHT", "TRUNCATE"])
       .optional(),
     opacity: unit.optional(),
+    hidden: z.boolean().optional(),
+    fillOpacity: unit.optional(),
     corners: corners.optional(),
     shadow: z
       .object({
@@ -208,6 +210,7 @@ export const visualProps = z
         y: point,
         blur: gap,
         spread: point.optional(),
+        inset: z.boolean().optional(),
         color: hex,
         opacity: unit,
       })
@@ -216,6 +219,15 @@ export const visualProps = z
     gradient: z
       .object({
         type: z.enum(["linear", "radial"]),
+        stops: z
+          .array(
+            z
+              .object({ position: unit, color: hex, opacity: unit.optional() })
+              .strict(),
+          )
+          .min(2)
+          .max(64)
+          .optional(),
         from: hex,
         to: hex,
         angle: z.number().min(-360).max(360).optional(),

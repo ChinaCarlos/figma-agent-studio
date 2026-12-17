@@ -18,9 +18,9 @@ const fields = {
   ],
   name: ["name"],
   text: ["text"],
-  color: ["fill", "color", "gradient", "imageHash", "imageMode"],
+  color: ["fillOpacity", "fill", "color", "gradient", "imageHash", "imageMode"],
   border: ["stroke", "strokeWidth"],
-  opacity: ["opacity"],
+  opacity: ["opacity", "hidden"],
   radius: ["radius", "corners"],
   shadow: ["shadow"],
   path: ["path"],
@@ -83,7 +83,11 @@ function signature(n: SceneNode, field: Field) {
     case "name":
       return n.name;
     case "opacity":
-      return "opacity" in n ? n.opacity : null;
+      return "opacity" in n
+        ? n.visible === false
+          ? [n.opacity, false]
+          : n.opacity
+        : null;
   }
   if (n.type !== "TEXT") return null;
   switch (field) {
@@ -267,10 +271,15 @@ export function gradient(
       [c, s, (1 - c - s) / 2],
       [-s, c, (1 + s - c) / 2],
     ],
-    gradientStops: [g.from, g.to].map((v, i) => ({
-      position: i,
-      color: { ...paint(v).color, a: 1 },
-    })),
+    gradientStops:
+      g.stops?.map((stop) => ({
+        position: stop.position,
+        color: { ...paint(stop.color).color, a: stop.opacity ?? 1 },
+      })) ??
+      [g.from, g.to].map((v, i) => ({
+        position: i,
+        color: { ...paint(v).color, a: 1 },
+      })),
   };
 }
 export function layout(node: FrameNode, s: DesignNode) {

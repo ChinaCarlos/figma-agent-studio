@@ -54,6 +54,7 @@ import { PRODUCT_VERSION } from "../../shared/src/product.js";
 import { skillCommandSchema, skillSearch } from "../../shared/src/skills.js";
 import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
 import {
+  designSchema,
   READ_TOOLS,
   PROTOCOL_VERSION,
   type Session,
@@ -267,9 +268,13 @@ function save() {
     history.save();
   }, 150);
 }
+import { auditDesign } from "./quality.js";
+import { assessDelivery } from "./delivery.js";
+import { builds } from "./builds.js";
 function state(): StudioState {
   return {
     ...history.view(),
+    builds: builds(root),
     previews: previews.view(),
     codex,
     engines: engineRegistry.view(),
@@ -337,6 +342,19 @@ async function finish(status: Run["status"], message?: string) {
     approval.resolve({ accept: false });
   approvals.clear();
   await current.agent.stop().catch(() => {});
+  const delivery = assessDelivery({ ...current.run, status });
+  if (
+    (status === "completed" ||
+      (status === "failed" && delivery.reason === "provider")) &&
+    delivery.reason
+  ) {
+    status = "failed";
+    message =
+      delivery.reason === "provider"
+        ? "助手返回了套餐、额度或登录限制，请检查当前助手。"
+        : "未收到本轮要求的交付结果，请检查连接及任务记录。";
+  }
+  event(current.session, current.run, "task.delivery", delivery);
   current.run.status = status;
   if (message) current.run.error = message;
   if (active === current) active = undefined;
@@ -374,6 +392,7 @@ async function body(req: IncomingMessage) {
     : JSON.parse(bytes.toString() || "{}");
 }
 const targetSchema = z.object({
+  buildId: z.string().max(60).optional(),
   scopedEditsVersion: z.literal(1).optional(),
   selectionContextVersion: z.literal(1).optional(),
   designSystemVersion: z.literal(1).optional(),
@@ -628,7 +647,55 @@ async function startRun(input: z.infer<typeof runSchema>) {
         !hasCanvasWrite(run)
       )
         throw Error("本轮未收到 Figma 写入结果，请检查画布连接和任务记录。");
-      if (active === current && run.preview) {
+      if (
+        active === current &&
+        !current.finishing &&
+        run.project &&
+        !run.selectionReferences?.length &&
+        (run.project.source === "new" || run.project.source === "design") &&
+        hasCanvasWrite(run)
+      ) {
+        const latest = [...run.events]
+          .reverse()
+          .find(
+            (e) =>
+              e.kind === "canvas" ||
+              (e.kind === "design.audit" && e.data.source === "canvas"),
+          );
+        const system = previews.systems.current(run);
+        if (system && latest?.kind === "canvas") {
+          try {
+            const canvasTarget = await resolveTaskTarget(current.session, run);
+            if (active !== current || current.finishing) return;
+            const snapshot: import("../../shared/src/preview.js").PreviewSnapshot =
+              await bridge.request(
+                canvasTarget,
+                "studio.snapshot",
+                [],
+                { designId: run.project.designId },
+                run.id,
+              );
+            if (active !== current || current.finishing) return;
+            const audit = auditDesign(
+              snapshot.design,
+              system,
+              run,
+              "canvas",
+              snapshot.explicitStyles,
+            );
+            event(current.session, run, "design.audit", audit);
+            event(current.session, run, "canvas.checked", {
+              tool: "studio.snapshot",
+            });
+          } catch {
+            if (active !== current || current.finishing) return;
+            event(current.session, run, "status", {
+              message: "画布回读未完成，请核对实际图层。",
+            });
+          }
+        }
+      }
+      if (active === current && !current.finishing && run.preview) {
         try {
           await previews.exclusive(() =>
             previewApi.complete(current.session, run),
@@ -684,6 +751,17 @@ const server = createServer(async (req, res) => {
   }
   const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
   try {
+    const boundTask = scopes.get(tokenOf(req));
+    const clientBuild = req.headers["x-studio-build"];
+    if (
+      boundTask &&
+      typeof clientBuild === "string" &&
+      !boundTask.run.events.some((e) => e.kind === "mcp.build")
+    ) {
+      event(boundTask.session, boundTask.run, "mcp.build", {
+        id: clientBuild.slice(0, 60),
+      });
+    }
     if (path === "/preview" && req.method === "POST") {
       const scope = scopes.get(tokenOf(req));
       if (
@@ -822,6 +900,9 @@ const server = createServer(async (req, res) => {
         };
         if (scope && scopes.has(tokenOf(req)))
           event(scope.session, scope.run, "skill.loaded", {
+            ...("profile" in resource && resource.profile
+              ? { profile: resource.profile }
+              : {}),
             primary,
             id: data.id,
             name: data.name,
@@ -916,7 +997,7 @@ const server = createServer(async (req, res) => {
           scope?.session.designId ??
           params.designId ??
           "external-mcp";
-      const data = await bridge.request(
+      let data = await bridge.request(
         target,
         rpc.tool,
         rpc.nodeIds,
@@ -940,6 +1021,12 @@ const server = createServer(async (req, res) => {
       if (scope && scopes.has(token) && rpc.tool === "apply_design" && system) {
         previews.systems.commit(scope.session.id, scope.run);
         event(scope.session, scope.run, "design.applied", system);
+        const parsed = designSchema.safeParse(params.design);
+        if (parsed.success) {
+          const audit = auditDesign(parsed.data, system, scope.run, "spec");
+          event(scope.session, scope.run, "design.audit", audit);
+          data = { ...data, audit };
+        }
       }
       if (scope && scopes.has(token) && !READ_TOOLS.has(rpc.tool))
         event(scope.session, scope.run, "canvas", {

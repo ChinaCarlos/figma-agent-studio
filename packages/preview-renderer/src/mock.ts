@@ -38,3 +38,29 @@ export function newRow(
   }
   return row;
 }
+
+export function transaction(
+  c: Control,
+  amount: number,
+  uses: number,
+  random: number,
+  rewards: string[],
+) {
+  const limit = c.limit ?? (c.action === "claim" ? 1 : Infinity);
+  if (uses >= limit) return { error: "limit" } as const;
+  if (uses >= (c.stock ?? Infinity)) return { error: "stock" } as const;
+  const cost = c.action === "claim" ? 0 : (c.cost ?? 1);
+  if (cost > amount) return { error: "funds" } as const;
+  const reward = c.action === "claim" ? claimCredit(c) : 0;
+  const record =
+    (c.action === "draw"
+      ? rewards[Math.floor(random * rewards.length)]
+      : undefined) ??
+    c.message ??
+    c.label;
+  return {
+    balance: Number((amount - cost + reward).toFixed(8)),
+    record,
+    uses: uses + 1,
+  };
+}

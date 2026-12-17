@@ -55,7 +55,7 @@ export type SkillHints = Partial<
     "keywords" | "requires" | "recommends" | "conflicts" | "fallback",
     string[]
   >
-> & { stages?: SkillStage[] };
+> & { stages?: SkillStage[]; match?: string[] };
 export const skillSearch = z.object({
   query: z.string().max(500).default(""),
   stage: skillStage.optional(),

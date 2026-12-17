@@ -1,3 +1,5 @@
+import { fitButtons } from "../../../shared/src/fit";
+import { readAppearance } from "../../../shared/src/readback";
 import {
   styled,
   patchSchema,
@@ -272,13 +274,23 @@ async function renderNodes(
       node.strokes = spec.stroke ? [paint(spec.stroke)] : [];
       node.strokeWeight = spec.strokeWidth ?? (node.type === "VECTOR" ? 2 : 1);
     }
-    if (has("opacity")) node.opacity = spec.opacity ?? 1;
+    if (has("opacity")) {
+      node.opacity = spec.opacity ?? 1;
+      if (spec.hidden !== undefined || fresh) node.visible = !spec.hidden;
+    }
+    if (
+      has("color") &&
+      spec.fillOpacity !== undefined &&
+      "fills" in node &&
+      node.fills !== figma.mixed
+    )
+      node.fills = node.fills.map((p) => ({ ...p, opacity: spec.fillOpacity }));
     if (has("shadow")) {
       const sh = spec.shadow;
       node.effects = sh
         ? [
             {
-              type: "DROP_SHADOW",
+              type: sh.inset ? "INNER_SHADOW" : "DROP_SHADOW",
               visible: true,
               blendMode: "NORMAL",
               color: { ...paint(sh.color).color, a: sh.opacity },
@@ -470,23 +482,82 @@ export async function applyDesign(
 ) {
   const patch = designSchema.parse(input);
   let root = rootFor(designId);
-  const value =
-    rawTokens ?? JSON.parse(root?.getPluginData("studio.tokens") || "null");
+  const oldTokens =
+    JSON.parse(root?.getPluginData("studio.tokens") || "null") ?? undefined;
+  const value = rawTokens ?? oldTokens;
   const tokens = value ? tokenSchema.parse(value) : undefined;
   const old = readSpec(root);
   const design = mergeDesign(old, patch);
+  const font = await fonts();
+  const changed = new Set<string>();
+  const scan = (list: DesignNode[], page: string, prev?: DesignNode[]) => {
+    for (const n of list) {
+      const prior = prev?.find((v) => v.key === n.key);
+      if (n.type === "text") {
+        const before = prior && styled(prior, oldTokens);
+        const after = styled(n, tokens);
+        if (
+          !before ||
+          (
+            [
+              "width",
+              "text",
+              "fontSize",
+              "fontFamily",
+              "fontWeight",
+              "bold",
+              "letterSpacing",
+              "textFit",
+            ] as const
+          ).some((key) => before[key] !== after[key])
+        )
+          changed.add(page + "/" + n.key);
+      }
+      if (n.children) scan(n.children, page, prior?.children);
+    }
+  };
+  for (const s of design.screens)
+    scan(
+      s.children,
+      s.key,
+      old?.screens.find((o) => o.key === s.key)?.children,
+    );
+  const overflow = await fitButtons(
+    design,
+    tokens,
+    async (label) => {
+      check(runId);
+      const face = resolveFace(font.all, label, font.regular);
+      await withFontTimeout(figma.loadFontAsync(face), face.family);
+      const probe = figma.createText();
+      try {
+        probe.fontName = face;
+        probe.fontSize = label.fontSize ?? 14;
+        probe.textAutoResize = "WIDTH_AND_HEIGHT";
+        probe.letterSpacing = {
+          unit: "PIXELS",
+          value: label.letterSpacing ?? 0,
+        };
+        probe.characters = label.text ?? "";
+        return probe.width;
+      } finally {
+        probe.remove();
+      }
+    },
+    changed,
+  );
+  validateDesign(design);
   const plan = planNodes(root, old, design, tokens);
   const changes = Array.from(plan.updates, ([key, fields]) => ({
     key,
     fields,
   }));
-  if (dry) return { changes, conflicts: plan.conflicts };
+  if (dry) return { changes, conflicts: plan.conflicts, overflow };
   if (plan.conflicts.length)
     throw Error("Design conflicts: " + plan.conflicts.slice(0, 10).join(", "));
   const geometry = changes.some((x) =>
     x.fields.some((k) => ["position", "size", "layout"].includes(k)),
   );
-  const font = await fonts();
   check(runId);
   if (!root) {
     root = figma.createSection();
@@ -623,6 +694,7 @@ export async function applyDesign(
   return {
     rootId: root.id,
     changedLayers: changes.length,
+    overflow,
     fontFallbacks: [...font.warnings],
     screens: results,
     annotations: flow,
@@ -677,6 +749,7 @@ export function previewSnapshot(
       throw Error("Missing screen or duplicate screen keys in selection");
   }
   const ids: Record<string, string> = {};
+  const explicitStyles: Record<string, Record<string, string | number>> = {};
   const tokens =
     JSON.parse(root.getPluginData("studio.tokens") || "null") ?? undefined;
   const hex = (paints: readonly Paint[] | typeof figma.mixed) => {
@@ -704,8 +777,24 @@ export function previewSnapshot(
   const all = new Map(liveNodes.map((n) => [n.getPluginData(KEY), n]));
   function visit(nodes: DesignNode[], screen: string) {
     for (const n of nodes) {
-      Object.assign(n, styled(n, tokens));
       const key = screen + "/" + n.key;
+      if (n.role) {
+        const declared: Record<string, string | number> = {};
+        for (const k of [
+          "fontSize",
+          "lineHeight",
+          "fontFamily",
+          "radius",
+          "fill",
+          "color",
+          "stroke",
+        ] as const)
+          if (n[k] !== undefined) declared[k] = n[k];
+        if (n.gradient || n.imageHash)
+          declared.fill = n.gradient?.type ?? "image";
+        if (Object.keys(declared).length) explicitStyles[key] = declared;
+      }
+      Object.assign(n, styled(n, tokens));
       const live = all.get(key);
       if (!live) throw Error("Missing managed layer " + key);
       ids[screen + "/" + n.key] = live.id;
@@ -715,23 +804,35 @@ export function previewSnapshot(
         width: live.width,
         height: live.height,
       });
-      if ("opacity" in live && live.opacity !== 1) n.opacity = live.opacity;
-      if ("fills" in live) {
-        const fill = hex(live.fills);
-        if (fill) {
-          delete n.imageHash;
-          delete n.gradient;
-          if (live.type === "TEXT") n.color = fill;
-          else n.fill = fill;
-        }
-      }
-      if ("strokes" in live) {
-        const stroke = hex(live.strokes);
-        if (stroke) {
-          n.stroke = stroke;
-          if (typeof live.strokeWeight === "number")
-            n.strokeWidth = Math.min(20, Math.max(0.5, live.strokeWeight));
-        }
+      readAppearance(n, live);
+      if (live.type === "VECTOR" && live.vectorPaths.length === 1)
+        n.path = live.vectorPaths[0].data;
+      if (live.type === "FRAME") {
+        if (live.layoutMode === "NONE") delete n.layout;
+        else if (
+          live.layoutMode === "HORIZONTAL" ||
+          live.layoutMode === "VERTICAL"
+        )
+          n.layout = {
+            axis: live.layoutMode,
+            gap: Math.min(500, Math.max(0, live.itemSpacing)),
+            padding: [
+              live.paddingTop,
+              live.paddingRight,
+              live.paddingBottom,
+              live.paddingLeft,
+            ].map((x) => Math.min(500, Math.max(0, x))),
+            wrap: live.layoutWrap === "WRAP",
+            justify:
+              live.primaryAxisAlignItems === "SPACE_EVENLY" ||
+              live.primaryAxisAlignItems === "SPACE_AROUND"
+                ? "SPACE_BETWEEN"
+                : live.primaryAxisAlignItems,
+            align:
+              live.counterAxisAlignItems === "BASELINE"
+                ? "MIN"
+                : live.counterAxisAlignItems,
+          };
       }
       if (live.type === "TEXT") {
         n.text = live.characters;
@@ -753,8 +854,7 @@ export function previewSnapshot(
         if (typeof live.fontWeight === "number")
           n.bold = live.fontWeight >= 550;
       }
-      if ("cornerRadius" in live && typeof live.cornerRadius === "number")
-        n.radius = live.cornerRadius;
+
       if (n.children) visit(n.children, screen);
     }
   }
@@ -767,7 +867,7 @@ export function previewSnapshot(
     s.fill = hex(page.fills) ?? s.fill;
     visit(s.children, s.key);
   }
-  return { design, ids };
+  return { design, ids, explicitStyles };
 }
 
 // Resolve by the exact pinned node, not the current selection or the first

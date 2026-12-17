@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { encode, decode } from "msgpackr";
+import { buildId } from "../../shared/src/build.js";
 import defaultConfig from "../../../bridge.config.json";
 
 export function bridgePort(value: unknown): number {
@@ -22,6 +23,7 @@ export class BridgeClient {
       headers: {
         ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),
         "content-type": "application/msgpack",
+        "x-studio-build": buildId,
       },
       body: Buffer.from(encode(body)),
       signal: AbortSignal.timeout(150000),

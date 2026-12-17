@@ -5878,5 +5878,131 @@
     "ja": "対象レイヤーを更新",
     "ru": "Обновить нужные слои",
     "fr": "Mettre à jour les calques concernés"
+  },
+  "插件文件": {
+    "en": "Plugin files",
+    "zh-TW": "外掛檔案",
+    "ja": "プラグインファイル",
+    "ru": "Файлы плагина",
+    "fr": "Fichiers du plugin"
+  },
+  "构建信息": {
+    "en": "Builds",
+    "zh-TW": "建置資訊",
+    "ja": "ビルド情報",
+    "ru": "Сборки",
+    "fr": "Versions compilées"
+  },
+  "版本一致": {
+    "en": "Matched",
+    "zh-TW": "版本一致",
+    "ja": "一致",
+    "ru": "Совпадают",
+    "fr": "Concordance"
+  },
+  "版本不一致": {
+    "en": "Version mismatch",
+    "zh-TW": "版本不一致",
+    "ja": "バージョン不一致",
+    "ru": "Разные версии",
+    "fr": "Versions différentes"
+  },
+  "请重启本地服务并重新打开开发插件，核对构建号。": {
+    "en": "Restart the local service and reopen the development plugin to check builds.",
+    "zh-TW": "請重新啟動本機服務並重開開發外掛以核對建置編號。",
+    "ja": "サービスを再起動し開発版プラグインを開き直してください。",
+    "ru": "Перезапустите службу и откройте плагин разработки для проверки сборок.",
+    "fr": "Redémarrez le service et rouvrez le plugin de développement."
+  },
+  "部分完成": {
+    "en": "Partially delivered",
+    "zh-TW": "部分完成",
+    "ja": "一部完了",
+    "ru": "Частично выполнено",
+    "fr": "Livraison partielle"
+  },
+  "待确认": {
+    "en": "Needs clarification",
+    "zh-TW": "待確認",
+    "ja": "確認待ち",
+    "ru": "Нужно уточнение",
+    "fr": "À préciser"
+  },
+  "已交付": {
+    "en": "Delivered",
+    "zh-TW": "已交付",
+    "ja": "作成済み",
+    "ru": "Выполнено",
+    "fr": "Livré"
+  },
+  "交付检查": {
+    "en": "Delivery check",
+    "zh-TW": "交付檢查",
+    "ja": "成果の確認",
+    "ru": "Проверка результата",
+    "fr": "Vérification du résultat"
+  },
+  "组件角色": {
+    "en": "Component roles",
+    "zh-TW": "元件角色",
+    "ja": "コンポーネントの役割",
+    "ru": "Роли компонентов",
+    "fr": "Rôles des composants"
+  },
+  "显式覆盖": {
+    "en": "Explicit overrides",
+    "zh-TW": "明確覆寫",
+    "ja": "上書き",
+    "ru": "Переопределения",
+    "fr": "Surcharges"
+  },
+  "规范来源": {
+    "en": "Applied skill sources",
+    "zh-TW": "規範來源",
+    "ja": "適用したスキル",
+    "ru": "Использованные навыки",
+    "fr": "Compétences appliquées"
+  },
+  "库存不足": {
+    "en": "Out of stock",
+    "zh-TW": "庫存不足",
+    "ja": "在庫不足",
+    "ru": "Нет в наличии",
+    "fr": "Stock épuisé"
+  },
+  "已达次数上限": {
+    "en": "Limit reached",
+    "zh-TW": "已達次數上限",
+    "ja": "上限に達しました",
+    "ru": "Достигнут лимит",
+    "fr": "Limite atteinte"
+  },
+  "购买": {
+    "en": "Purchase",
+    "zh-TW": "購買",
+    "ja": "購入",
+    "ru": "Купить",
+    "fr": "Acheter"
+  },
+  "助手返回了套餐、额度或登录限制，请检查当前助手。": {
+    "en": "Check the assistant’s plan, quota or sign-in status.",
+    "zh-TW": "請檢查助手方案、額度或登入狀態。",
+    "ja": "プラン、利用枠、ログインを確認してください。",
+    "ru": "Проверьте тариф, лимит или вход в систему.",
+    "fr": "Vérifiez le forfait, le quota ou la connexion."
+  },
+  "未收到本轮要求的交付结果，请检查连接及任务记录。": {
+    "en": "No requested output was received. Check the connection and task log.",
+    "zh-TW": "未收到要求的結果，請檢查連線和任務記錄。",
+    "ja": "成果がありません。接続と履歴を確認してください。",
+    "ru": "Нет результата. Проверьте соединение и журнал.",
+    "fr": "Aucun résultat. Vérifiez la connexion et le journal."
+  },
+  "画布回读未完成，请核对实际图层。": {
+    "en": "Canvas readback incomplete. Check the actual layers.",
+    "zh-TW": "畫布回讀未完成，請核對實際圖層。",
+    "ja": "キャンバスの読み取りが未完了です。レイヤーを確認してください。",
+    "ru": "Не удалось прочитать холст. Проверьте слои.",
+    "fr": "Lecture du canevas incomplète. Vérifiez les calques."
   }
 }

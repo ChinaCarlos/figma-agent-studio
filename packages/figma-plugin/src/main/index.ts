@@ -1,3 +1,4 @@
+import { buildId } from "../../../shared/src/build";
 import { windowSettingsSchema } from "../../../shared/src/settings";
 import { assertManagedEdit } from "./managed-edits";
 import { captureSelection } from "./selection-context";
@@ -31,6 +32,7 @@ function postToUI(message: Record<string, unknown>) {
 }
 function context() {
   return {
+    buildId,
     scopedEditsVersion: 1,
     selectionContextVersion: 1,
     designSystemVersion: 1,

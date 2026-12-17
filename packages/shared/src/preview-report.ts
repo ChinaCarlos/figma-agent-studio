@@ -62,6 +62,7 @@ const indicators: Partial<Record<Action, RegExp>> = {
   close: /取消|关闭弹窗|\bcancel\b/i,
   edit: /编辑记录|编辑会员/i,
   delete: /删除|移除记录|\bdelete\b/i,
+  purchase: /购买|購買|purchase/i,
   draw: /抽奖|抽獎/,
   claim: /领取|領取/,
   exchange: /兑换|兌換/,
