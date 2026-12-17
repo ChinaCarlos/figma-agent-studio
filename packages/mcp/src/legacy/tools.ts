@@ -122,116 +122,119 @@ export function registerTools(
   server: McpServer,
   node: Node,
   port: number,
+  allow: (tool: string) => boolean = () => true,
 ): void {
-  server.registerTool(
-    "list_files",
-    {
-      annotations: figmaToolAnnotations("list_files"),
-      description:
-        "List Figma files currently connected via the plugin bridge.",
-      inputSchema: z.object({}),
-    },
-    async () => {
-      const files = await node.listFiles();
-      return textResult(files);
-    },
-  );
+  if (allow("list_files"))
+    server.registerTool(
+      "list_files",
+      {
+        annotations: figmaToolAnnotations("list_files"),
+        description:
+          "List Figma files currently connected via the plugin bridge.",
+        inputSchema: z.object({}),
+      },
+      async () => {
+        const files = await node.listFiles();
+        return textResult(files);
+      },
+    );
 
-  server.registerTool(
-    "save_screenshots",
-    {
-      annotations: figmaToolAnnotations("save_screenshots"),
-      description:
-        "Export screenshots/slices to the local filesystem. PNG defaults to TinyPNG-style compression (compress=true). Use scale=3 for slice assets matching the plugin export; default scale is 2.",
-      inputSchema: schemas.saveScreenshotsSchema,
-    },
-    async (args) => {
-      const outDir = args.path ?? join(process.cwd(), "screenshots");
-      await mkdir(outDir, { recursive: true });
-      const format = args.format ?? "PNG";
-      const scale = args.scale ?? 2;
-      const clip = args.clip === true;
-      const compress =
-        args.compress !== undefined ? args.compress : format === "PNG";
+  if (allow("save_screenshots"))
+    server.registerTool(
+      "save_screenshots",
+      {
+        annotations: figmaToolAnnotations("save_screenshots"),
+        description:
+          "Export screenshots/slices to the local filesystem. PNG defaults to TinyPNG-style compression (compress=true). Use scale=3 for slice assets matching the plugin export; default scale is 2.",
+        inputSchema: schemas.saveScreenshotsSchema,
+      },
+      async (args) => {
+        const outDir = args.path ?? join(process.cwd(), "screenshots");
+        await mkdir(outDir, { recursive: true });
+        const format = args.format ?? "PNG";
+        const scale = args.scale ?? 2;
+        const clip = args.clip === true;
+        const compress =
+          args.compress !== undefined ? args.compress : format === "PNG";
 
-      const screenshots = await forwardTool(node, "get_screenshot", {
-        fileKey: args.fileKey,
-        nodeIds: args.nodeIds,
-        format,
-        scale,
-        clip,
-      });
-
-      const entries = normalizeScreenshotEntries(screenshots);
-      if (entries.length === 0) {
-        return textResult({
-          saved: [],
-          count: 0,
-          directory: outDir,
-          error: "No screenshot data returned from plugin",
-        });
-      }
-
-      const ext = format.toLowerCase();
-      const files: Array<Record<string, unknown>> = [];
-      const saved: string[] = [];
-
-      for (const entry of entries) {
-        const rawBuffer = toPngBuffer(entry.data);
-        const before = rawBuffer.length;
-        let fileBuffer: Buffer = rawBuffer;
-        let compressed = false;
-        let compressionMode: string | undefined;
-        let compressionNote: string | undefined;
-        let after = before;
-
-        if (compress && format === "PNG") {
-          const result = compressPngLossless(rawBuffer);
-          fileBuffer = Buffer.from(result.bytes);
-          after = result.after;
-          compressed = result.mode === "compressed";
-          compressionMode = result.mode;
-          compressionNote = result.note;
-        }
-
-        const safeId = entry.nodeId.replace(/[^a-zA-Z0-9:_-]/g, "_");
-        const filePath = join(outDir, `${safeId}.${ext}`);
-        await writeFile(filePath, fileBuffer);
-        saved.push(filePath);
-
-        const savedPct =
-          format === "PNG" && compress ? calcPngSavedPct(before, after) : 0;
-        files.push({
-          nodeId: entry.nodeId,
-          path: filePath,
+        const screenshots = await forwardTool(node, "get_screenshot", {
+          fileKey: args.fileKey,
+          nodeIds: args.nodeIds,
           format,
           scale,
-          bytesBefore: before,
-          bytesAfter: after,
-          savedPct,
-          compressed,
-          compressionMode,
-          compressionNote,
-          summary:
-            format === "PNG" && compress
-              ? compressed
-                ? `${(before / 1024).toFixed(1)} KB → ${(after / 1024).toFixed(1)} KB（节省 ${savedPct}%${compressionNote ? ` · ${compressionNote}` : ""}）`
-                : `${(after / 1024).toFixed(1)} KB · 未压缩（${compressionNote || compressionMode || "保留原图"}）`
-              : `${(after / 1024).toFixed(1)} KB · ${format}`,
+          clip,
         });
-      }
 
-      return textResult({
-        saved,
-        files,
-        count: saved.length,
-        directory: outDir,
-        format,
-        scale,
-        compress,
-      });
-    },
-  );
+        const entries = normalizeScreenshotEntries(screenshots);
+        if (entries.length === 0) {
+          return textResult({
+            saved: [],
+            count: 0,
+            directory: outDir,
+            error: "No screenshot data returned from plugin",
+          });
+        }
+
+        const ext = format.toLowerCase();
+        const files: Array<Record<string, unknown>> = [];
+        const saved: string[] = [];
+
+        for (const entry of entries) {
+          const rawBuffer = toPngBuffer(entry.data);
+          const before = rawBuffer.length;
+          let fileBuffer: Buffer = rawBuffer;
+          let compressed = false;
+          let compressionMode: string | undefined;
+          let compressionNote: string | undefined;
+          let after = before;
+
+          if (compress && format === "PNG") {
+            const result = compressPngLossless(rawBuffer);
+            fileBuffer = Buffer.from(result.bytes);
+            after = result.after;
+            compressed = result.mode === "compressed";
+            compressionMode = result.mode;
+            compressionNote = result.note;
+          }
+
+          const safeId = entry.nodeId.replace(/[^a-zA-Z0-9:_-]/g, "_");
+          const filePath = join(outDir, `${safeId}.${ext}`);
+          await writeFile(filePath, fileBuffer);
+          saved.push(filePath);
+
+          const savedPct =
+            format === "PNG" && compress ? calcPngSavedPct(before, after) : 0;
+          files.push({
+            nodeId: entry.nodeId,
+            path: filePath,
+            format,
+            scale,
+            bytesBefore: before,
+            bytesAfter: after,
+            savedPct,
+            compressed,
+            compressionMode,
+            compressionNote,
+            summary:
+              format === "PNG" && compress
+                ? compressed
+                  ? `${(before / 1024).toFixed(1)} KB → ${(after / 1024).toFixed(1)} KB（节省 ${savedPct}%${compressionNote ? ` · ${compressionNote}` : ""}）`
+                  : `${(after / 1024).toFixed(1)} KB · 未压缩（${compressionNote || compressionMode || "保留原图"}）`
+                : `${(after / 1024).toFixed(1)} KB · ${format}`,
+          });
+        }
+
+        return textResult({
+          saved,
+          files,
+          count: saved.length,
+          directory: outDir,
+          format,
+          scale,
+          compress,
+        });
+      },
+    );
 
   const bridgeTools: Array<{
     name: string;
@@ -420,6 +423,7 @@ export function registerTools(
   ];
 
   for (const tool of bridgeTools) {
+    if (!allow(tool.name)) continue;
     server.registerTool(
       tool.name,
       {

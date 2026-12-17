@@ -194,6 +194,7 @@ export function mergeDesign(previous: Design | null, patch: Design): Design {
   });
 }
 export type Target = {
+  preflightVersion?: 1;
   buildId?: string;
   designSystemVersion?: 1;
   scopedEditsVersion?: 1;

@@ -33,6 +33,7 @@ export class CodexAgent {
       port: number;
       token: string;
       skills?: SkillSession;
+      session?: import("../../shared/src/index.js").Session;
       run?: import("../../shared/src/index.js").Run;
       binary?: string;
       maintenance?: boolean;

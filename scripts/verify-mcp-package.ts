@@ -155,6 +155,10 @@ try {
   const catalog = (await client.listTools()).tools;
   for (const name of [
     "list_files",
+    "get_capabilities",
+    "get_tool_guide",
+    "validate_design",
+    "patch_design_draft",
     "apply_design",
     "read_design",
     "refresh_annotations",

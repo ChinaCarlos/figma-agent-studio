@@ -102,3 +102,62 @@ export function Evidence({ run }: { run: Run }) {
     </details>
   );
 }
+
+const fixLabels: Record<string, string> = {
+  TITLE: "转换画板名称",
+  KIND: "转换画板类型",
+  COLOR: "规范颜色格式",
+  STOP_START: "补齐渐变起点",
+  STOP_END: "补齐渐变终点",
+};
+export function PreflightEvidence({ run }: { run: Run }) {
+  const checks = run.events
+    .filter((e) => e.kind === "design.preflight")
+    .map((e) => e.data);
+  const last = checks.at(-1);
+  if (!last) return null;
+  const fixes = checks.flatMap((c) => c.fixes);
+  return (
+    <details className="loaded-skills task-progress design-check">
+      <summary>
+        <span
+          className={
+            !last.valid
+              ? run.status === "failed"
+                ? "run-error"
+                : "tool-pending"
+              : last.warnings.length
+                ? "tool-notice"
+                : "tool-fixed"
+          }
+        >
+          {last.valid ? t("预检通过") : t("待修正 {0} 项", last.errors.length)}
+          {fixes.length > 0 && " · " + t("已自动修正 {0} 项", fixes.length)}
+          {last.warnings.length > 0 &&
+            " · " + t("提醒 {0} 项", last.warnings.length)}
+        </span>
+      </summary>
+      <div>
+        {fixes.map((f, i) => (
+          <p key={i}>
+            {t(fixLabels[f.code] ?? f.code)} · {f.path}
+          </p>
+        ))}
+        {checks.some((c) => c.errors.length || c.warnings.length) && (
+          <details className="command-log">
+            <summary>{t("查看技术详情")}</summary>
+            {checks.map((c, i) => (
+              <div key={i}>
+                {[...c.errors, ...c.warnings].map((e, j) => (
+                  <p key={j}>
+                    #{i + 1} · {e.code} · {e.path} · {e.suggestion}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </details>
+        )}
+      </div>
+    </details>
+  );
+}

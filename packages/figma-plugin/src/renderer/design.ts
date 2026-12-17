@@ -478,7 +478,8 @@ export async function applyDesign(
   input: unknown,
   runId?: string,
   rawTokens?: unknown,
-  dry = false,
+  dry: boolean | "preflight" = false,
+  expectedBase?: string,
 ) {
   const patch = designSchema.parse(input);
   let root = rootFor(designId);
@@ -486,6 +487,15 @@ export async function applyDesign(
     JSON.parse(root?.getPluginData("studio.tokens") || "null") ?? undefined;
   const value = rawTokens ?? oldTokens;
   const tokens = value ? tokenSchema.parse(value) : undefined;
+  const currentBase = () =>
+    JSON.stringify([
+      root?.id,
+      root?.getPluginData(SPEC),
+      root?.getPluginData("studio.tokens"),
+    ]);
+  const original = currentBase();
+  if (expectedBase !== undefined && original !== expectedBase)
+    throw Error("Stale canvas draft. Read and validate again.");
   const old = readSpec(root);
   const design = mergeDesign(old, patch);
   const font = await fonts();
@@ -552,7 +562,30 @@ export async function applyDesign(
     key,
     fields,
   }));
-  if (dry) return { changes, conflicts: plan.conflicts, overflow };
+  if (currentBase() !== original || rootFor(designId)?.id !== root?.id)
+    throw Error("Design changed during preflight. Read and validate again.");
+  if (dry) {
+    const substitutions = new Set<string>();
+    function checkFonts(list: DesignNode[]) {
+      for (const item of list) {
+        if (item.type === "text") {
+          const request = styled(item, tokens);
+          const face = resolveFace(font.all, request, font.regular);
+          if (request.fontFamily && face.family !== request.fontFamily)
+            substitutions.add(request.fontFamily + " → " + face.family);
+        }
+        if (item.children) checkFonts(item.children);
+      }
+    }
+    for (const screen of design.screens) checkFonts(screen.children);
+    return {
+      changes,
+      conflicts: plan.conflicts,
+      overflow,
+      substitutions: [...substitutions],
+      ...(dry === "preflight" ? { base: original } : {}),
+    };
+  }
   if (plan.conflicts.length)
     throw Error("Design conflicts: " + plan.conflicts.slice(0, 10).join(", "));
   const geometry = changes.some((x) =>

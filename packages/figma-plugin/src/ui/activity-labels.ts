@@ -2,6 +2,10 @@ import { t } from "./i18n";
 import type { PreviewReport } from "../../../shared/src/preview-report";
 
 const labels: Record<string, string> = {
+  get_capabilities: "检查可用能力",
+  get_tool_guide: "查询工具用法",
+  validate_design: "预检设计稿",
+  patch_design_draft: "修正设计草稿",
   get_design_contract: "读取项目设计规范",
   update_design_contract: "调整项目设计规范",
   inspect_design_styles: "统计画面样式",

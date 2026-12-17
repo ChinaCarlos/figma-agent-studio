@@ -2958,3 +2958,8 @@ html[data-theme="light"] .sidebar {
   line-height: 1.65;
   color: var(--muted);
 }
+.tool-fixed {color: #138458;}
+.tool-pending {color: #d46615;}
+.tool-notice {color: #a47a08;}
+.tool-details, .design-check p {overflow-wrap:anywhere;}
+.tool-details pre {color:var(--text);white-space:pre-wrap;}

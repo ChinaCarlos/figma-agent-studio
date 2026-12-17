@@ -193,7 +193,7 @@ export function createPreviewApi(
           ? ""
           : pinned
             ? "Inspect the pinned nodes. Only change their properties within the attached scope. Verify with readback before preview."
-            : "Use apply_design in the bound project. Inspect read_design and screenshots to verify your work. For existing projects read before editing.";
+            : "Use validate_design then apply_design with the latest valid draftId in the bound project. Inspect read_design and screenshots to verify your work. For existing projects read before editing.";
       return {
         designSystem: {
           ...settingsOf(contract),

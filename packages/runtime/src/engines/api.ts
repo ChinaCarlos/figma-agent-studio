@@ -1,3 +1,7 @@
+import {
+  discoveryTools,
+  preflightTools,
+} from "../../../shared/src/tool-contracts.js";
 import { previewTools } from "../../../shared/src/preview.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -18,6 +22,7 @@ import type { AgentEngine, EngineContext, EngineTurn } from "./types.js";
 import type { ApiAssistantStore } from "../api-assistants.js";
 
 const skillTools = new Set([
+  ...discoveryTools,
   "search_design_skills",
   "read_design_skill",
   "search_ui_ux_pro_max",
@@ -25,6 +30,7 @@ const skillTools = new Set([
 const coreTools = new Set([
   ...skillTools,
   ...previewTools,
+  ...preflightTools,
   "get_selection",
   "get_node",
   "get_screenshot",

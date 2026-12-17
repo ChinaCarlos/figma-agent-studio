@@ -10,7 +10,17 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod/v3";
 import { registerTools } from "./legacy/tools.js";
 import { createClient } from "./client.js";
-import { designSchema } from "../../shared/src/index.js";
+import { READ_TOOLS } from "../../shared/src/index.js";
+import { MANAGED_NODE_EDIT_TOOLS } from "../../shared/src/design-edits.js";
+import { randomUUID } from "node:crypto";
+import {
+  validateInput,
+  applyInput,
+  patchInput,
+  guideInput,
+  guideFor,
+  skillRead,
+} from "../../shared/src/tool-contracts.js";
 import { figmaToolAnnotations } from "./tool-annotations.js";
 import { patternSearchSchema } from "../../shared/src/design-patterns.js";
 import metadata from "../package.json";
@@ -20,64 +30,166 @@ const server = new McpServer({
   name: metadata.name,
   version: metadata.version,
 });
-registerTools(server, client, client.port);
+const access =
+  process.env.FIGMA_STUDIO_TASK_TOKEN && process.env.FIGMA_STUDIO_ACCESS
+    ? JSON.parse(process.env.FIGMA_STUDIO_ACCESS)
+    : undefined;
+const owner = randomUUID();
+const managed = access?.managed ?? true;
+registerTools(
+  server,
+  client,
+  client.port,
+  (name) =>
+    !access ||
+    (access.read &&
+      (name === "list_files" ||
+        READ_TOOLS.has(name) ||
+        (access.edit &&
+          (!access.pinned || MANAGED_NODE_EDIT_TOOLS.has(name))))),
+);
 const result = (data: any) => ({
   content: [{ type: "text" as const, text: JSON.stringify(data) }],
 });
+const readonly = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  openWorldHint: false,
+};
 server.registerTool(
-  "apply_design",
+  "get_tool_guide",
   {
-    annotations: figmaToolAnnotations("apply_design"),
     description:
-      "Assign semantic role, variant and state when supported. Omit token-bound literal colors and text styles. Use stable keys and complete screen trees. Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Node keys must be unique across ALL descendants of each screen, not only siblings; prefix repeated component parts. fontSize must be 8–160 and strokeWidth 0.5–20 canvas pixels; simplify miniature decoration instead of scaling below these bounds. Omit stroke fields for no border. All colors must be six-digit #RRGGBB; for alpha use set_node_properties.opacity (0–1) on the created node, never append alpha to hex. Both the patch and complete merged design must fit 70,000 UTF-8 bytes. Routes avoid screen interiors; presentation=reference creates paired labels for returns or dense flows. Returns actual node IDs, reference counts and routing warnings. Annotation groups are locked separately. Vector nodes support editable icon paths.",
-    inputSchema: {
-      design: designSchema,
-      fileKey: z.string().optional(),
-      designId: z.string().optional(),
-    },
+      "Query compact tool examples, required fields, restrictions and alternatives. Topics: screen, node, gradient, image, flow, draft, skill.",
+    annotations: readonly,
+    inputSchema: guideInput.shape,
   },
-  async ({ design, fileKey, designId }) =>
-    result(
-      await client.send(
-        "apply_design",
-        undefined,
-        { design, designId },
-        fileKey,
-      ),
-    ),
+  async ({ tool, topics }) => {
+    const schemas: Record<string, z.AnyZodObject> = {
+      apply_design: applyInput,
+      validate_design: validateInput,
+      patch_design_draft: patchInput,
+      read_design_skill: skillRead,
+      search_design_skills: skillSearch,
+      begin_design_task: taskPlan,
+      update_design_contract: contractUpdate,
+      preview_design_changes: patchSchema,
+      apply_design_patch: patchSchema,
+      validate_preview: previewPatch,
+      create_preview: previewPatch,
+      update_preview: previewPatch.extend({ base: z.number().int() }),
+    };
+    const schema = Object.hasOwn(schemas, tool) ? schemas[tool] : undefined;
+    return result({
+      ...guideFor(tool, topics),
+      ...(schema
+        ? {
+            fields: Object.keys(schema.shape),
+            required: Object.keys(schema.shape).filter(
+              (k) => !schema.shape[k].isOptional(),
+            ),
+          }
+        : {
+            note: "Consult this tool's published inputSchema in tools/list. Check get_capabilities before calling.",
+          }),
+    });
+  },
 );
-for (const tool of ["read_design", "refresh_annotations"])
-  server.registerTool(
+server.registerTool(
+  "get_capabilities",
+  {
+    description:
+      "Read current canvas, draft and HTML access. Recheck after binding or reconnecting.",
+    annotations: readonly,
+    inputSchema: { fileKey: z.string().optional() },
+  },
+  async (input) => result(await client.rpc("/capabilities", input)),
+);
+async function designCall(
+  tool: string,
+  { fileKey, ...params }: Record<string, any>,
+) {
+  const data = await client.send(
     tool,
+    [],
+    { ...params, draftOwner: owner },
+    fileKey,
+  );
+  return {
+    ...result(data),
+    ...(tool === "apply_design" && data?.valid === false
+      ? { isError: true }
+      : {}),
+  };
+}
+if (managed) {
+  server.registerTool(
+    "validate_design",
     {
-      annotations: figmaToolAnnotations(tool),
       description:
-        tool === "read_design"
-          ? "Read this session design specification and live generated node positions."
-          : "Re-route the existing static flow annotations after moving screens.",
+        "Dry-run the full design before writing. Returns valid, fixes, warnings, errors and a temporary draftId. Screen keys need title and children, not name or role. No canvas commit.",
+      annotations: readonly,
+      inputSchema: validateInput.shape,
+    },
+    (input) => designCall("validate_design", input),
+  );
+  server.registerTool(
+    "patch_design_draft",
+    {
+      description:
+        "Repair the current draft with relative paths, e.g. screens[0].title. Returns a replacement draftId, validation and remaining issues. Does not write to Figma.",
+      annotations: readonly,
+      inputSchema: patchInput.shape,
+    },
+    (input) => designCall("patch_design_draft", input),
+  );
+  server.registerTool(
+    "apply_design",
+    {
+      annotations: figmaToolAnnotations("apply_design"),
+      description:
+        "Prefer a valid draftId from validate_design, or supply design directly, never both. Use screen.title and screen.kind. Assign semantic role, variant and state to child nodes. Omit token-bound literal colors and text styles. Use stable keys and complete screen trees. Create or update editable screens and static flow arrows in one shared section. Stable keys merge existing screens. Node keys must be unique across ALL descendants of each screen, not only siblings; prefix repeated component parts. fontSize must be 8–160 and strokeWidth 0.5–20 canvas pixels; simplify miniature decoration instead of scaling below these bounds. Omit stroke fields for no border. All colors must be six-digit #RRGGBB; for alpha use set_node_properties.opacity (0–1) on the created node, never append alpha to hex. Both the patch and complete merged design must fit 70,000 UTF-8 bytes. Routes avoid screen interiors; presentation=reference creates paired labels for returns or dense flows. Returns actual node IDs, reference counts and routing warnings. Annotation groups are locked separately. Vector nodes support editable icon paths.",
+      inputSchema: applyInput.shape,
+    },
+    (input) => designCall("apply_design", input),
+  );
+}
+for (const tool of ["read_design", "refresh_annotations"])
+  if (managed || (tool === "read_design" && access?.read && !access.pinned))
+    server.registerTool(
+      tool,
+      {
+        annotations: figmaToolAnnotations(tool),
+        description:
+          tool === "read_design"
+            ? "Read this session design specification and live generated node positions."
+            : "Re-route the existing static flow annotations after moving screens.",
+        inputSchema: {
+          fileKey: z.string().optional(),
+          designId: z.string().optional(),
+        },
+      },
+      async ({ fileKey, designId }) =>
+        result(await client.send(tool, undefined, { designId }, fileKey)),
+    );
+if (!access || (access.edit && !access.pinned))
+  server.registerTool(
+    "set_node_locked",
+    {
+      annotations: figmaToolAnnotations("set_node_locked"),
+      description:
+        "Lock or unlock the specified annotation nodes; never lock the prototype parent.",
       inputSchema: {
+        nodeIds: z.array(z.string()).min(1),
+        locked: z.boolean(),
         fileKey: z.string().optional(),
-        designId: z.string().optional(),
       },
     },
-    async ({ fileKey, designId }) =>
-      result(await client.send(tool, undefined, { designId }, fileKey)),
+    async ({ nodeIds, locked, fileKey }) =>
+      result(
+        await client.send("set_node_locked", nodeIds, { locked }, fileKey),
+      ),
   );
-server.registerTool(
-  "set_node_locked",
-  {
-    annotations: figmaToolAnnotations("set_node_locked"),
-    description:
-      "Lock or unlock the specified annotation nodes; never lock the prototype parent.",
-    inputSchema: {
-      nodeIds: z.array(z.string()).min(1),
-      locked: z.boolean(),
-      fileKey: z.string().optional(),
-    },
-  },
-  async ({ nodeIds, locked, fileKey }) =>
-    result(await client.send("set_node_locked", nodeIds, { locked }, fileKey)),
-);
 server.registerTool(
   "search_design_skills",
   {
@@ -103,8 +215,8 @@ server.registerTool(
       openWorldHint: true,
     },
     description:
-      "Read a skill selected by search_design_skills. Local imports use already installed files; GitHub sources download and cache the complete directory and license at the pinned revision. Returns instructions, file list and local path. Optionally read a supporting file via its package/repository-relative path in the same revision. Does not execute scripts or install dependencies.",
-    inputSchema: { id: z.string(), path: z.string().optional() },
+      "Supply one unique enabled name or exact id returned by search_design_skills. Resolve ambiguity by candidate id. Local imports use already installed files; GitHub sources download and cache the complete directory and license at the pinned revision. Returns instructions, file list and local path. Optionally read a supporting file via its package/repository-relative path in the same revision. Does not execute scripts or install dependencies.",
+    inputSchema: skillRead.shape,
   },
   async (input) => result(await client.rpc("/skills/read", input)),
 );
@@ -135,6 +247,38 @@ if (
   process.env.FIGMA_STUDIO_PREVIEW === "1"
 ) {
   for (const name of previewTools) {
+    if (
+      !managed &&
+      ["preview_design_changes", "apply_design_patch"].includes(name)
+    )
+      continue;
+    if (
+      access &&
+      !access.read &&
+      [
+        "inspect_preview_source",
+        "read_preview_source",
+        "sync_preview_from_figma",
+        "create_preview_from_selection",
+        "create_preview",
+      ].includes(name)
+    )
+      continue;
+    if (
+      access &&
+      !access.html &&
+      ![
+        "begin_design_task",
+        "get_preview_status",
+        "get_design_contract",
+        "inspect_design_styles",
+        "update_design_contract",
+        "get_component_specs",
+        "preview_design_changes",
+        "apply_design_patch",
+      ].includes(name)
+    )
+      continue;
     const write = [
       "create_preview_from_selection",
       "create_preview",

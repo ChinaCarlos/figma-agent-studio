@@ -1,5 +1,5 @@
 import { DesignSystemCard } from "./DesignSystemCard";
-import { BuildInfo, Evidence } from "./Evidence";
+import { BuildInfo, Evidence, PreflightEvidence } from "./Evidence";
 import { TaskProgress } from "./TaskProgress";
 import {
   PreviewSteps,
@@ -1961,7 +1961,23 @@ function RunView({
     return {
       messages: [...messages.values()],
       thoughts: [...thoughts.values()],
-      activities: [...activities.values()],
+      activities: [...activities.values()].map((a, index, list) => {
+        if (a.status !== "failed" || !a.tool || a.type === "commandExecution")
+          return a;
+        const retry = list
+          .slice(index + 1)
+          .reverse()
+          .find((v: any) => v.tool === a.tool && v.itemId !== a.itemId);
+        return {
+          ...a,
+          retry:
+            retry?.status === "completed"
+              ? "returned"
+              : retry?.status === "inProgress"
+                ? "retrying"
+                : undefined,
+        };
+      }),
       outputs,
       toolProgress,
       loadedSkills: [...loadedSkills.values()],
@@ -2012,6 +2028,7 @@ function RunView({
           )}
         </div>
         <TaskProgress run={run} />
+        <PreflightEvidence run={run} />
         <Evidence run={run} />
         {run.events
           .filter((e) => e.kind === "design.applied")
@@ -2089,7 +2106,11 @@ function RunView({
             {derived.activities.map((a) => (
               <div className="activity-record" key={a.itemId}>
                 <div className="activity">
-                  {a.status === "inProgress" ? (
+                  {a.retry === "returned" ? (
+                    <Check className="tool-fixed" size={13} />
+                  ) : a.retry === "retrying" ? (
+                    <LoaderCircle className="spin tool-pending" size={13} />
+                  ) : a.status === "inProgress" ? (
                     <LoaderCircle size={13} className="spin" />
                   ) : a.status === "failed" ? (
                     <CircleAlert size={13} />
@@ -2109,11 +2130,15 @@ function RunView({
                       (a.durationMs < 1000
                         ? a.durationMs + " ms"
                         : (a.durationMs / 1000).toFixed(1) + " s")}{" "}
-                    {a.status === "inProgress"
-                      ? t("执行中")
-                      : a.status === "failed"
-                        ? t("失败")
-                        : t("已返回")}
+                    {a.retry === "returned"
+                      ? t("后续调用成功")
+                      : a.retry === "retrying"
+                        ? t("正在重试")
+                        : a.status === "inProgress"
+                          ? t("执行中")
+                          : a.status === "failed"
+                            ? t("失败")
+                            : t("已返回")}
                   </small>
                 </div>
                 {derived.toolProgress.get(a.itemId) && (
@@ -2137,11 +2162,25 @@ function RunView({
                   </details>
                 )}
                 {a.error && (
-                  <p className="run-error">
-                    {typeof a.error === "string"
-                      ? a.error
-                      : a.error.message || t("工具执行失败")}
-                  </p>
+                  <details
+                    className={
+                      "command-log tool-details " +
+                      (a.retry === "returned"
+                        ? "tool-fixed"
+                        : busy || a.retry === "retrying"
+                          ? "tool-pending"
+                          : run.status === "failed"
+                            ? "run-error"
+                            : "tool-notice")
+                    }
+                  >
+                    <summary>{t("查看技术详情")}</summary>
+                    <pre>
+                      {typeof a.error === "string"
+                        ? a.error
+                        : a.error.message || t("工具执行失败")}
+                    </pre>
+                  </details>
                 )}
               </div>
             ))}

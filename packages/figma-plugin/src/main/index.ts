@@ -36,6 +36,7 @@ function context() {
     scopedEditsVersion: 1,
     selectionContextVersion: 1,
     designSystemVersion: 1,
+    preflightVersion: 1,
     previewSnapshotVersion: 1,
     previewSelectionVersion: 1,
     instanceId,
@@ -120,12 +121,14 @@ figma.ui.onmessage = async (message: any) => {
           await assertManagedEdit(tool, nodeIds, message.editScope);
         if (tool === "capture_selection")
           data = await captureSelection(nodeIds, params?.preview !== false);
-        else if (tool === "apply_design")
+        else if (tool === "apply_design" || tool === "studio.validate")
           data = await applyDesign(
             params.designId,
             params.design,
             runId,
             params.system?.tokens,
+            tool === "studio.validate" ? "preflight" : false,
+            params.expectedBase,
           );
         else if (tool === "studio.patch" && runId)
           data = await applyPatch(params.designId, params, runId);

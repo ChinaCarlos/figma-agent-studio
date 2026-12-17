@@ -6004,5 +6004,117 @@
     "ja": "キャンバスの読み取りが未完了です。レイヤーを確認してください。",
     "ru": "Не удалось прочитать холст. Проверьте слои.",
     "fr": "Lecture du canevas incomplète. Vérifiez les calques."
+  },
+  "检查可用能力": {
+    "en": "Check capabilities",
+    "zh-TW": "檢查可用能力",
+    "ja": "利用可能な機能を確認",
+    "ru": "Проверка возможностей",
+    "fr": "Vérifier les capacités"
+  },
+  "查询工具用法": {
+    "en": "Read tool guide",
+    "zh-TW": "查詢工具用法",
+    "ja": "ツールガイドを参照",
+    "ru": "Инструкция инструмента",
+    "fr": "Consulter le guide"
+  },
+  "预检设计稿": {
+    "en": "Check design draft",
+    "zh-TW": "預檢設計稿",
+    "ja": "デザインを事前確認",
+    "ru": "Проверка макета",
+    "fr": "Vérifier la maquette"
+  },
+  "修正设计草稿": {
+    "en": "Repair draft",
+    "zh-TW": "修正設計草稿",
+    "ja": "下書きを修正",
+    "ru": "Исправление черновика",
+    "fr": "Corriger le brouillon"
+  },
+  "后续调用成功": {
+    "en": "Later call succeeded",
+    "zh-TW": "後續呼叫成功",
+    "ja": "後続の呼び出し成功",
+    "ru": "Следующий вызов успешен",
+    "fr": "Appel ultérieur réussi"
+  },
+  "正在重试": {
+    "en": "Retrying",
+    "zh-TW": "正在重試",
+    "ja": "再試行中",
+    "ru": "Повторная попытка",
+    "fr": "Nouvel essai"
+  },
+  "查看技术详情": {
+    "en": "Technical details",
+    "zh-TW": "查看技術詳情",
+    "ja": "技術情報",
+    "ru": "Технические сведения",
+    "fr": "Détails techniques"
+  },
+  "已自动修正 {0} 项": {
+    "en": "{0} automatic fixes",
+    "zh-TW": "已自動修正 {0} 項",
+    "ja": "{0} 件を自動修正",
+    "ru": "Автоисправлений — {0}",
+    "fr": "{0} corrections automatiques"
+  },
+  "待修正 {0} 项": {
+    "en": "{0} issues to fix",
+    "zh-TW": "待修正 {0} 項",
+    "ja": "要修正 {0} 件",
+    "ru": "Требуется исправлений — {0}",
+    "fr": "{0} points à corriger"
+  },
+  "预检通过": {
+    "en": "Preflight passed",
+    "zh-TW": "預檢通過",
+    "ja": "事前確認済み",
+    "ru": "Проверка пройдена",
+    "fr": "Vérification réussie"
+  },
+  "提醒 {0} 项": {
+    "en": "{0} warnings",
+    "zh-TW": "提醒 {0} 項",
+    "ja": "注意 {0} 件",
+    "ru": "Предупреждений — {0}",
+    "fr": "{0} avertissements"
+  },
+  "转换画板名称": {
+    "en": "Converted screen title",
+    "zh-TW": "轉換畫板名稱",
+    "ja": "画面名を変換",
+    "ru": "Название экрана",
+    "fr": "Titre converti"
+  },
+  "转换画板类型": {
+    "en": "Converted screen kind",
+    "zh-TW": "轉換畫板類型",
+    "ja": "画面種別を変換",
+    "ru": "Тип экрана",
+    "fr": "Type converti"
+  },
+  "规范颜色格式": {
+    "en": "Normalized color",
+    "zh-TW": "規範色彩格式",
+    "ja": "色形式を統一",
+    "ru": "Формат цвета",
+    "fr": "Couleur normalisée"
+  },
+  "补齐渐变起点": {
+    "en": "Added gradient start",
+    "zh-TW": "補齊漸層起點",
+    "ja": "グラデーション始点を追加",
+    "ru": "Начало градиента",
+    "fr": "Début du dégradé ajouté"
+  },
+  "补齐渐变终点": {
+    "en": "Added gradient end",
+    "zh-TW": "補齊漸層終點",
+    "ja": "グラデーション終点を追加",
+    "ru": "Конец градиента",
+    "fr": "Fin du dégradé ajoutée"
   }
 }

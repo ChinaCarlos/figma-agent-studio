@@ -1,3 +1,6 @@
+import { prepareWrite, resolveSkillId, drafts } from "./preflight.js";
+import { capabilities } from "./capabilities.js";
+import { preflightTools } from "../../shared/src/tool-contracts.js";
 import { settingsOf } from "./design-system.js";
 import {
   createServer,
@@ -338,6 +341,7 @@ async function finish(status: Run["status"], message?: string) {
   }
   current.finishing = true;
   scopes.delete(current.token);
+  drafts.clear(current.run.id);
   for (const approval of approvals.values())
     approval.resolve({ accept: false });
   approvals.clear();
@@ -395,6 +399,7 @@ const targetSchema = z.object({
   buildId: z.string().max(60).optional(),
   scopedEditsVersion: z.literal(1).optional(),
   selectionContextVersion: z.literal(1).optional(),
+  preflightVersion: z.literal(1).optional(),
   designSystemVersion: z.literal(1).optional(),
   previewSnapshotVersion: z.literal(1).optional(),
   previewSelectionVersion: z.literal(1).optional(),
@@ -617,6 +622,7 @@ async function startRun(input: z.infer<typeof runSchema>) {
         "Task context: " +
           JSON.stringify({
             mode,
+            capabilities: capabilities(run, target),
             designPreference: preference,
             target: target ?? null,
           }),
@@ -762,6 +768,31 @@ const server = createServer(async (req, res) => {
         id: clientBuild.slice(0, 60),
       });
     }
+    if (path === "/capabilities" && req.method === "POST") {
+      if (req.headers.authorization && !boundTask)
+        throw Error("Task scope has expired");
+      const { fileKey } = z
+        .object({ fileKey: z.string().optional() })
+        .parse(await body(req));
+      let target: Target | undefined;
+      try {
+        target = boundTask
+          ? boundTask.session.target
+            ? bridge.resolveSessionTarget(boundTask.session.target)
+            : undefined
+          : bridge.select(fileKey);
+      } catch {}
+      reply(req, res, 200, {
+        ok: true,
+        data: {
+          ...capabilities(boundTask?.run, target),
+          skillsEnabled: (
+            boundTask?.skills ?? skillLibrary.session()
+          ).sources.filter((x) => x.index).length,
+        },
+      });
+      return;
+    }
     if (path === "/preview" && req.method === "POST") {
       const scope = scopes.get(tokenOf(req));
       if (
@@ -805,7 +836,11 @@ const server = createServer(async (req, res) => {
         });
         reply(req, res, 200, {
           ok: true,
-          data: { ...result, recommendations },
+          data: {
+            ...result,
+            recommendations,
+            capabilities: capabilities(scope.run, scope.session.target),
+          },
         });
         return;
       }
@@ -881,12 +916,10 @@ const server = createServer(async (req, res) => {
             names: result.skills.slice(0, 6).map((item) => item.name),
           });
       } else {
-        const input = z
-          .object({
-            id: z.string().regex(/^[a-f0-9]{64}$/),
-            path: z.string().max(1000).optional(),
-          })
-          .parse(await body(req));
+        const input = resolveSkillId(
+          skillLibrary.registry(snapshot),
+          await body(req),
+        );
         const resource = await skillLibrary.read(
           snapshot,
           input.id,
@@ -981,22 +1014,55 @@ const server = createServer(async (req, res) => {
         throw Error(
           "本轮已限定选区，请使用节点属性工具局部修改；不能重建、删除或修改其他图层。",
         );
-      if (rpc.tool === "studio.patch")
+      if (rpc.tool === "studio.patch" || rpc.tool === "studio.validate")
         throw Error("Patch via the scoped design tools");
-      const params = { ...rpc.params };
+      let params: Record<string, unknown> = { ...rpc.params };
       const system = scope && previews.systems.current(scope.run);
-      if (rpc.tool === "apply_design" && system && target.designSystemVersion)
+      const fullDesign =
+        rpc.tool === "apply_design" || preflightTools.includes(rpc.tool);
+      if (fullDesign && system && target.designSystemVersion)
         params.system = settingsOf(system);
       if (
-        ["apply_design", "read_design", "refresh_annotations"].includes(
-          rpc.tool,
-        )
+        fullDesign ||
+        ["read_design", "refresh_annotations"].includes(rpc.tool)
       )
         params.designId =
           scope?.run.project?.designId ??
           scope?.session.designId ??
           params.designId ??
           "external-mcp";
+      let preflight;
+      if (fullDesign) {
+        const valid = () =>
+          scope
+            ? scopes.get(token) === scope &&
+              scope.run.status === "running" &&
+              system === previews.systems.current(scope.run)
+            : !active;
+        const { report, commit } = await prepareWrite(
+          rpc.tool,
+          params,
+          target,
+          scope?.run,
+          system,
+          (tool, p) => bridge.request(target, tool, [], p, scope?.run.id),
+          valid,
+        );
+        if (!valid()) throw Error("Task scope or revision changed");
+        if (scope) {
+          const { draftId, audit, ...summary } = report;
+          event(scope.session, scope.run, "design.preflight", {
+            ...summary,
+            tool: rpc.tool,
+          });
+        }
+        if (!commit) {
+          reply(req, res, 200, { ok: true, data: report });
+          return;
+        }
+        preflight = report;
+        params = commit;
+      }
       let data = await bridge.request(
         target,
         rpc.tool,
@@ -1036,7 +1102,10 @@ const server = createServer(async (req, res) => {
               ? data
               : { summary: "Figma 已执行并返回结果" },
         });
-      reply(req, res, 200, { ok: true, data });
+      reply(req, res, 200, {
+        ok: true,
+        data: preflight ? { ...data, preflight } : data,
+      });
       return;
     }
     // Internal task credentials are valid only on the scoped MCP endpoints.

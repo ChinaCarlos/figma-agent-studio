@@ -99,3 +99,15 @@ Studio 设计任务提供以下 12 个任务与预览工具，助手根据本轮
 ## 来源与许可证
 
 项目：[ChinaCarlos/figma-agent-studio](https://github.com/ChinaCarlos/figma-agent-studio)。基础工具与 PNG 压缩逻辑源自 [figma-agent-kit](https://github.com/ChinaCarlos/figma-agent-kit)，保留 MIT 版权声明，详见 [NOTICE.md](./NOTICE.md) 和 [LICENSE](./LICENSE)。
+
+### 设计预检与草稿修复
+
+本地开发版支持以下流程。使用旧 npm 版本时，先通过工具列表核对可用功能。
+
+1. 使用 `get_capabilities` 查看当前文件和写入范围。可用 `get_tool_guide` 查询画板、节点、渐变、图片、流转、草稿与技能参数示例。
+2. 调用 `validate_design`，传入完整的 `design`。检查 `valid`、`errors`、`warnings` 与 `fixes`。预检不会交付画布。
+3. 用 `patch_design_draft` 修改对应的路径，传入上一次返回的 `draftId` 和 `edits`。例如将字号修正为 16 时，单项修改为 `{"path":"screens[0].children[0].fontSize","value":16}`。移除多余字段时使用 `op=remove`。
+4. 预检通过后，使用最新的 `draftId` 调用 `apply_design`。同一请求不能同时提供设计数据与草稿 ID。直接提交完整设计的旧入口仍可用，也会经过预检。
+5. 草稿绑定当前进程和目标，15 分钟过期。外部客户端在每一步沿用相同的 `fileKey` 和 `designId`。如果画布已经变化，请重新读取并预检。
+
+读取技能可传唯一名称或准确 ID。遇到同名技能时选择返回的具体版本，不能混用。
