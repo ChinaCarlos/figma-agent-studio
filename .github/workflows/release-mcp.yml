@@ -36,6 +36,8 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
           appendFileSync(process.env.GITHUB_OUTPUT, `version=${pkg.version}\n`);
           JS
+      - name: Pin release timestamps to the tagged commit
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
       - run: pnpm check
       - run: pnpm verify:mcp
       - name: Package versioned plugin

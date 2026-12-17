@@ -35,7 +35,10 @@ function fingerprint() {
   return revision + "-" + hash.digest("hex").slice(0, 10);
 }
 export const buildId = fingerprint();
-export const builtAt = new Date().toISOString();
+const epoch = process.env.SOURCE_DATE_EPOCH;
+export const builtAt = (
+  epoch === undefined ? new Date() : new Date(Number(epoch) * 1000)
+).toISOString();
 export const stamp = "// studio-build " + buildId + " " + builtAt;
 export const buildDefines = {
   __STUDIO_BUILD__: JSON.stringify(buildId),

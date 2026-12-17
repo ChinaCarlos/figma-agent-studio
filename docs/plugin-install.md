@@ -17,6 +17,12 @@
 
 插件不能自行安装或替换文件。仅下载 ZIP 不表示安装完成；普通配置由本地 Runtime 的 `settings.json` 保存，不在此 ZIP 中。不要删除服务目录中的 `settings.json` 或 `.local/`。
 
+## beta.6 配套服务
+
+请使用同一版本的 [Runtime 源码](https://github.com/ChinaCarlos/figma-agent-studio/tree/figma-agent-studio-mcp-v0.1.0-beta.6)，在项目根目录执行 `pnpm install --frozen-lockfile`、`pnpm build` 和 `pnpm start`。重新打开插件，在设置中查看构建信息。旧插件只能进行静态预检，升级后可检查字体、图片和手动修改冲突。
+
+使用外部 MCP 客户端时，启动命令为 `npx -y figma-agent-studio-mcp@0.1.0-beta.6`。插件内的助手使用 Runtime 配套的 MCP。
+
 ## 下载与校验
 
 项目仓库与 Release 附件已公开，无需具有仓库权限的 GitHub 账号即可下载。请从 [GitHub Releases](https://github.com/ChinaCarlos/figma-agent-studio/releases) 选择对应版本；若显示 404，检查版本标签与文件名是否存在，或返回发布页重新选择。插件不会索取或保存 GitHub Token。

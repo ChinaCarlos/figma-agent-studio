@@ -13,6 +13,14 @@
 - 默认交互产物是静态、可编辑的箭头和文字；不自动创建可点击原型。
 - 公开推理摘要是否出现取决于模型与服务。界面不伪造内部思考过程。
 
+## 设计预检与局部修复
+
+例如，输入“设计一个商品列表和编辑弹窗，同时生成带模拟数据的浏览器预览”。助手根据任务和已连接的画布选择工具，检索启用的 Skills。只需要预览时可说“只改预览，不修改 Figma”。
+
+展开对话中的预检记录，可查看自动修正的画板字段、颜色和渐变端点。字号越界、重复标识和失效的流程目标会阻止提交。助手可以只修复出错字段，重新检查后再写入。如果期间手动修改了画板，请让助手重新读取画布再继续。草稿在 15 分钟后或任务结束时失效。
+
+预检通过后，展开“交付检查”确认实际写入或预览保存结果。请在 Figma 检查文字排版和视觉效果，并在浏览器实际操作关键流程。
+
 ## 启动
 
 需要 Node.js 22+、pnpm 10、Git。模型可选择已安装并登录的 Codex、Claude Code、Cursor Agent CLI，也可在设置中添加兼容 OpenAI Chat Completions 的 API 助手。CLI 沿用本机认证与代理；自定义助手使用单独保存的配置和密钥。
@@ -109,7 +117,7 @@ pnpm start
 
 输入区保留选区、附件、助手、模型、推理强度和发送。助手根据当前目标按需选择 Skills，运行时可查看实际工具记录和交付类型。
 
-产品面向产品、运营与设计，副标题为“从想法到可编辑原型/UI”，工作空间入口为“原型 / UI 设计”。入口显示版本号与发布阶段，当前为 `v0.1.0-beta.5 · Beta 测试版`。版本号读取 `package.json`，发布阶段由版本号推导。
+产品面向产品、运营与设计，副标题为“从想法到可编辑原型/UI”，工作空间入口为“原型 / UI 设计”。入口显示版本号与发布阶段，当前为 `v0.1.0-beta.6 · Beta 测试版`。版本号读取 `package.json`，发布阶段由版本号推导。
 
 ## 整理对话
 
@@ -129,7 +137,7 @@ pnpm start
 
 ## 独立 MCP 接入
 
-独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，当前版本为 `0.1.0-beta.5`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](../packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](mcp-release.md)。
+独立 npm 包为 [figma-agent-studio-mcp](https://www.npmjs.com/package/figma-agent-studio-mcp)，当前版本为 `0.1.0-beta.6`，发布渠道为 `beta`。npm 包是 stdio 适配器，仍需另行启动本项目 Runtime 并打开 Figma 插件。npm 安装步骤、端口配置和各客户端示例见 [MCP 包说明](../packages/mcp/README.md)，维护与发布流程见 [npm 发布指南](mcp-release.md)。
 
 外部客户端可使用以下配置，无需指定 MCP 脚本的本机绝对路径：
 

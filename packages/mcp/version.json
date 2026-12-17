@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.1.0-beta.6",
+    "channel": "beta",
+    "releasedAt": "2026-12-17",
+    "components": {
+      "plugin": "0.1.0-beta.6",
+      "runtime": "0.1.0-beta.6",
+      "mcp": "0.1.0-beta.6"
+    },
+    "notes": {
+      "zh-CN": [
+        "用对话选择 Figma 设计稿、浏览器交互预览或两者。预览支持模拟数据、弹窗和状态切换，链接默认打开最新保存版本。",
+        "按任务检索已启用的 Skills，支持按唯一名称或 ID 读取。UI UX Pro Max 保持可选。",
+        "同一项目的画板与 HTML 预览共享设计规范，可查看参数来源、版本和交付检查。",
+        "新增能力查询、工具用法、设计预检和草稿局部修复。写入前检查字段和画布冲突，对话中可以展开自动修正记录。",
+        "请同步升级 Runtime 和插件。外部 MCP 客户端更新到 @beta 后重启，独立工具共 48 个。"
+      ],
+      "en": [
+        "Request editable Figma screens, interactive browser previews, or both. Preview mock data, dialogs and state changes. Links open the latest saved revision.",
+        "Find enabled skills on demand by unique name or ID. UI UX Pro Max remains optional.",
+        "Share versioned design settings across Figma and HTML. Inspect their sources and delivery checks.",
+        "Discover available tools, query usage examples, validate designs and patch drafts before writing. Inspect automatic fixes and canvas conflicts in chat.",
+        "Update the Runtime and plugin together. Restart external MCP clients with @beta to discover all 48 standalone tools."
+      ]
+    }
+  },
+  {
     "version": "0.1.0-beta.5",
     "channel": "beta",
     "releasedAt": "2026-12-10",
