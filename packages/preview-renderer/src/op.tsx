@@ -1,18 +1,26 @@
 import React, { useState } from "react";
-import { icon, Alert, Button, DatePicker, Input, Select, Modal } from "./kit";
 import {
-  CircleAlert,
-  Copy,
-  User,
-  Flame,
-  FileText,
-  Users,
-  Settings,
-  MessageSquare,
-  Mic,
-  ShieldCheck,
-  ChevronDown,
-} from "lucide-react";
+  AntApp,
+  Avatar,
+  Form,
+  Menu,
+  Tabs,
+  icon,
+  Alert,
+  Button,
+  DatePicker,
+  Input,
+  Select,
+  Modal,
+} from "./kit";
+import {
+  AppstoreOutlined,
+  UserOutlined,
+  CopyOutlined,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
+
+import type { MenuProps } from "antd";
 import type { Control, PreviewSpec } from "../../shared/src/preview";
 import type { DesignNode } from "../../shared/src/index";
 import { t } from "../../figma-plugin/src/ui/i18n";
@@ -118,68 +126,48 @@ export function Navigation({
       items.findIndex((i) => i.selected),
     ),
   );
-  const [expanded, toggle] = useState(items[active]?.group ?? "");
-  const icons = [FileText, Users, ShieldCheck, MessageSquare, Settings, Mic];
-  function entry(item: Item, index: number, nested = false) {
-    const Icon = icons[index % icons.length];
-    const tab = c.kind === "tabs";
-    return (
-      <button
-        key={index}
-        type="button"
-        title={item.label}
-        aria-current={index === active ? "page" : undefined}
-        className={nested ? "child" : ""}
-        onClick={() => {
-          if (!tab && index === active && !item.target) return;
-          if (!item.target && tab) select(index);
-          action(item);
-        }}
-      >
-        {!tab && !nested && <Icon size={16} />}
-        <span>{item.label}</span>
-      </button>
-    );
+  function choose(key: string) {
+    const index = Number(key);
+    if (!items[index]) return;
+    select(index);
+    action(items[index]);
   }
   if (c.kind === "tabs")
     return (
-      <nav className="op-tabs flex items-stretch">
-        {items.map((i, k) => entry(i, k))}
-      </nav>
+      <Tabs
+        className="op-tabs"
+        activeKey={String(active)}
+        onChange={choose}
+        items={items.map((item, i) => ({ key: String(i), label: item.label }))}
+      />
     );
   const groups = new Set<string>();
+  const menu: NonNullable<MenuProps["items"]> = [];
+  items.forEach(({ label, group }, i) => {
+    if (!group) menu.push({ key: String(i), label });
+    else if (!groups.has(group)) {
+      groups.add(group);
+      menu.push({
+        key: "group:" + group,
+        label: group,
+        icon: <AppstoreOutlined />,
+        children: items.flatMap((child, k) =>
+          child.group === group ? [{ key: String(k), label: child.label }] : [],
+        ),
+      });
+    }
+  });
+  const group = items[active]?.group;
   return (
-    <nav className="op-menu flex h-full flex-col">
-      {c.label && (
-        <div className="op-brand flex items-center gap-2">
-          <Flame size={40} strokeWidth={2.4} />
-          <strong>{c.label}</strong>
-        </div>
-      )}
-      <div className="op-links min-h-0 flex-1 overflow-y-auto">
-        {items.map((item, index) => {
-          const group = item.group;
-          if (!group) return entry(item, index);
-          if (groups.has(group)) return null;
-          groups.add(group);
-          const Icon = icons[index % icons.length];
-          return (
-            <React.Fragment key={group}>
-              <button
-                type="button"
-                aria-expanded={expanded === group}
-                onClick={() => toggle(expanded === group ? "" : group)}
-              >
-                <Icon size={16} />
-                <span>{group}</span>
-                <ChevronDown size={14} />
-              </button>
-              {expanded === group &&
-                items.map((a, k) => a.group === group && entry(a, k, true))}
-            </React.Fragment>
-          );
-        })}
-      </div>
+    <nav className="op-menu">
+      {c.label && <strong className="op-brand">{c.label}</strong>}
+      <Menu
+        mode="inline"
+        items={menu}
+        selectedKeys={[String(active)]}
+        defaultOpenKeys={group ? ["group:" + group] : []}
+        onClick={({ key }) => choose(key)}
+      />
     </nav>
   );
 }
@@ -199,10 +187,9 @@ export function FilterBar({
   const update = (key: string, v: string) =>
     set((old) => ({ ...old, [key]: v }));
   return (
-    <form
+    <Form
       className="op-filters flex flex-wrap items-center"
-      onSubmit={(e) => {
-        e.preventDefault();
+      onFinish={() => {
         if (!busy) search({ ...draft });
       }}
     >
@@ -254,7 +241,7 @@ export function FilterBar({
       <Button htmlType="button" disabled={busy} onClick={clear}>
         {t("重置")}
       </Button>
-    </form>
+    </Form>
   );
 }
 
@@ -265,46 +252,42 @@ export function RecordIdentity({
   control: Control;
   row: Row;
 }) {
-  const [notice, setNotice] = useState("");
+  const { message } = AntApp.useApp();
   const field = control.field ?? "id";
   const id = String(row[field] ?? "").trim();
   const name = String(row[control.nameField ?? "name"] ?? "").trim();
-  React.useEffect(() => {
-    setNotice("");
-  }, [id]);
-  React.useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 2000);
-    return () => clearTimeout(timer);
-  }, [notice]);
   if (!id && !name)
     return <span className="op-muted">{t("输入编号后显示模拟资料")}</span>;
   return (
     <div className="op-identity">
-      <span aria-hidden="true">
-        {Array.from(name)[0] || <User size={18} />}
-      </span>
+      <Avatar
+        aria-hidden="true"
+        size={40}
+        icon={!name ? <UserOutlined /> : undefined}
+      >
+        {Array.from(name)[0]}
+      </Avatar>
       <div>
         {name && <strong>{name}</strong>}
         {id && (
-          <button
-            type="button"
+          <Button
+            type="link"
+            size="small"
             title={t("复制编号 {0}", id)}
             aria-label={t("复制编号 {0}", id)}
             onClick={async (e) => {
               e.stopPropagation();
               try {
                 await navigator.clipboard.writeText(id);
-                setNotice(t("已复制"));
+                message.success(t("已复制"));
               } catch {
-                setNotice(t("复制失败，请重试"));
+                message.error(t("复制失败，请重试"));
               }
             }}
           >
-            {field.toUpperCase()} {id} <Copy size={13} />
-          </button>
+            {field.toUpperCase()} {id} <CopyOutlined />
+          </Button>
         )}
-        {notice && <small role="status">{notice}</small>}
       </div>
     </div>
   );
@@ -341,10 +324,10 @@ export function RemovalDialog({
       centered
       width={width}
       className="op-confirm"
-      maskClosable={false}
+      mask={{ closable: false }}
       title={
         <span className="op-confirm-title">
-          <CircleAlert size={21} aria-hidden="true" />
+          <ExclamationCircleOutlined aria-hidden="true" />
           {title}
         </span>
       }
@@ -355,7 +338,7 @@ export function RemovalDialog({
       okType="default"
       okButtonProps={{ danger: true, disabled: !records.length }}
     >
-      <Alert type="warning" message={control.message} />
+      <Alert type="warning" title={control.message} />
       {records.length > 0 && (
         <div className="op-people">
           {records.map((row, i) => (

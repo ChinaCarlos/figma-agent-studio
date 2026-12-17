@@ -179,6 +179,9 @@ export class SkillRegistry {
     await this.ready;
     const intent = skillIntent(query);
     const direct = new Set([...tokens(intent.query)].slice(0, 40));
+    // A compound admin name can identify the domain without yielding a standalone search token.
+    if (intent.domains.includes("admin") && !intent.excluded.has("admin"))
+      direct.add("op");
     const expanded = new Set(direct);
     for (const group of synonyms)
       if (group.some((w) => direct.has(w)))

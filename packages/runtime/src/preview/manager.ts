@@ -15,7 +15,6 @@ import { WebSocketServer, type WebSocket } from "ws";
 import {
   makeSpec,
   previewPatch,
-  themeSchema,
   type Service,
   type Project,
   type PreviewSettings,
@@ -58,11 +57,6 @@ export class PreviewManager {
   private path(id: string) {
     if (!/^[a-zA-Z0-9_-]{1,90}$/.test(id)) throw Error("Invalid project");
     return join(this.root, ".local/previews/projects", id + ".json");
-  }
-  theme() {
-    const file = join(this.root, ".local/previews/themes/op.json");
-    if (existsSync(file))
-      return themeSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   }
   read(id: string): RecordFile {
     const path = this.path(id);

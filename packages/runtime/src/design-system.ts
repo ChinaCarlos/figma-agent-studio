@@ -1,3 +1,4 @@
+import { domains } from "./skill-intent.js";
 import {
   existsSync,
   mkdirSync,
@@ -20,7 +21,6 @@ import {
   type Tokens,
 } from "../../shared/src/design-system.js";
 import type { Run, Design, DesignNode } from "../../shared/src/index.js";
-import type { PreviewSpec } from "../../shared/src/preview.js";
 
 export function settingsOf({
   tokens,
@@ -74,7 +74,7 @@ function defaults(p: Contract["platform"], wire: boolean): Tokens {
   const primary = wire
     ? "#454545"
     : admin
-      ? "#255DD9"
+      ? "#1677FF"
       : p === "h5"
         ? "#C74421"
         : p === "app"
@@ -113,13 +113,13 @@ function defaults(p: Contract["platform"], wire: boolean): Tokens {
     titleWeight: 600,
     titleLineHeight: admin ? 28 : 32,
     controlHeight: admin ? 32 : 44,
-    controlRadius: admin ? 4 : 10,
+    controlRadius: admin ? 6 : 10,
     cardRadius: admin ? 8 : 16,
     dialogRadius: admin ? 8 : 20,
-    gap: admin ? 12 : 16,
+    gap: 16,
     pageInset: mobile ? 16 : 24,
-    rowHeight: admin ? 48 : 56,
-    columns: mobile ? 4 : 12,
+    rowHeight: admin ? 55 : 56,
+    columns: mobile ? 4 : admin ? 24 : 12,
     viewport: mobile ? 390 : 1440,
     iconSize: admin ? 16 : 20,
     iconStroke: 1.75,
@@ -129,6 +129,28 @@ function defaults(p: Contract["platform"], wire: boolean): Tokens {
     motionMs: 180,
   };
   Object.assign(t, derive(t));
+  // Project the Ant Design default light tokens into Figma's opaque sRGB fields.
+  // HTML uses the library's native theme. Keep this projection covered by token tests.
+  if (admin)
+    Object.assign(t, {
+      background: "#F5F5F5",
+      foreground: "#1F1F1F",
+      secondary: "#595959",
+      border: "#D9D9D9",
+      disabled: "#F5F5F5",
+      disabledText: "#BFBFBF",
+      tableHeader: "#FAFAFA",
+      success: "#52C41A",
+      warning: "#FAAD14",
+      danger: "#FF4D4F",
+      primaryHover: "#4096FF",
+      primaryActive: "#0958D9",
+      accentHover: "#4096FF",
+      checkHover: "#4096FF",
+      checkActive: "#0958D9",
+      menuSelected: "#E6F4FF",
+      motionMs: 200,
+    } satisfies Partial<Tokens>);
   if (wire)
     for (const key of keys)
       if (String(t[key]).startsWith("#"))
@@ -137,8 +159,11 @@ function defaults(p: Contract["platform"], wire: boolean): Tokens {
 }
 function platformOf(run: Run): Contract["platform"] {
   const p = run.project!;
-  const scene = p.plan?.scene || p.title;
-  return /\bop\b|后台|管理台|admin|管理系统/i.test(scene)
+  const scene =
+    p.plan?.scene && !/^(desktop|web|pc)$/i.test(p.plan.scene)
+      ? p.plan.scene
+      : p.title;
+  return domains(scene).includes("admin")
     ? "op"
     : /h5|活动/i.test(scene)
       ? "h5"
@@ -171,28 +196,16 @@ const storedContract = contractSchema
     for (const k of keys) if (c.tokens[k] === undefined) delete c.origins[k];
     return completeOrigins({ ...c, tokens });
   });
-export function seed(
-  run: Run,
-  theme?: PreviewSpec["theme"],
-  previous?: Settings,
-): Contract {
+export function seed(run: Run, previous?: Settings): Contract {
   const p = run.project!;
   const platform = previous?.platform ?? platformOf(run);
   const fidelity = previous?.fidelity ?? p.style ?? "visual";
   const wire = fidelity === "wireframe";
   const tokens = { ...defaults(platform, wire), ...previous?.tokens };
   const origins: Contract["origins"] = {};
-  if (!previous && platform === "op" && theme && !wire) {
-    Object.assign(tokens, theme);
-    Object.assign(tokens, derive(tokens), theme, { focus: theme.accent });
-  }
   for (const key of keys)
     origins[key] = {
-      source:
-        previous ||
-        (!wire && platform === "op" && theme && Object.hasOwn(theme, key))
-          ? "project"
-          : "default",
+      source: previous ? "project" : "default",
       revision: previous?.revision ?? 1,
     };
   return completeOrigins(
@@ -204,7 +217,7 @@ export function seed(
       direction: wire
         ? "Neutral wireframe"
         : {
-            op: "Compact workspace",
+            op: "Ant Design 6 admin prototype",
             app: "Mobile editorial",
             h5: "Campaign",
             web: "Responsive web",
@@ -247,7 +260,7 @@ export function resolveContract(
           next.fidelity === "wireframe"
             ? "Neutral wireframe"
             : {
-                op: "Compact workspace",
+                op: "Ant Design 6 admin prototype",
                 app: "Mobile editorial",
                 h5: "Campaign",
                 web: "Responsive web",
@@ -335,7 +348,11 @@ export function resolveContract(
         next.tokens.check === base.tokens.check
       )
         continue;
-      next.tokens[key] = derive(next.tokens)[key];
+      const standard =
+        next.tokens.primary === preset.primary &&
+        next.tokens.accent === preset.accent &&
+        next.tokens.check === preset.check;
+      next.tokens[key] = standard ? preset[key] : derive(next.tokens)[key];
       next.origins[key] = { source: "default", revision: next.revision };
     }
   }
@@ -410,25 +427,10 @@ export class DesignSystems {
       ? z.array(storedContract).parse(JSON.parse(readFileSync(file, "utf8")))
       : [];
   }
-  begin(
-    session: string,
-    run: Run,
-    theme?: PreviewSpec["theme"] | (() => PreviewSpec["theme"]),
-    previous?: Settings,
-  ) {
+  begin(session: string, run: Run, previous?: Settings) {
     const current =
       this.versions(session, run.project!.projectId).at(-1) ??
-      seed(
-        run,
-        typeof theme === "function"
-          ? !previous &&
-            run.project?.style !== "wireframe" &&
-            platformOf(run) === "op"
-            ? theme()
-            : undefined
-          : theme,
-        previous,
-      );
+      seed(run, previous);
     const next =
       run.project?.style && run.project.style !== current.fidelity
         ? resolveContract(current, { base: current.revision }, run)

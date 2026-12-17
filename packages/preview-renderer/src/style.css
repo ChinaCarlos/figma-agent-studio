@@ -9,6 +9,11 @@
   --checkActive: color-mix(in srgb, var(--check) 85%, black);
   --accentHover: color-mix(in srgb, var(--accent) 85%, white);
 }
+body[data-scene="op"] {
+  --accent: #1677ff;
+  --primary: #1677ff;
+  --background: #f5f5f5;
+}
 body {
   background: var(--background);
   font-family:
@@ -31,11 +36,10 @@ body {
 .text {
   overflow-wrap: break-word;
 }
-.hot,
-.hot * {
+.hot {
   cursor: pointer;
 }
-.hot:hover {
+body:not([data-scene="op"]) .hot:hover {
   filter: brightness(0.96);
 }
 .hot:focus-visible {
@@ -92,30 +96,7 @@ body {
   margin-bottom: 12px;
 }
 .data-grid .ant-table-cell {
-  padding: 24px 16px;
-}
-.data-grid th.ant-table-cell {
-  font-weight: 600;
-}
-.ant-btn-primary:not(:disabled) {
-  background: var(--primary);
-  border-color: var(--primary);
-}
-.ant-btn-primary:hover {
-  filter: brightness(1.08);
-}
-.ant-checkbox-checked .ant-checkbox-inner,
-.ant-switch-checked {
-  background: var(--check);
-  border-color: var(--check);
-}
-.ant-pagination-item-active,
-.ant-input:focus,
-.ant-input:hover {
-  border-color: var(--accent);
-}
-.ant-pagination-item-active a {
-  color: var(--accent);
+  white-space: nowrap;
 }
 .notice {
   display: flex;
@@ -162,18 +143,6 @@ body:not([data-scene="op"]) .part > .ant-btn {
   text-overflow: ellipsis;
   margin-right: auto;
 }
-.live-tools > button {
-  padding: 6px 9px;
-  max-width: 160px;
-  color: inherit;
-  background: #32323e;
-  border: 1px solid #454554;
-  border-radius: 7px;
-  cursor: pointer;
-}
-.live-tools > button:hover {
-  background: #494859;
-}
 .viewport {
   margin: 16px auto;
   box-shadow:
@@ -209,137 +178,36 @@ body:not([data-scene="op"]) .part > .ant-btn {
   padding: 10px;
   border-bottom: 1px solid #0001;
 }
-.feedback {
-  position: fixed;
-  z-index: 3000;
-  transform: translateX(-50%);
-  pointer-events: none;
-  color: #1f2937;
-  max-width: 90vw;
-  overflow-wrap: anywhere;
-  border: 1px solid #0001;
-}
 .op-menu,
 .op-tabs,
 .op-filters {
   background: #fff;
-  color: #1f2937;
-  font:
-    14px/1.5 -apple-system,
-    BlinkMacSystemFont,
-    "PingFang SC",
-    "Microsoft YaHei",
-    sans-serif;
-}
-.op-menu {
-  width: 100%;
+  box-sizing: border-box;
   height: 100%;
-  border-right: 1px solid #e5e7eb;
-}
-.op-links {
-  scrollbar-width: thin;
-  padding-bottom: 12px;
+  overflow: auto;
+  white-space: normal;
 }
 .op-brand {
-  padding: 12px 16px;
-  white-space: nowrap;
-  font-size: 20px;
-}
-.op-brand svg {
-  background: var(--accent);
-  color: white;
-  border-radius: 10px;
-  padding: 7px;
-}
-.op-menu button,
-.op-tabs button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  padding: 0 20px;
-  min-height: 42px;
-  color: inherit;
-  transition:
-    background 0.16s,
-    color 0.16s;
-  text-align: left;
-}
-.op-menu button {
-  width: 100%;
-  margin: 2px 0;
-}
-.op-menu button span,
-.op-tabs span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-}
-.op-menu .child {
-  padding-left: 46px;
-  height: 40px;
-  min-height: 40px;
-}
-.op-menu [aria-expanded="true"],
-.op-tabs button[aria-current],
-.op-menu button[aria-current],
-.op-menu button:hover,
-.op-tabs button:hover {
-  color: var(--accent);
-}
-.op-menu button[aria-current] {
-  font-weight: 500;
-  background: color-mix(in srgb, var(--accent) 9%, white);
-  box-shadow: inset -3px 0 var(--accent);
-}
-.op-menu button[aria-expanded="true"] svg:last-child {
-  transform: rotate(180deg);
-}
-.op-menu button:hover,
-.op-tabs button:hover {
-  color: var(--accentHover);
-  background: color-mix(in srgb, var(--accent) 5%, white);
-}
-.op-menu button:focus-visible,
-.op-tabs button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -3px;
-}
-.op-tabs,
-.op-filters {
-  min-height: 100%;
-  gap: 4px;
-  padding: 0 16px;
-  border-radius: 8px;
-  box-shadow:
-    0 1px 3px #0f172a0f,
-    0 4px 12px #0f172a0a;
+  display: block;
+  padding: 16px 24px;
+  font-size: 16px;
 }
 .op-tabs {
-  height: 100%;
-  overflow-x: auto;
-}
-.op-tabs button {
-  font-size: 16px;
-  padding: 0 16px;
-  flex: none;
-}
-.op-tabs [aria-current] {
-  box-shadow: inset 0 -3px var(--accent);
-  font-weight: 500;
+  padding-inline: 16px;
 }
 .op-filters {
-  padding: 14px 16px;
-  gap: 12px;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.op-filters > button[type="submit"] {
+  margin-inline-start: auto;
 }
 .op-field {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .op-field label {
   white-space: nowrap;
@@ -351,218 +219,15 @@ body:not([data-scene="op"]) .part > .ant-btn {
 .op-field .ant-picker {
   width: 260px;
 }
-.op-field .ant-input-affix-wrapper,
-.op-field .ant-picker,
-.op-field .ant-select-selector {
-  height: 32px;
-  border-radius: 2px;
+.op-field .ant-input-search {
+  width: 176px;
 }
-.op-filters .ant-btn {
-  min-width: 88px;
-  margin-left: auto;
-}
-body[data-scene="op"]
-  :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker):hover,
-body[data-scene="op"] .ant-select:hover .ant-select-selector {
-  border-color: var(--accent);
-}
-body[data-scene="op"]
-  :is(.ant-input-affix-wrapper-focused, .ant-picker-focused, .ant-input:focus),
-body[data-scene="op"]
-  .ant-select-focused:not(.ant-select-disabled).ant-select:not(
-    .ant-select-customize-input
-  )
-  .ant-select-selector {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-body[data-scene="op"] :is(.ant-input-affix-wrapper, .ant-picker) input:focus {
-  box-shadow: none;
-}
-body[data-scene="op"] .ant-btn-primary:not(:disabled):hover {
-  background: var(--primaryHover);
-  border-color: var(--primaryHover);
-  filter: none;
-}
-body[data-scene="op"] .ant-btn-primary:not(:disabled):active {
-  background: var(--primaryActive);
-  border-color: var(--primaryActive);
-}
-body[data-scene="op"]
-  .ant-btn-default:not(.ant-btn-dangerous):not(:disabled):hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-body[data-scene="op"] .ant-table-tbody > tr.ant-table-row-selected > td,
-body[data-scene="op"]
-  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
-  background: color-mix(in srgb, var(--accent) 7%, white);
-}
-body[data-scene="op"] .ant-checkbox-indeterminate .ant-checkbox-inner:after,
-body[data-scene="op"] .ant-picker-active-bar,
-body[data-scene="op"] .ant-picker-cell-selected .ant-picker-cell-inner {
-  background: var(--check);
-}
-.data-grid .ant-table-cell-fix-right {
-  text-align: right;
-}
-.data-grid .ant-table-cell {
-  vertical-align: middle;
-}
-
-body[data-scene="op"] .ant-radio-checked .ant-radio-inner,
-body[data-scene="op"] .ant-checkbox-wrapper:hover .ant-checkbox-inner,
-body[data-scene="op"] .ant-radio-wrapper:hover .ant-radio-inner {
-  border-color: var(--check);
-}
-body[data-scene="op"] .ant-radio-inner:after,
-body[data-scene="op"] .ant-switch-checked,
-body[data-scene="op"] .ant-checkbox-checked .ant-checkbox-inner {
-  background: var(--check);
-  border-color: var(--check);
-}
-body[data-scene="op"] .ant-switch-checked:hover,
-body[data-scene="op"] .ant-checkbox-checked:hover .ant-checkbox-inner {
-  background: var(--checkHover);
-  border-color: var(--checkHover);
-}
-body[data-scene="op"] .ant-switch-checked:active,
-body[data-scene="op"] .ant-checkbox-checked:active .ant-checkbox-inner {
-  background: var(--checkActive);
-  border-color: var(--checkActive);
-}
-body[data-scene="op"]
-  :is(
-    .ant-switch:focus-visible,
-    .ant-radio-input:focus-visible + .ant-radio-inner,
-    .ant-checkbox-input:focus-visible + .ant-checkbox-inner
-  ) {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--check) 20%, transparent);
-}
-body[data-scene="op"]
-  :is(
-    .ant-pagination-item:hover,
-    .ant-pagination-item-active,
-    .ant-input-number-focused,
-    .ant-input-number:hover
-  ) {
-  border-color: var(--accent);
-}
-body[data-scene="op"]
-  :is(.ant-pagination-item:hover, .ant-pagination-item-active)
-  a {
-  color: var(--accent);
-}
-body[data-scene="op"] .ant-input-number-focused {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-body[data-scene="op"]
-  .ant-picker-cell-in-view.ant-picker-cell-today
-  .ant-picker-cell-inner:before {
-  border-color: var(--accent);
-}
-body[data-scene="op"]
-  .ant-picker-cell-in-view:is(
-    .ant-picker-cell-range-start,
-    .ant-picker-cell-range-end
-  )
-  .ant-picker-cell-inner {
-  background: var(--accent);
-}
-body[data-scene="op"]
-  .ant-picker-cell-in-view:is(
-    .ant-picker-cell-in-range,
-    .ant-picker-cell-range-start,
-    .ant-picker-cell-range-end
-  ):before {
-  background: color-mix(in srgb, var(--accent) 12%, white);
-}
-body[data-scene="op"]
-  .ant-form-item-has-error
-  :is(.ant-input, .ant-input-number, .ant-select-selector) {
-  border-color: #ff4d4f;
-}
-
-/* OP controls portalled into the document use the same theme as the canvas. */
 body[data-scene="op"] .part > .ant-picker {
   width: 100%;
   height: 100%;
 }
-body[data-scene="op"] .part.hot:has(> .ant-btn):hover {
-  filter: none;
-}
-body[data-scene="op"] .ant-btn {
-  border-radius: 2px;
+body[data-scene="op"] .part:has(> .ant-btn) {
   white-space: nowrap;
-}
-body[data-scene="op"] .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
-  color: white;
-  background-color: var(--primary);
-  border-color: var(--primary);
-  text-shadow: none;
-  box-shadow: none;
-}
-body[data-scene="op"]
-  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):is(:hover, :focus) {
-  background-color: var(--primaryHover);
-  border-color: var(--primaryHover);
-}
-body[data-scene="op"]
-  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled):active {
-  background-color: var(--primaryActive);
-  border-color: var(--primaryActive);
-}
-body[data-scene="op"]
-  .ant-btn-default:not(.ant-btn-dangerous):not(:disabled):focus {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-body[data-scene="op"]
-  .ant-btn-default:not(.ant-btn-dangerous):not(:disabled):active {
-  border-color: var(--primaryActive);
-  color: var(--primaryActive);
-}
-body[data-scene="op"] :is(.ant-btn, .op-identity button):focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  outline-offset: 2px;
-}
-body[data-scene="op"] .ant-btn-dangerous:focus-visible {
-  outline-color: #ff4d4f80;
-}
-body[data-scene="op"] .ant-picker-today-btn,
-body[data-scene="op"] .ant-picker-header-view button:hover,
-body[data-scene="op"]
-  .ant-picker-cell-in-view.ant-picker-cell-range-hover
-  .ant-picker-cell-inner,
-body[data-scene="op"] .ant-pagination-item-link:hover {
-  color: var(--accent);
-}
-body[data-scene="op"]
-  .ant-picker-cell-in-view.ant-picker-cell-selected
-  .ant-picker-cell-inner {
-  background: var(--accent);
-}
-body[data-scene="op"] .ant-picker-range .ant-picker-active-bar {
-  background: var(--accent);
-}
-body[data-scene="op"] .ant-pagination-item-link:hover {
-  border-color: var(--accent);
-}
-body[data-scene="op"] .ant-picker-input > input {
-  box-shadow: none;
-  outline: none;
-}
-body[data-scene="op"] .op-field {
-  font-size: 14px;
-}
-body[data-scene="op"] .data-grid .ant-table-cell-fix-right {
-  white-space: nowrap;
-}
-body[data-scene="op"] .op-confirm .ant-modal-title {
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-  color: #1f2937;
 }
 .op-confirm-title {
   display: flex;
@@ -576,15 +241,6 @@ body[data-scene="op"] .op-confirm .ant-modal-title {
 .op-confirm .ant-modal-body {
   display: grid;
   gap: 16px;
-  padding: 20px 24px;
-}
-.op-confirm .ant-alert {
-  padding: 8px 12px;
-  line-height: 22px;
-  border-radius: 2px;
-}
-.op-confirm .ant-modal-footer {
-  padding: 10px 16px;
 }
 .op-muted {
   color: #6b7280;
@@ -614,16 +270,14 @@ body[data-scene="op"] .op-confirm .ant-modal-title {
   gap: 12px;
   min-width: 0;
 }
-.op-identity > span {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+.op-identity .ant-avatar {
   flex: none;
-  border-radius: 50%;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, white);
-  font-weight: 600;
+}
+.op-validation.ant-form-item {
+  margin: 0;
+}
+.op-validation :is(.ant-picker, .ant-select, .ant-input-number) {
+  width: 100%;
 }
 .op-identity > div {
   display: grid;
@@ -638,186 +292,21 @@ body[data-scene="op"] .op-confirm .ant-modal-title {
   font-weight: 600;
 }
 .op-identity button {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  justify-self: start;
   padding: 0;
-  font-size: 13px;
-  line-height: 19px;
-  color: #6b7280;
-  border: 0;
-  background: none;
-  cursor: pointer;
+  height: auto;
+  white-space: normal;
   overflow-wrap: anywhere;
-  text-align: left;
-}
-.op-identity button:hover {
-  color: var(--accentHover);
 }
 .op-identity svg {
   flex: none;
 }
 
-body[data-scene="op"] {
-  --antd-wave-shadow-color: var(--accent);
-}
-body[data-scene="op"]
-  :is(
-    .ant-slider-track,
-    .ant-slider:hover .ant-slider-track,
-    .ant-tabs-ink-bar,
-    .ant-spin-dot-item
-  ) {
-  background: var(--accent);
-}
-body[data-scene="op"]
-  :is(
-    .ant-slider-handle,
-    .ant-slider:hover .ant-slider-handle,
-    .ant-slider-handle:focus,
-    .ant-checkbox-checked:after,
-    .ant-radio-checked:after
-  ) {
-  border-color: var(--check);
-}
-body[data-scene="op"]
-  :is(
-    .ant-slider-handle:focus,
-    .ant-switch:focus,
-    .ant-checkbox-input:focus + .ant-checkbox-inner,
-    .ant-radio-input:focus + .ant-radio-inner
-  ) {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--check) 20%, transparent);
-}
-body[data-scene="op"]
-  :is(
-    .ant-select-item-option-state,
-    .ant-tabs-tab-active .ant-tabs-tab-btn,
-    .ant-dropdown-menu-item-selected,
-    .ant-spin,
-    .ant-picker-time-panel-column
-      li.ant-picker-time-panel-cell-selected
-      .ant-picker-time-panel-cell-inner,
-    .ant-upload-list-item-name:hover,
-    .ant-input-number-handler:hover .anticon
-  ) {
-  color: var(--accent);
-}
-body[data-scene="op"]
-  :is(
-    .ant-dropdown-menu-item-selected,
-    .ant-picker-time-panel-column
-      li.ant-picker-time-panel-cell-selected
-      .ant-picker-time-panel-cell-inner,
-    .ant-select-item-option-selected:not(.ant-select-item-option-disabled)
-  ) {
-  background: color-mix(in srgb, var(--accent) 9%, white);
-}
-body[data-scene="op"] .ant-select-multiple .ant-select-selection-item {
-  border-radius: 2px;
-}
-body[data-scene="op"] .ant-pagination-item-active {
-  background: white;
-}
-body[data-scene="op"] .ant-table-tbody > tr.ant-table-row-selected:hover > td {
-  background: color-mix(in srgb, var(--accent) 12%, white);
-}
-body[data-scene="op"]
-  :is(
-    .ant-alert,
-    .ant-collapse,
-    .ant-tag,
-    .ant-picker,
-    .ant-input,
-    .ant-select-selector,
-    .ant-input-number
-  ) {
-  border-radius: 2px;
-}
-body[data-scene="op"] .ant-btn-primary.ant-btn-dangerous:not(:disabled) {
-  background: #ff4d4f;
-  border-color: #ff4d4f;
-}
-body[data-scene="op"] .ant-btn-primary.ant-btn-dangerous:not(:disabled):hover {
-  background: #ff7875;
-  border-color: #ff7875;
-}
-body[data-scene="op"] .ant-btn-primary.ant-btn-dangerous:not(:disabled):active {
-  background: #d9363e;
-  border-color: #d9363e;
-}
-body[data-scene="op"]
-  :is(
-    .ant-select-disabled,
-    .ant-input-disabled,
-    .ant-picker-disabled,
-    .ant-input-number-disabled
-  ):hover,
-body[data-scene="op"] .ant-select-disabled:hover .ant-select-selector {
-  border-color: #d9d9d9;
-}
-body[data-scene="op"] .ant-checkbox-disabled .ant-checkbox-inner,
-body[data-scene="op"] .ant-radio-disabled .ant-radio-inner {
-  background: #f5f5f5;
-  border-color: #d9d9d9;
-}
-body[data-scene="op"] .ant-radio-disabled .ant-radio-inner:after {
-  background: #bfbfbf;
-}
-
 .live-tools .preview-picker {
   min-width: 92px;
   max-width: 200px;
-  color: #f7f7fa;
-  font-size: 12px;
-}
-.live-tools
-  .preview-picker.ant-select-single:not(.ant-select-customize-input)
-  .ant-select-selector {
-  background: #30303b;
-  border: 1px solid #464652;
-  border-radius: 7px;
-  box-shadow: none;
-}
-.live-tools .preview-picker .ant-select-arrow {
-  color: #c4c4d0;
 }
 .preview-options.ant-select-dropdown {
   min-width: 148px;
-  padding: 5px;
-  border-radius: 10px;
-  box-shadow:
-    0 8px 32px #10182824,
-    0 0 0 1px #1018280d;
-}
-.preview-options .ant-select-item {
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 6px 12px;
-  border-radius: 6px;
-}
-.preview-options .ant-select-item-option-selected {
-  color: var(--accent);
-}
-.preview-options .ant-select-item-option-selected::after {
-  content: "✓";
-  padding-left: 18px;
-}
-.preview-dialog .ant-modal-body {
-  padding: 0;
-  max-height: calc(100vh - 56px);
-  overflow: auto;
-}
-.preview-dialog .ant-modal-content {
-  border-radius: 3px;
-  overflow: hidden;
-}
-body[data-scene="op"] .preview-dialog .sheet .text {
-  display: flex;
-  align-items: center;
 }
 .preview-dialog .sheet .hot:has(> svg)::after {
   content: "";
@@ -895,102 +384,9 @@ body[data-scene="op"] .preview-dialog .sheet .text {
   }
 }
 
-/* Shared project tokens also reach dropdowns and dialogs mounted outside the sheet. */
-body[data-design-system] {
+body[data-design-system]:not([data-scene="op"]) {
   font-family: var(--ds-fontFamily);
   color: var(--ds-foreground);
-}
-body[data-design-system]
-  :is(
-    .op-field,
-    .op-tabs,
-    .op-menu,
-    .ant-btn,
-    .ant-select,
-    .ant-input,
-    .ant-picker,
-    .ant-table,
-    .ant-dropdown-menu,
-    .ant-select-dropdown,
-    .ant-modal
-  ) {
-  font-family: var(--ds-fontFamily);
-  font-size: var(--ds-fontSize);
-  line-height: var(--ds-lineHeight);
-}
-body[data-design-system][data-scene="op"] .op-menu button[aria-current] {
-  background-color: var(--ds-menuSelected);
-}
-body[data-design-system]
-  .op-field
-  :is(
-    .ant-picker,
-    .ant-input-affix-wrapper,
-    .ant-select-single:not(.ant-select-customize-input) .ant-select-selector
-  ),
-body[data-design-system] .op-filters .ant-btn,
-body[data-design-system] .ant-modal-footer .ant-btn {
-  height: var(--ds-controlHeight);
-  border-radius: var(--ds-controlRadius);
-}
-body[data-design-system]
-  :is(.ant-btn, .ant-input, .ant-picker, .ant-select-selector) {
-  border-radius: var(--ds-controlRadius);
-}
-body[data-design-system][data-scene="op"]
-  :is(
-    .ant-input-affix-wrapper-focused,
-    .ant-input:focus,
-    .ant-picker-focused,
-    .ant-select-focused.ant-select:not(.ant-select-disabled)
-      .ant-select-selector
-  ) {
-  border-color: var(--ds-focus);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ds-focus) 16%, transparent);
-}
-body[data-design-system][data-scene="op"]
-  .ant-table
-  .ant-table-thead
-  > tr
-  > th {
-  background: var(--ds-tableHeader);
-  color: var(--ds-foreground);
-}
-body[data-design-system] .ant-table-tbody > tr > td {
-  height: var(--ds-rowHeight);
-}
-body[data-design-system] .data-grid {
-  border-radius: var(--ds-cardRadius);
-  background: var(--ds-surface);
-}
-body[data-design-system] .ant-modal-mask {
-  background: color-mix(
-    in srgb,
-    var(--ds-mask) calc(var(--ds-maskOpacity) * 100%),
-    transparent
-  );
-}
-body[data-design-system] .ant-modal .ant-modal-content {
-  border-radius: var(--ds-dialogRadius);
-  background: var(--ds-surface);
-}
-body[data-design-system]
-  .ant-btn-primary:not(.ant-btn-dangerous):not(:disabled) {
-  color: var(--ds-onPrimary);
-}
-body[data-design-system][data-scene="op"]
-  .ant-btn.ant-btn-primary.ant-btn-dangerous:not(:disabled) {
-  background-color: var(--ds-danger);
-  border-color: var(--ds-danger);
-}
-body[data-design-system][data-scene="op"] .ant-btn:disabled {
-  background: var(--ds-disabled);
-  color: var(--ds-disabledText);
-  border-color: var(--ds-border);
-}
-body[data-design-system]
-  :is(.ant-btn, .ant-input, .op-menu button, .op-tabs button) {
-  transition-duration: var(--ds-motionMs);
 }
 @media (prefers-reduced-motion: reduce) {
   body[data-design-system] * {

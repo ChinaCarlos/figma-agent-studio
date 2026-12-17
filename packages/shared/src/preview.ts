@@ -91,19 +91,6 @@ const key = z
   .regex(/^[A-Za-z0-9_-]{1,64}$/)
   .refine((s) => !Object.hasOwn(Object.prototype, s) && s !== "prototype");
 const color = z.string().regex(/^#[\da-fA-F]{6}$/);
-export const themeSchema = z
-  .object({
-    accent: color,
-    primary: color,
-    check: color,
-    background: color,
-    accentHover: color.optional(),
-    primaryHover: color.optional(),
-    primaryActive: color.optional(),
-    checkHover: color.optional(),
-    checkActive: color.optional(),
-  })
-  .strict();
 export const scenario = z.enum([
   "normal",
   "loading",
@@ -305,7 +292,6 @@ export type PreviewSpec = {
   images?: Record<string, string>;
   design: Design;
   ids: Record<string, string>;
-  theme?: z.infer<typeof themeSchema>;
   scene: Exclude<z.infer<typeof sceneSchema>, "auto">;
   rows: z.infer<typeof rowsSchema>;
   controls: Control[];
@@ -379,21 +365,19 @@ export function makeSpec(
   locale: string,
   patch: PreviewPatch = {},
   previous?: PreviewSpec,
-  theme?: PreviewSpec["theme"],
 ): PreviewSpec {
   const design = validateDesign(snapshot.design, 420000);
   const scene = patch.scene ?? previous?.scene ?? "auto";
   const resolved =
     scene === "auto" ? (design.screens[0].width > 900 ? "op" : "h5") : scene;
   const spec: PreviewSpec = {
-    ...previous,
+    system: previous?.system,
     design,
     ids: snapshot.ids ?? previous?.ids ?? {},
     source: snapshot.source,
     images: snapshot.images,
     explicitStyles: snapshot.explicitStyles,
     locale,
-    theme: resolved === "op" ? (theme ?? previous?.theme) : undefined,
     scene: resolved,
     controls: patch.controls ?? previous?.controls ?? [],
     rows: patch.rows ?? previous?.rows ?? [],

@@ -120,8 +120,6 @@ const spec = makeSpec(
     controls,
     rows: [{ mid: "001", name: "测试用户" }],
   }),
-  undefined,
-  manager.theme(),
 );
 const dest = resolve(process.argv[2] || "dist/preview/components.html");
 writeFileSync(dest, manager.frame(spec));

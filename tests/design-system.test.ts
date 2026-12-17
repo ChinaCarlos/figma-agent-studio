@@ -1,3 +1,5 @@
+import { theme } from "antd";
+import { domains } from "../packages/runtime/src/skill-intent.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -423,4 +425,82 @@ test("renderer simulation: add a screen, patch text, recolor and restore without
     ),
     /omitted managed layer/,
   );
+});
+
+test("all admin prototypes use the installed Ant Design defaults and standard control states", () => {
+  const a = theme.getDesignToken();
+  for (const title of [
+    "OP",
+    "HH OP",
+    "hhop",
+    "运营后台",
+    "管理系统",
+    "backoffice",
+  ]) {
+    const r = task();
+    r.project!.title = title;
+    const c = seed(r),
+      t = c.tokens;
+    assert.equal(c.platform, "op");
+    assert.deepEqual(domains(title), ["admin"]);
+    for (const [value, standard] of [
+      [t.primary, a.colorPrimary],
+      [t.primaryHover, a.colorPrimaryHover],
+      [t.primaryActive, a.colorPrimaryActive],
+      [t.background, a.colorBgLayout],
+      [t.border, a.colorBorder],
+      [t.menuSelected, a.colorPrimaryBg],
+      [t.danger, a.colorError],
+      [t.check, a.colorPrimary],
+      [t.focus, a.colorPrimary],
+    ])
+      assert.equal(value, standard.toUpperCase(), title);
+    assert.deepEqual(
+      [
+        t.controlHeight,
+        t.controlRadius,
+        t.dialogRadius,
+        t.fontSize,
+        t.lineHeight,
+      ],
+      [
+        a.controlHeight,
+        a.borderRadius,
+        a.borderRadiusLG,
+        a.fontSize,
+        Math.round(a.fontSize * a.lineHeight),
+      ],
+    );
+    const input = {
+      key: "name",
+      type: "frame" as const,
+      role: "input" as const,
+      x: 0,
+      y: 0,
+      width: 200,
+      height: t.controlHeight,
+    };
+    assert.equal(styled({ ...input, state: "error" }, t).stroke, t.danger);
+    assert.equal(styled({ ...input, state: "focus" }, t).stroke, t.primary);
+    assert.equal(
+      styled({ ...input, role: "button", state: "hover" }, t).fill,
+      t.primaryHover,
+    );
+    assert.equal(
+      styled({ ...input, role: "menu", state: "selected" }, t).fill,
+      t.menuSelected,
+    );
+  }
+  for (const title of ["H5", "APP", "Shop"]) {
+    const r = task();
+    r.project!.title = title;
+    const c = seed(r);
+    assert.notEqual(c.platform, "op");
+    assert.notEqual(c.tokens.primary, a.colorPrimary.toUpperCase());
+    const admin = resolveContract(c, { base: 1, platform: "op" }, r);
+    assert.equal(admin.tokens.primaryHover, a.colorPrimaryHover.toUpperCase());
+    assert.equal(admin.tokens.menuSelected, a.colorPrimaryBg.toUpperCase());
+  }
+  const gray = seed(task("mono", "wireframe"));
+  assert.equal(gray.tokens.primary, "#454545");
 });

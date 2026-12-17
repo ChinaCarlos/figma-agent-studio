@@ -22,6 +22,7 @@ import React, {
 import { createRoot } from "react-dom/client";
 import {
   DatePicker,
+  AntApp,
   prepareOP,
   icon,
   Spin,
@@ -38,12 +39,12 @@ import {
   Form,
   ConfigProvider,
 } from "./kit";
-import moment from "moment";
-import "moment/locale/zh-cn";
-import "moment/locale/zh-tw";
-import "moment/locale/ja";
-import "moment/locale/fr";
-import "moment/locale/ru";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+import "dayjs/locale/zh-tw";
+import "dayjs/locale/ja";
+import "dayjs/locale/fr";
+import "dayjs/locale/ru";
 import { AdditionalControl } from "./controls";
 import zhCN from "antd/es/locale/zh_CN";
 import enUS from "antd/es/locale/en_US";
@@ -51,7 +52,7 @@ import frFR from "antd/es/locale/fr_FR";
 import jaJP from "antd/es/locale/ja_JP";
 import ruRU from "antd/es/locale/ru_RU";
 import zhTW from "antd/es/locale/zh_TW";
-import "antd/dist/antd.min.css";
+import "antd/dist/reset.css";
 import "./style.css";
 import {
   rendered,
@@ -89,30 +90,6 @@ for (const type of [
 ])
   addEventListener(type, active, { passive: true, capture: true });
 
-function useFeedback() {
-  const [text, setText] = useState("");
-  const timer = React.useRef<number>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const notify = React.useMemo(() => {
-    const show = (value: string) => {
-      setText(value);
-      clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setText(""), 2600);
-    };
-    return { success: show, info: show, warning: show, error: show };
-  }, []);
-  return [
-    notify,
-    text ? (
-      <div
-        role="status"
-        className="feedback fixed left-1/2 top-20 rounded-xl bg-white px-5 py-3 text-sm font-medium shadow-xl"
-      >
-        {text}
-      </div>
-    ) : null,
-  ] as const;
-}
 type RequestAction = (kind: "query" | "submit", done: () => void) => void;
 function DataTable({
   control: c,
@@ -141,7 +118,7 @@ function DataTable({
 }) {
   const [form] = Form.useForm();
   const [removing, setRemoving] = useState<React.Key[]>([]);
-  const [notify, messageHost] = useFeedback();
+  const { message: notify } = AntApp.useApp();
   const [editing, edit] = useState<number>();
   useEffect(() => {
     check([]);
@@ -228,7 +205,6 @@ function DataTable({
           })
         }
       />
-      {messageHost}
       {feedback || (
         <>
           {" "}
@@ -291,7 +267,6 @@ function DataTable({
             dataSource={data}
             scroll={{ x: "max-content" }}
             pagination={{
-              position: ["bottomLeft"],
               showTotal: (count) => t("共计 {0} 条", count),
               current: currentPage,
               pageSize: size,
@@ -318,7 +293,7 @@ function DataTable({
             {ops.some((o) => ["edit", "delete", "toggle"].includes(o)) && (
               <Table.Column
                 title={t("操作")}
-                fixed="right"
+                fixed="end"
                 render={(_, r: { index: number; row: Row }) => (
                   <div className="bar">
                     {ops.includes("toggle") && (
@@ -339,12 +314,16 @@ function DataTable({
                       />
                     )}
                     {ops.includes("edit") && (
-                      <Button type="primary" onClick={() => open(r.index)}>
+                      <Button type="link" onClick={() => open(r.index)}>
                         {t("编辑")}
                       </Button>
                     )}
                     {ops.includes("delete") && (
-                      <Button danger onClick={() => remove([r.index])}>
+                      <Button
+                        type="link"
+                        danger
+                        onClick={() => remove([r.index])}
+                      >
                         {t("移除")}
                       </Button>
                     )}
@@ -427,8 +406,7 @@ function DataTable({
 }
 
 function App({ spec }: { spec: PreviewSpec }) {
-  const [modal, modalHost] = Modal.useModal();
-  const [notify, messageHost] = useFeedback();
+  const { message: notify, modal } = AntApp.useApp();
   useEffect(() => {
     const error = () => notify.error(t("更新失败，请刷新后重试"));
     addEventListener("conflict", error);
@@ -463,6 +441,7 @@ function App({ spec }: { spec: PreviewSpec }) {
   const [busy, setBusy] = useState<"" | "query" | "submit">("");
   const [failed, setFailed] = useState(false);
   const retryQuery = React.useRef<() => void>(() => {});
+  const [issue, setIssue] = useState<{ id: string; text: string }>();
   const [filterKey, resetFilters] = useState(0);
   const requestTimer = React.useRef<number | undefined>(undefined);
   const [closing, setClosing] = useState(false);
@@ -521,6 +500,7 @@ function App({ spec }: { spec: PreviewSpec }) {
       ) ?? first)
     : current;
   useEffect(() => {
+    setIssue(undefined);
     window.scrollTo(0, 0);
   }, [current.key, base.width, base.height]);
   const go = (key: string) => setPath((old) => [...old.slice(-24), key]);
@@ -666,6 +646,23 @@ function App({ spec }: { spec: PreviewSpec }) {
   const inlineFeedback =
     spec.scene === "op" &&
     spec.controls.some((c) => c.kind === "table" && c.screen === base.key);
+  function reportField(control: Control, text: string) {
+    if (spec.scene !== "op") {
+      notify.error(text);
+      return;
+    }
+    const id = control.screen + "/" + control.node;
+    setIssue({ id, text });
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(
+          '[data-node="' +
+            CSS.escape(id) +
+            '"] :is(input, textarea, button, [tabindex="0"])',
+        )
+        ?.focus(),
+    );
+  }
   function node(n: DesignNode, s: string): ReactNode {
     if ((n as any).hidden) return null;
     const id = s + "/" + n.key,
@@ -696,6 +693,7 @@ function App({ spec }: { spec: PreviewSpec }) {
         return;
       }
       if (action === "reset") {
+        setIssue(undefined);
         write({});
         apply({});
         clearQuery();
@@ -712,7 +710,7 @@ function App({ spec }: { spec: PreviewSpec }) {
               : String(draft[b.field ?? b.node] ?? "").trim() === ""),
         );
         if (invalid) {
-          notify.error(t("请填写此字段"));
+          reportField(invalid, t("请填写此字段"));
           return;
         }
         const dates = spec.controls
@@ -720,12 +718,13 @@ function App({ spec }: { spec: PreviewSpec }) {
             (b) =>
               b.screen === s && (b.kind === "date" || b.kind === "datetime"),
           )
-          .map((b) => draft[b.field ?? b.node])
-          .filter(Boolean);
-        if (dates.length > 1 && dates[0] > dates[1]) {
-          notify.error(t("结束日期不能早于开始日期"));
+          .map((b) => ({ control: b, value: draft[b.field ?? b.node] }))
+          .filter(({ value }) => !!value);
+        if (dates.length > 1 && dates[0].value > dates[1].value) {
+          reportField(dates[1].control, t("结束日期不能早于开始日期"));
           return;
         }
+        setIssue(undefined);
         const table = spec.controls.find(
           (item) =>
             item.kind === "table" &&
@@ -856,8 +855,14 @@ function App({ spec }: { spec: PreviewSpec }) {
         .join(", ");
     }
     const value = draft[field] ?? "";
-    const set = (v: string | number | boolean) =>
+    const set = (v: string | number | boolean) => {
+      if (
+        issue &&
+        (issue.id === id || c?.kind === "date" || c?.kind === "datetime")
+      )
+        setIssue(undefined);
       write({ ...draft, [field]: v });
+    };
     const caption = n.children?.find((item) => item.type === "text")?.text;
     const label = collected
       ? t("已领取")
@@ -885,6 +890,7 @@ function App({ spec }: { spec: PreviewSpec }) {
       style.border = undefined;
       style.backgroundColor = undefined;
       style.backgroundImage = undefined;
+      style.boxShadow = undefined;
     }
     let content: ReactNode =
       n.type === "text" ? (
@@ -987,8 +993,8 @@ function App({ spec }: { spec: PreviewSpec }) {
             <DatePicker
               disabled={c.disabled}
               aria-label={label}
-              value={value ? moment(String(value), "YYYY-MM-DD") : null}
-              onChange={(_, v) => set(v)}
+              value={value ? dayjs(String(value), "YYYY-MM-DD") : null}
+              onChange={(_, v) => set(v ?? "")}
             />
           ) : (
             <Input
@@ -1318,7 +1324,19 @@ function App({ spec }: { spec: PreviewSpec }) {
             : undefined
         }
       >
-        {content}
+        {spec.scene === "op" &&
+        c &&
+        (c.required || c.kind === "date" || c.kind === "datetime") ? (
+          <Form.Item
+            className="op-validation"
+            validateStatus={issue?.id === id ? "error" : undefined}
+            help={issue?.id === id ? issue.text : undefined}
+          >
+            {content}
+          </Form.Item>
+        ) : (
+          content
+        )}
       </div>
     );
   }
@@ -1374,7 +1392,7 @@ function App({ spec }: { spec: PreviewSpec }) {
           borderRadius: panel?.radius ?? p.radius,
           background:
             spec.scene === "op" && p.kind === "page"
-              ? (spec.theme?.background ?? p.fill)
+              ? "var(--background)"
               : p.fill,
         }}
       >
@@ -1407,8 +1425,6 @@ function App({ spec }: { spec: PreviewSpec }) {
   };
   return (
     <>
-      {modalHost}
-      {messageHost}
       <header className="live-tools sticky top-0 z-50 flex flex-wrap items-center justify-center gap-2 px-4 py-3 text-xs shadow-md">
         <strong className="truncate font-semibold tracking-tight">
           {design.title}
@@ -1467,7 +1483,7 @@ function App({ spec }: { spec: PreviewSpec }) {
               : []),
           ]}
         />
-        <button
+        <Button
           onClick={() => {
             if (socket) writeServer({ type: "reset" });
             else {
@@ -1477,13 +1493,13 @@ function App({ spec }: { spec: PreviewSpec }) {
           }}
         >
           {t("重置数据")}
-        </button>
+        </Button>
         {socket && (
           <>
-            <button onClick={() => writeServer({ type: "refresh" })}>
+            <Button onClick={() => writeServer({ type: "refresh" })}>
               {t("刷新")}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => {
                 dataEdit(
                   JSON.stringify(
@@ -1500,7 +1516,7 @@ function App({ spec }: { spec: PreviewSpec }) {
               }}
             >
               {t("模拟数据")}
-            </button>
+            </Button>
             <Picker
               label={t("历史版本")}
               value={String(version)}
@@ -1582,10 +1598,17 @@ function App({ spec }: { spec: PreviewSpec }) {
                 overlay && (
                   <Modal
                     className="preview-dialog"
+                    styles={{
+                      container: { padding: 0, overflow: "hidden" },
+                      body: {
+                        maxHeight: "calc(100vh - 56px)",
+                        overflow: "auto",
+                      },
+                    }}
                     open={!closing}
                     centered
-                    destroyOnClose
-                    maskClosable={false}
+                    destroyOnHidden
+                    mask={{ closable: false }}
                     aria-label={current.title}
                     footer={null}
                     closable={false}
@@ -1593,7 +1616,10 @@ function App({ spec }: { spec: PreviewSpec }) {
                     afterClose={() => onClosed.current()}
                     onCancel={() => back()}
                   >
-                    <Spin spinning={busy === "submit"} tip={t("正在提交")}>
+                    <Spin
+                      spinning={busy === "submit"}
+                      description={t("正在提交")}
+                    >
                       <div inert={!!busy}>{page(current)}</div>
                     </Spin>
                   </Modal>
@@ -1622,8 +1648,10 @@ function display() {
     return;
   }
   setLocale(spec.locale);
-  moment.locale(spec.locale.toLowerCase());
-  const theme = spec.theme ?? spec.system?.tokens;
+  dayjs.locale(spec.locale.toLowerCase());
+  const useDefault =
+    spec.scene === "op" && spec.system?.fidelity !== "wireframe";
+  const theme = useDefault ? undefined : spec.system?.tokens;
   applyTokens(spec.system?.tokens);
   document.title = spec.design.title;
   document.body.dataset.scene = spec.scene;
@@ -1647,8 +1675,23 @@ function display() {
     ru: ruRU,
   };
   root.render(
-    <ConfigProvider locale={locales[spec.locale] ?? enUS}>
-      <App key={reset} spec={spec} />
+    <ConfigProvider
+      theme={
+        !theme
+          ? undefined
+          : {
+              token: {
+                colorPrimary: theme.primary,
+                borderRadius: theme.controlRadius,
+                colorError: theme.danger,
+              },
+            }
+      }
+      locale={locales[spec.locale] ?? enUS}
+    >
+      <AntApp key={reset} message={{ maxCount: 3, duration: 2.6 }}>
+        <App spec={spec} />
+      </AntApp>
     </ConfigProvider>,
   );
 }

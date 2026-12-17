@@ -2,7 +2,7 @@
 type Domain = "admin" | "app" | "h5";
 const domainPatterns: Record<Domain, RegExp> = {
   admin:
-    /(?:^|[^a-z0-9])(?:op|admin|backoffice)(?![a-z0-9])|后台|後台|管理台|管理画面/i,
+    /(?:^|[^a-z0-9])(?:(?:hh[-_ ]?)?op|admin|backoffice)(?![a-z0-9])|后台|後台|管理台|管理画面|管理系统/i,
   app: /(?:^|[^a-z0-9])(?:app|android|ios)(?![a-z0-9])|手机端|移动端|行動端|アプリ/i,
   h5: /(?:^|[^a-z0-9])h5(?![a-z0-9])|活动页|活動頁/i,
 };

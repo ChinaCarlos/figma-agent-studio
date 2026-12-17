@@ -17,7 +17,9 @@ import {
   TimePicker,
   Tooltip,
 } from "./kit";
-import moment from "moment";
+import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
+dayjs.extend(customParseFormat);
 import type { Control } from "../../shared/src/preview";
 import { t } from "../../figma-plugin/src/ui/i18n";
 
@@ -40,7 +42,7 @@ export function AdditionalControl({
   const tone = c.tone ?? "info";
   const text = String(value);
   const format = (v: string, fmt: string) => {
-    const d = moment(v, fmt, true);
+    const d = dayjs(v, fmt, true);
     return d.isValid() ? d : null;
   };
   switch (c.kind) {
@@ -61,9 +63,10 @@ export function AdditionalControl({
           placeholder={label}
           value={text}
           onChange={change}
-          filterOption={(q, o) =>
-            String(o?.value).toLowerCase().includes(q.toLowerCase())
-          }
+          showSearch={{
+            filterOption: (q, o) =>
+              String(o?.value).toLowerCase().includes(q.toLowerCase()),
+          }}
         />
       );
     case "multiple":
@@ -85,7 +88,7 @@ export function AdditionalControl({
           {...props}
           showTime
           value={format(text, "YYYY-MM-DD HH:mm:ss")}
-          onChange={(_, v) => change(v)}
+          onChange={(_, v) => change(v ?? "")}
         />
       );
     case "time":
@@ -93,7 +96,7 @@ export function AdditionalControl({
         <TimePicker
           {...props}
           value={format(text, "HH:mm:ss")}
-          onChange={(_, v) => change(v)}
+          onChange={(_, v) => change(v ?? "")}
         />
       );
     case "range": {
@@ -120,7 +123,7 @@ export function AdditionalControl({
         />
       );
     case "alert":
-      return <Alert type={tone} showIcon message={c.message} />;
+      return <Alert type={tone} showIcon title={c.message} />;
     case "tag":
       return (
         <Tag color={tone === "info" ? "var(--accent)" : tone}>
@@ -170,15 +173,16 @@ export function AdditionalControl({
       );
     case "collapse":
       return (
-        <Collapse>
-          <Collapse.Panel
-            key="details"
-            header={label}
-            collapsible={c.disabled ? "disabled" : undefined}
-          >
-            {c.message}
-          </Collapse.Panel>
-        </Collapse>
+        <Collapse
+          items={[
+            {
+              key: "details",
+              label,
+              collapsible: c.disabled ? "disabled" : undefined,
+              children: c.message,
+            },
+          ]}
+        />
       );
     case "dropdown":
       return (

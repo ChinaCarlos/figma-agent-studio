@@ -22,7 +22,7 @@
 
 ## 浏览器交互预览
 
-预览使用 [React](https://react.dev/)、[Ant Design 4](https://4x.ant.design/)、[Moment.js](https://momentjs.com/) 和 [Tailwind CSS](https://tailwindcss.com/)（均为 MIT）。构建阶段用 PostCSS 编译工具类，关闭全局样式重置，完整组件样式与离线所需组件随预览打包。OP 在线预览通过 jsDelivr 加载固定版本的 Ant Design 4.24.16 和 [Ant Design Icons](https://github.com/ant-design/ant-design-icons) 4.8.3（MIT），校验失败或超时则回退到本地组件。插件内的选项浮层使用 [Radix UI Popover](https://www.radix-ui.com/primitives/docs/components/popover)（MIT）。
+预览使用 [React](https://react.dev/)、[Ant Design 6.7.4](https://ant.design/)、[Ant Design Icons 6.3.4](https://github.com/ant-design/ant-design-icons)、[Day.js 1.11.23](https://day.js.org/) 和 [Tailwind CSS](https://tailwindcss.com/)（均为 MIT）。构建阶段通过 PostCSS 编译工具类并关闭全局样式重置。OP 在线预览从 jsDelivr 加载固定版本的组件库与图标，校验失败或超时时回退到本地同版本资源。插件内的选项浮层使用 [Radix UI Popover](https://www.radix-ui.com/primitives/docs/components/popover)（MIT）。
 
 ## UI UX Pro Max Skill
 

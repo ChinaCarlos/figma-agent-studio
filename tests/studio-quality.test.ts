@@ -392,3 +392,22 @@ test("build checks keep unknown components distinct from conflicting stamps", ()
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("compound OP names retrieve the generic admin skill without leaking it into consumer requests", async () => {
+  const registry = new SkillRegistry([
+    {
+      id: "admin",
+      name: "op-admin-design",
+      description: "Ant Design admin prototypes",
+      sourceId: "local",
+      revision: "1",
+      repository: "local:s",
+      path: "SKILL.md",
+      hints: { stages: ["figma"] },
+    },
+  ]);
+  for (const query of ["hhop", "HH OP", "运营后台"])
+    assert.equal((await registry.rank(query, "figma"))[0]?.entry.id, "admin");
+  for (const query of ["shopping app", "H5 活动", "不要后台 画移动端"])
+    assert.equal((await registry.rank(query, "figma")).length, 0);
+});

@@ -1,8 +1,14 @@
 import React from "react";
 import * as ReactDOM from "react-dom";
-import moment from "moment";
+import * as ReactDOMClient from "react-dom/client";
+import dayjs from "dayjs";
+import * as localIcons from "@ant-design/icons";
 import * as local from "antd";
 const fallback = {
+  App: local.App,
+  Avatar: local.Avatar,
+  Menu: local.Menu,
+  Tabs: local.Tabs,
   Alert: local.Alert,
   AutoComplete: local.AutoComplete,
   Badge: local.Badge,
@@ -33,6 +39,10 @@ const fallback = {
   Result: local.Result,
 };
 export let {
+  App: AntApp,
+  Avatar,
+  Menu,
+  Tabs,
   Alert,
   AutoComplete,
   Badge,
@@ -98,24 +108,33 @@ export function prepareOP(live: boolean) {
       document.body.dataset.icons = "local";
       return;
     }
-    Object.assign(window, { React, ReactDOM, moment });
+    // The Ant Design browser build reads React 19 client roots from the ReactDOM global.
+    Object.assign(window, {
+      React,
+      ReactDOM: { ...ReactDOM, ...ReactDOMClient },
+      dayjs,
+    });
     const [antd, icons] = await Promise.all([
       load(
-        "https://cdn.jsdelivr.net/npm/antd@4.24.16/dist/antd-with-locales.min.js",
-        "E9rDlFv9p4T3VOJj8oINudFGF+yHnWG1WTLcCaYKGhg07/vv3Fm6HC/CoecuNstj",
+        "https://cdn.jsdelivr.net/npm/antd@6.7.4/dist/antd.min.js",
+        "imE6vgcBICSAXLsCYH//QCr4b722fxaCViPI3nwC7goY8QVWGmSlloFw6OSLPD0y",
       ),
       load(
-        "https://cdn.jsdelivr.net/npm/@ant-design/icons@4.8.3/dist/index.umd.min.js",
-        "XdZ9aNKZ3UCvM8RbZVmIsn33jMZurhJYV+lZJw2NvO5KoPU7UauTOxJSpnjSOBIW",
+        "https://cdn.jsdelivr.net/npm/@ant-design/icons@6.3.4/dist/index.umd.min.js",
+        "j22YuGPnttz+1dlQF0lurDt8ZideGo0qaEVngW0TbWrrl7WZPBmRVVU3xuGwVwOO",
       ),
     ]);
     if (
       antd &&
-      env.antd?.version === "4.24.16" &&
+      env.antd?.version === local.version &&
       Object.keys(fallback).every((k) => k in env.antd!)
     )
       kit = env.antd;
     ({
+      App: AntApp,
+      Avatar,
+      Menu,
+      Tabs,
       Alert,
       AutoComplete,
       Badge,
@@ -151,10 +170,9 @@ export function prepareOP(live: boolean) {
   })());
 }
 export function icon(name: string) {
-  return document.body.dataset.icons === "cdn" &&
-    /^[A-Z][a-zA-Z0-9]+(?:Outlined|Filled|TwoTone)$/.test(name) &&
-    env.icons &&
-    Object.hasOwn(env.icons, name)
-    ? env.icons[name]
-    : undefined;
+  if (!/^[A-Z][a-zA-Z0-9]+(?:Outlined|Filled|TwoTone)$/.test(name)) return;
+  const icons =
+    document.body.dataset.icons === "cdn" && env.icons ? env.icons : localIcons;
+  if (Object.hasOwn(icons, name))
+    return icons[name as keyof typeof icons] as React.ComponentType;
 }

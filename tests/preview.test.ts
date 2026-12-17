@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import {
   checkCanvas,
   chooseProject,
@@ -24,7 +26,6 @@ import {
   previewPatch,
   previewSettings,
   type PreviewPatch,
-  themeSchema,
 } from "../packages/shared/src/preview.js";
 import {
   createPreviewApi,
@@ -127,7 +128,7 @@ test("static, orphaned and executable bindings are rejected", () => {
     /Unknown preview node/,
   );
 });
-test("OP menu, filters, tabs, data, theme and dialog integrity", () => {
+test("OP menu, filters, tabs, data and dialog integrity", () => {
   const design = validateDesign({
     title: "OP",
     screens: [
@@ -192,26 +193,11 @@ test("OP menu, filters, tabs, data, theme and dialog integrity", () => {
     ],
     rows: [{ tab: "all", name: "Example" }],
   };
-  const theme = themeSchema.parse({
-    primary: "#1155aa",
-    accent: "#121212",
-    check: "#ffaa11",
-    background: "#ffffff",
-    primaryHover: "#1166aa",
-  });
-  const spec = makeSpec(
-    { design },
-    prefs,
-    "en",
-    previewPatch.parse(data),
-    undefined,
-    theme,
-  );
+  const spec = makeSpec({ design }, prefs, "en", previewPatch.parse(data));
   assert.equal(spec.scene, "op");
-  assert.deepEqual(spec.theme, theme);
   assert.equal(
-    makeSpec({ design }, prefs, "en", { scene: "h5" }, spec).theme,
-    undefined,
+    makeSpec({ design }, prefs, "en", { scene: "h5" }, spec).scene,
+    "h5",
   );
   assert.throws(
     () =>
@@ -814,4 +800,48 @@ test("automatic mode exposes capabilities only within the available scope", () =
   assert.equal(taskMode({ ...capable, bridge: false, saved: true }), "design");
   assert.equal(restrictions("先分析，再画原型和预览").plan, false);
   assert.equal(restrictions("先只做分析，不要画图").plan, true);
+});
+
+test("retired OP theme files and old preview fields never seed new admin projects", (t) => {
+  const { manager, root } = setup(t);
+  const dir = join(root, ".local/previews/themes");
+  mkdirSync(dir, { recursive: true });
+  const legacy = {
+    primary: "#654321",
+    accent: "#654321",
+    check: "#654321",
+    background: "#FFFFFF",
+  };
+  writeFileSync(join(dir, "op.json"), JSON.stringify(legacy));
+  const run = {
+    project: { projectId: "admin", title: "HH OP", style: "visual" },
+  } as Run;
+  const system = manager.systems.begin("test", run);
+  assert.equal(system.tokens.primary, "#1677FF");
+  const previous = { ...playable, theme: legacy };
+  const spec = makeSpec(snapshot, prefs, "en", { scene: "op" }, previous);
+  assert.equal("theme" in spec, false);
+});
+test("OP CDN versions and integrity match the locally installed assets", () => {
+  const source = readFileSync("packages/preview-renderer/src/kit.ts", "utf8");
+  for (const [name, file] of [
+    ["antd", "antd.min.js"],
+    ["@ant-design/icons", "index.umd.min.js"],
+  ]) {
+    const dir = join("node_modules", name);
+    const { version } = JSON.parse(
+      readFileSync(join(dir, "package.json"), "utf8"),
+    );
+    const sri = createHash("sha384")
+      .update(readFileSync(join(dir, "dist", file)))
+      .digest("base64");
+    const url =
+      "https://cdn.jsdelivr.net/npm/" + name + "@" + version + "/dist/" + file;
+    assert.ok(
+      source
+        .replace(/\s+/g, "")
+        .includes(JSON.stringify(url) + "," + JSON.stringify(sri)),
+      url,
+    );
+  }
 });

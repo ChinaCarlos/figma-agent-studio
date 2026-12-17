@@ -19,8 +19,8 @@ export function Picker({
     <Select
       aria-label={label}
       className="preview-picker"
-      popupClassName="preview-options"
-      dropdownMatchSelectWidth={false}
+      classNames={{ popup: { root: "preview-options" } }}
+      popupMatchSelectWidth={false}
       virtual={false}
       value={value}
       disabled={disabled}

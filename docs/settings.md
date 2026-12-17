@@ -17,7 +17,7 @@
 
 API Key 仍保存在操作系统凭据服务，`settings.json` 中只有引用。仅复制配置文件到另一台机器不能复制密钥，也不保证 CLI 可执行路径相同；需要重新填写密钥和检查路径。
 
-Skills 的来源、在线索引、下载文件和上传包继续由原来的 `.local/skills/` 管理，不从 `settings.json` 读取。会话、附件、任务记录仍在 `.local/`。基础端口和预览端口建议值由 `bridge.config.json` 管理。预览项目和本机主题在 `.local/previews/`，详见[交互预览](interactive-preview.md)。各 CLI 自己的全局配置由对应 CLI 管理。
+Skills 的来源、在线索引、下载文件和上传包继续由原来的 `.local/skills/` 管理，不从 `settings.json` 读取。会话、附件、任务记录仍在 `.local/`。基础端口和预览端口建议值由 `bridge.config.json` 管理。预览项目保存在 `.local/previews/`，详见[交互预览](interactive-preview.md)。各 CLI 自己的全局配置由对应 CLI 管理。
 
 版本检查的成功结果保存在 `updates` 分区，包含发布渠道、上次成功检查时间、目标版本和更新说明数组。每次打开仍会联网检查 npm；缓存只用于展示和失败回退，不覆盖当前构建版本。
 
